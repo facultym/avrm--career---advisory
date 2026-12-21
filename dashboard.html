@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · ProvenPath</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -67,11 +69,11 @@
       <div class="grid side" style="margin-top:16px">
         <div class="stack">
           ${nextL ? `<div class="card navy">
-            <div class="eyebrow" style="color:#f3b77c">Next lesson · week ${next.week}${nextL.catchup ? " · catch-up" : ""}</div>
+            <div class="eyebrow" style="color:#e9b949">Next lesson · week ${next.week}${nextL.catchup ? " · catch-up" : ""}</div>
             <h2>${esc(nextL.title)}</h2>
             <p class="muted">${esc(next.added || nextL.summary)}</p>
             <a class="btn" href="lesson.html?id=${next.id}">▶ Start lesson</a>
-          </div>` : `<div class="card navy"><div class="eyebrow" style="color:#f3b77c">Plan complete</div><h2>You've finished your plan 🎉</h2>
+          </div>` : `<div class="card navy"><div class="eyebrow" style="color:#e9b949">Plan complete</div><h2>You've finished your plan 🎉</h2>
             <p class="muted">Your certificate is on your resume. Time to apply.</p><a class="btn" href="jobs.html">Search jobs</a></div>`}
           <div class="card">
             <h3>🗓️ Your plan</h3>

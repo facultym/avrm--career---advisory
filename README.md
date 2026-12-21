@@ -61,3 +61,14 @@ const TESTIMONIALS = [
 ```
 
 Use only real quotes, with each student's written permission (and separate permission for a photo). `photo` is optional.
+
+## Hosting at provenpath.co.in
+
+The site is static, so GitHub Pages can host it for free from this public repository. The `CNAME` file already names `provenpath.co.in`.
+
+1. Merge the pull request into `main`.
+2. In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then branch `main` and folder `/ (root)`, and save.
+3. At your domain registrar's DNS settings for `provenpath.co.in`, add:
+   - Four `A` records for `@` pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`
+   - One `CNAME` record for `www` pointing to `facultym.github.io`
+4. Back in **Settings → Pages**, enter `provenpath.co.in` as the custom domain if it isn't already shown. Once DNS has spread (minutes to a few hours), tick **Enforce HTTPS**.

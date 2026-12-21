@@ -31,19 +31,21 @@
         <div class="row"><a class="btn" href="fit-report.html">View fit report</a><button class="btn" id="retake">Retake the assessment</button><button class="btn ghost" id="tour">Replay the welcome tour</button></div></div>` : ""}
       <div class="card"><h3>Your data</h3>
         <p>Consent given: ${u.consent ? PP.fmtDate(u.consent) : "not yet"}. Your full profile is never shared without your consent. <a href="privacy.html">How your data is used</a>.</p>
-        <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div></div>`;
+        <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div>
+        <textarea id="exportOut" class="hidden" readonly style="margin-top:10px;min-height:160px;font-family:monospace;font-size:.8rem"></textarea></div>`;
     PP.$("#profile").onsubmit = e => {
       e.preventDefault(); const x = PP.currentUser(); x.name = PP.$("#p-name").value.trim() || x.name;
       if (x.role === "learner") Object.assign(x.profile, { degree: PP.$("#p-degree").value.trim(), gradYear: PP.$("#p-year").value.trim(), institute: PP.$("#p-inst").value.trim(), city: PP.$("#p-city").value.trim(), experience: PP.$("#p-exp").value.trim() });
       PP.saveUser(x); PP.$("#saved").textContent = "Saved.";
     };
-    const r = PP.$("#retake"); if (r) r.onclick = () => { if (confirm("Retake the assessment? Your plan and progress are kept; your fit report will be replaced.")) { const x = PP.currentUser(); x.assessment = null; x.chosenPath = x.chosenPath; PP.saveUser(x); location.href = "assessment.html"; } };
+    PP.confirmClick(PP.$("#retake"), "Your plan and progress are kept; the fit report is replaced.", () => { const x = PP.currentUser(); x.assessment = null; PP.saveUser(x); location.href = "assessment.html"; });
     const t = PP.$("#tour"); if (t) t.onclick = () => { const x = PP.currentUser(); x.tourSeen = false; PP.saveUser(x); location.href = "tour.html"; };
     PP.$("#export").onclick = () => {
       const x = { ...PP.currentUser() }; delete x.passHash;
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(x, null, 2)], { type: "application/json" })); a.download = "provenpath-my-data.json"; a.click();
+      PP.$("#exportOut").value = JSON.stringify(x, null, 2); PP.$("#exportOut").classList.remove("hidden");
     };
-    PP.$("#delete").onclick = () => { if (confirm("Delete your profile and all your data? This cannot be undone.")) { PP.deleteAccount(PP.currentUser()); location.href = "index.html"; } };
+    PP.confirmClick(PP.$("#delete"), "This deletes everything and cannot be undone.", () => { PP.deleteAccount(PP.currentUser()); location.href = "index.html"; });
   }
   </script>
 </body>

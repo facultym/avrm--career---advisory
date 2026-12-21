@@ -8,12 +8,19 @@
   const CATALOGUE_KEY = "pp.catalogue";
 
   // ---------- storage ----------
-  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-  const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  // localStorage can be missing or blocked (private mode, sandboxed previews): fall back to sessionStorage, then memory.
+  const store = (() => {
+    for (const name of ["localStorage", "sessionStorage"]) {
+      try { const s = window[name]; s.setItem("pp._t", "1"); s.removeItem("pp._t"); return s; } catch (e) { /* try next */ }
+    }
+    const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+  })();
+  const read = (k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch (e) { return d; } };
+  const write = (k, v) => store.setItem(k, JSON.stringify(v));
   const allUsers = () => read(USERS_KEY, {});
   function saveUser(u) { const all = allUsers(); all[u.email] = u; write(USERS_KEY, all); }
-  function currentUser() { const e = localStorage.getItem(SESSION_KEY); return e ? allUsers()[e] || null : null; }
-  function setSession(email) { if (email) localStorage.setItem(SESSION_KEY, email); else localStorage.removeItem(SESSION_KEY); }
+  function currentUser() { const e = store.getItem(SESSION_KEY); return e ? allUsers()[e] || null : null; }
+  function setSession(email) { if (email) store.setItem(SESSION_KEY, email); else store.removeItem(SESSION_KEY); }
 
   async function hash(text) {
     if (window.crypto && crypto.subtle) {
@@ -33,6 +40,21 @@
   const fmtDateTime = d => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const uid = p => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  // Two-step confirm on the button itself (browser confirm dialogs are blocked in some viewers).
+  function confirmClick(btn, question, action) {
+    if (!btn) return;
+    const label = btn.textContent;
+    btn.onclick = () => {
+      if (btn.dataset.armed) { action(); return; }
+      btn.dataset.armed = "1"; btn.textContent = question + " Click again to confirm";
+      setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 5000);
+    };
+  }
+  // Print, or explain how where printing is blocked.
+  function printPage() {
+    try { window.print(); } catch (e) { /* blocked */ }
+  }
 
   // ---------- catalogue (built-in + studio-published) ----------
   function studioCatalogue() { return read(CATALOGUE_KEY, { tracks: {}, lessons: {} }); }
@@ -325,7 +347,7 @@
 
   window.PP = {
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
-    read, write, allUsers, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    read, write, allUsers, confirmClick, printPage, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     getLesson, trackStatus, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS

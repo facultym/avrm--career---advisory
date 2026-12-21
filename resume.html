@@ -30,7 +30,7 @@
         ${R ? `<div class="card"><div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
           <div class="row"><div class="big-score">${R.score}</div><div><b>${esc(R.job.title)}</b><br><small class="muted">${esc(R.job.company)}</small></div></div>
           <div style="font-size:.88rem;margin-top:8px">${R.strong.length} of ${R.job.skills.length} skills${R.building.length ? ` (${R.building.map(k => esc(D.SKILLS[k])).join(", ")} still building)` : ""} · ${R.coreDone} of ${PP.CORE.length} lessons · certificate ${R.cert ? "earned" : "not yet"}</div>
-          <div class="row" style="margin-top:12px"><a class="btn primary" href="jobs.html">Search jobs</a><button class="btn" onclick="window.print()">Download PDF</button><button class="btn ghost small" id="reset">Reset edits</button></div></div>` : ""}
+          <div class="row" style="margin-top:12px"><a class="btn primary" href="jobs.html">Search jobs</a><button class="btn" onclick="PP.printPage()">Download PDF</button><button class="btn ghost small" id="reset">Reset edits</button></div></div>` : ""}
       </div>
       <div class="resume">
         ${ed("name", val("name") || u.name, "h1")}

@@ -89,7 +89,7 @@
       <div class="studio-steps">${STEPS.map((s, i) => `<button data-step="${i}" class="${i === S.step ? "on" : i < S.step ? "done" : ""}" ${canGo(i) ? "" : "disabled"}>${i + 1}. ${s}</button>`).join("")}</div>
       <div class="card" id="body"></div>`;
     PP.$$("[data-step]").forEach(b => b.onclick = () => { S.step = +b.dataset.step; save(); render(); });
-    $("#new").onclick = () => { if (confirm("Start a new course? The current draft will be cleared.")) { S = blank(); save(); render(); } };
+    PP.confirmClick($("#new"), "The current draft will be cleared.", () => { S = blank(); save(); render(); });
     [step0, step1, step2, step3, step4, step5][S.step]();
   }
   const next = () => { S.step++; save(); render(); window.scrollTo(0, 0); };

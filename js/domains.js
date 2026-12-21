@@ -3,7 +3,7 @@
 (function (D) {
   // ---------- Domains ----------
   D.DOMAINS = [
-    { id: "sales", title: "Sales", blurb: "Win and grow customers: field sales, FMCG, retail, inside sales and B2B." },
+    { id: "sales", title: "Sales", blurb: "Win and grow customers: consultative selling, distribution, enterprise and tech sales, retail, and banking and financial services sales." },
     { id: "marketing", title: "Marketing", blurb: "Brands, digital campaigns and market research that shape what people buy." },
     { id: "finance", title: "Finance", blurb: "Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting." },
     { id: "bfsi", title: "Banking and financial services", blurb: "Relationship banking, credit, insurance and wealth." },
@@ -61,10 +61,10 @@
   // ---------- Tracks (courses), each in a domain ----------
   D.TRACKS = [
     { id: "essentials", domain: "all", title: "Career Essentials", status: "live", blurb: "Resume, interviews and business communication: what every MBA role asks for." },
-    { id: "selling", domain: "sales", title: "Selling Skills", status: "live", blurb: "How buyers think, how to open, present, handle objections and close." },
-    { id: "distribution", domain: "sales", title: "Distribution Management", status: "soon", blurb: "Channel partners, distributor economics, beat planning and secondary sales." },
-    { id: "enterprise", domain: "sales", title: "Enterprise Sales", status: "soon", blurb: "Complex, multi-stakeholder deals, account planning and long sales cycles." },
-    { id: "retail", domain: "sales", title: "Retail Management", status: "soon", blurb: "Store operations, merchandising, footfall conversion and team leadership." },
+    { id: "selling", domain: "sales", title: "Selling Skills", status: "live", blurb: "Consultative, relationship-based selling: why people buy, prospecting and persuasion, presenting to different customers, handling objections, closing and demonstrations." },
+    { id: "distribution", domain: "sales", title: "Distribution Management", status: "soon", blurb: "Channel structure and design, selecting channel partners, channel pricing, beat plans and SKU management, and evaluating channel performance, for FMCG, IT, durables, apparel and banking." },
+    { id: "enterprise", domain: "sales", title: "Enterprise Sales", status: "soon", blurb: "Technology and SaaS sales: solution selling, ICPs and pre-sales discovery, demos, technical objections and RFPs, multi-stakeholder deals and the sales tech stack." },
+    { id: "retail", domain: "sales", title: "Retail Management", status: "soon", blurb: "Retail formats, merchandise and category management, retail maths (GMROI, sales per sq ft), visual merchandising, shrinkage control and store team leadership." },
     { id: "mkt-found", domain: "marketing", title: "Marketing Foundations", status: "live", blurb: "STP, brand building and digital marketing basics." },
     { id: "digital", domain: "marketing", title: "Digital Marketing in Practice", status: "soon", blurb: "Search, social, performance campaigns and marketing analytics." },
     { id: "brand", domain: "marketing", title: "Brand Management", status: "soon", blurb: "Brand architecture, equity and positioning over time." },
@@ -72,7 +72,7 @@
     { id: "fin-markets", domain: "finance", title: "Markets, Risk and Accounting", status: "live", blurb: "Equity research, portfolio management, risk and financial reporting." },
     { id: "fin-model", domain: "finance", title: "Financial Modelling and Valuation", status: "soon", blurb: "Three-statement models, DCF and comparables in Excel." },
     { id: "bfsi-found", domain: "bfsi", title: "Banking Foundations", status: "live", blurb: "Banking products, credit appraisal and compliance." },
-    { id: "bfsi", domain: "bfsi", title: "Marketing of Banking and Financial Services", status: "soon", blurb: "Relationship banking, financial products and compliant advice." },
+    { id: "bfsi", domain: "bfsi", title: "Marketing of Banking and Financial Services", status: "soon", blurb: "Retail banking products and processes, financial planning and asset allocation, SPANCO selling, and managing DSA and agent channels." },
     { id: "hr-found", domain: "hr", title: "HR Foundations", status: "live", blurb: "Hiring, learning and development, and employee relations." },
     { id: "hr-analytics", domain: "hr", title: "HR Analytics and Compensation", status: "soon", blurb: "People data, pay structures and performance systems." },
     { id: "ops-found", domain: "operations", title: "Operations Foundations", status: "live", blurb: "Process improvement, supply chain planning and inventory." },
@@ -438,10 +438,15 @@
   // ---------- Career paths across domains ----------
   const P = (id, domain, title, blurb, weights, tracks, vertical) => ({ id, domain, title, blurb, weights, tracks, vertical });
   D.PATHS = [
-    P("bd", "sales", "Sales / BD Executive", "Find and win new customers face to face and on the phone, across products and services.", { persuading: .25, outgoing: .20, judgement: .20, helping: .15, verbal: .10, calm: .10 }, ["selling", "essentials"]),
-    P("fmcg", "sales", "FMCG Sales Officer", "Manage distributors and retailers on a beat, grow secondary sales and shelf share.", { numerical: .20, persuading: .15, outgoing: .15, organised: .15, judgement: .15, calm: .10, things: .10 }, ["selling", "essentials"]),
-    P("retail", "sales", "Retail Store Manager (trainee)", "Run a store floor, lead a team and turn footfall into sales.", { organised: .20, judgement: .20, helping: .15, numerical: .15, calm: .15, outgoing: .15 }, ["selling", "essentials"]),
-    P("sdr", "sales", "SDR / Account Executive", "Open conversations with businesses, qualify them and book meetings for larger deals.", { verbal: .20, persuading: .20, data: .15, judgement: .15, calm: .15, logic: .15 }, ["selling", "essentials"]),
+    P("bd", "sales", "Sales / BD Executive", "Find and win new customers face to face and on the phone, across products and services.", { persuading: .25, outgoing: .20, judgement: .20, helping: .15, verbal: .10, calm: .10 }, ["selling", "essentials"], "Consultative and field selling"),
+    P("fmcg", "sales", "FMCG Sales Officer", "Manage distributors and retailers on a beat, grow secondary sales and shelf share.", { numerical: .20, persuading: .15, outgoing: .15, organised: .15, judgement: .15, calm: .10, things: .10 }, ["selling", "essentials"], "Distribution and channel sales"),
+    P("retail", "sales", "Retail Store Manager (trainee)", "Run a store floor, lead a team and turn footfall into sales.", { organised: .20, judgement: .20, helping: .15, numerical: .15, calm: .15, outgoing: .15 }, ["selling", "essentials"], "Retail management"),
+    P("sdr", "sales", "SDR / Account Executive", "Open conversations with businesses, qualify them and book meetings for larger deals.", { verbal: .20, persuading: .20, data: .15, judgement: .15, calm: .15, logic: .15 }, ["selling", "essentials"], "Enterprise and technology sales"),
+    P("channel", "sales", "Channel Sales Executive", "Appoint and manage dealers and distributors for durables, IT, apparel or banking products, and grow sales through them.", { persuading: .20, numerical: .15, organised: .20, judgement: .15, outgoing: .15, systems: .15 }, ["selling", "distribution", "essentials"], "Distribution and channel sales"),
+    P("presales", "sales", "Solution Consultant / Pre-Sales Specialist", "Run discovery and demos with technical teams, map solutions to client needs and support complex deals.", { logic: .20, verbal: .20, persuading: .15, strategy: .15, things: .15, calm: .15 }, ["selling", "enterprise", "essentials"], "Enterprise and technology sales"),
+    P("kam", "sales", "Key Account Manager", "Own and grow a set of large business customers through account plans and long-term relationships.", { persuading: .20, helping: .20, judgement: .15, strategy: .15, organised: .15, calm: .15 }, ["selling", "enterprise", "essentials"], "Enterprise and technology sales"),
+    P("category", "sales", "Category and Merchandising Executive", "Plan assortments, pricing and promotions for a category, work with vendors and track store performance.", { data: .20, numerical: .20, creative: .15, strategy: .15, organised: .15, persuading: .15 }, ["selling", "retail", "essentials"], "Retail management"),
+    P("fss", "sales", "Financial Products Sales Officer", "Sell loans, cards, insurance and investments to customers directly and through DSAs and agents.", { persuading: .20, helping: .20, money: .15, outgoing: .15, calm: .15, organised: .15 }, ["selling", "bfsi", "essentials"], "Banking and financial services sales"),
     P("brand", "marketing", "Brand / Product Marketing Executive", "Shape how a brand is seen: positioning, campaigns and launches.", { creative: .25, persuading: .15, strategy: .15, verbal: .15, open: .15, outgoing: .15 }, ["mkt-found", "essentials"]),
     P("digital", "marketing", "Digital Marketing Executive", "Plan and run online campaigns, and measure what works.", { creative: .20, data: .20, logic: .15, open: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
     P("mr", "marketing", "Market Research Analyst", "Find out what customers think and want, and turn it into insight.", { data: .25, strategy: .15, numerical: .15, logic: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
@@ -493,10 +498,15 @@
     J("j28", "Credit Rating Analyst", "Nirnay Ratings (fictional)", "Mumbai", "ca", true, "₹7.0–9.5 LPA", ["bfsi_credit", "fin_statements", "fin_risk", "con_research", "ess_comm"], "Analyse mid-size corporates and draft rating rationales for the committee."),
     J("j29", "Accounts Executive", "Kaveri Industries (fictional)", "Bengaluru", "acct", true, "₹4.5–6.0 LPA", ["fin_accounting", "fin_statements", "fin_budget", "ana_data", "ess_comm"], "Month-end close, reconciliations, GST returns and TDS filings."),
     J("j30", "Audit Associate", "Mehta Rao & Co. (fictional)", "Hyderabad", "audit", false, "₹5.0–7.0 LPA", ["fin_accounting", "fin_statements", "bfsi_compliance", "ana_data", "ess_comm"], "Statutory and internal audits for manufacturing and services clients."),
+    J("j31", "Channel Sales Executive – Consumer Durables", "Kaveri Home Appliances (fictional)", "Coimbatore", "channel", true, "₹4.0–5.5 LPA + incentives", ["prospecting", "approach", "presentations", "objections", "crm", "ess_comm"], "Appoint and grow dealers across three districts; run schemes and track secondary sales."),
+    J("j32", "Pre-Sales Consultant", "Ledgerly SaaS (fictional)", "Hyderabad", "presales", true, "₹7.0–10.0 LPA", ["qualifying", "presentations", "objections", "buyer", "crm", "ess_comm"], "Run discovery calls and product demos for mid-market finance teams with the AE."),
+    J("j33", "Key Account Manager", "Saffron Foods (fictional)", "Mumbai", "kam", true, "₹7.5–10.0 LPA", ["buyer", "presentations", "objections", "closing", "crm", "ess_comm"], "Manage two national modern-trade accounts: joint business plans, promotions and negotiations."),
+    J("j34", "Category Executive", "UrbanCart Retail (fictional)", "Bengaluru", "category", true, "₹5.0–6.5 LPA", ["buyer", "ana_data", "presentations", "objections", "ess_comm"], "Assortment, pricing and promotions for the home category; vendor negotiations and weekly reviews."),
+    J("j35", "Sales Officer – Loans and Cards", "Sahyadri Bank (fictional)", "Pune", "fss", true, "₹3.8–5.0 LPA + incentives", ["prospecting", "qualifying", "bfsi_products", "closing", "objections", "ess_comm"], "Source home loans, personal loans and cards through branch walk-ins, DSAs and referrals."),
     J("j24", "Associate Product Manager", "Ledgerly SaaS (fictional)", "Hyderabad", "apm", true, "₹10.0–14.0 LPA", ["prod_discovery", "prod_roadmap", "prod_metrics", "ana_data", "ess_comm"], "Own a feature area for small-business accounting software.")
   );
   // Sales jobs also value career essentials.
-  D.JOBS.filter(j => ["bd", "fmcg", "retail", "sdr", "bank"].includes(j.path)).forEach(j => { if (j.skills.length < 7) j.skills.push("ess_interview"); });
+  D.JOBS.filter(j => ["bd", "fmcg", "retail", "sdr", "bank", "channel", "presales", "kam", "category", "fss"].includes(j.path)).forEach(j => { if (j.skills.length < 7) j.skills.push("ess_interview"); });
 
   D.CATCHUP_QUIZ = D.CATCHUP_QUIZ || {};
   D.TOUR[0].text = "We take you from 'which career is right for me?' to 'I've applied for it, with proof of skill', across sales, marketing, finance, HR, operations, analytics, consulting and product.";

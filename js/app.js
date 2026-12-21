@@ -35,10 +35,14 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   // ---------- analytics (off until IDs are set) ----------
-  // Paste the GA4 measurement ID (G-XXXXXXX) and Meta Pixel ID here to switch them on.
-  const ANALYTICS = { ga4: null, metaPixel: null };
+  // Google Tag Manager container (GA4 and other tags are set up inside GTM). ga4/metaPixel load directly only if set and GTM isn't used for them.
+  const ANALYTICS = { gtm: "GTM-5TGRWSF8", ga4: null, metaPixel: null };
   (function loadAnalytics() {
     if (typeof document === "undefined") return;
+    if (ANALYTICS.gtm) {
+      window.dataLayer = window.dataLayer || []; window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(ANALYTICS.gtm); document.head.appendChild(g);
+    }
     if (ANALYTICS.ga4) {
       const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS.ga4); document.head.appendChild(s);
       window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
@@ -52,6 +56,7 @@
   // Sends an event to whichever analytics are switched on. sign_up maps to Meta's CompleteRegistration.
   function track(name, params = {}) {
     try {
+      if (ANALYTICS.gtm && window.dataLayer) window.dataLayer.push({ event: name, ...params });
       if (window.gtag) window.gtag("event", name, params);
       if (window.fbq) window.fbq(name === "sign_up" ? "track" : "trackCustom", name === "sign_up" ? "CompleteRegistration" : name, params);
     } catch (e) { /* analytics must never break the page */ }
@@ -194,7 +199,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211600" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211630" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -213,7 +218,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211600" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211600" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211630" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211630" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }

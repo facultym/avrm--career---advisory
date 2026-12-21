@@ -10,6 +10,7 @@
   const roles = D.PATHS.filter(p => p.domain === id);
   const tracks = D.TRACKS.filter(t => t.domain === id);
   const skills = Object.keys(D.SKILLS).filter(k => D.SKILL_DOMAIN[k] === id);
+  const verticals = [...new Set(roles.map(r => r.vertical || ""))];
   const jobs = D.JOBS.filter(j => roles.some(r => r.id === j.path));
   const essentials = D.TRACKS.find(t => t.id === "essentials");
   // What these roles value most: add up each factor's weight across the domain's roles.
@@ -43,10 +44,11 @@
     <div class="wrap">
       <div class="eyebrow">Roles</div>
       <h2>${roles.length} role${roles.length === 1 ? "" : "s"} you can aim for</h2>
-      <div class="grid ${roles.length > 2 ? "three" : "two"}" style="margin-top:16px">
-        ${roles.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
+      ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
+        return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
+        ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
           ${n ? `<small>${n} sample job${n === 1 ? "" : "s"} below</small>` : ""}</div>`; }).join("")}
-      </div>
+      </div>`; }).join("")}
     </div>
   </section>
 

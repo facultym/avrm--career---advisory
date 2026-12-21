@@ -63,7 +63,7 @@
     if (!list.length) {
       el.innerHTML = `<div class="card testimonial-empty"><h3>Student stories are coming here</h3>
         <p class="muted">Over 16 years, hundreds of students have worked with Dr. AVR Mahadev on their careers. We're collecting their stories now.</p>
-        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:avrmcareers@gmail.com?subject=My%20story%20for%20ProvenPath">avrmcareers@gmail.com</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
+        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:mahadev@provenpath.co.in?subject=My%20story%20for%20ProvenPath">mahadev@provenpath.co.in</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
       return;
     }
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
@@ -158,7 +158,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211330" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211340" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         <nav class="nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
@@ -171,8 +171,8 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211330" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211330" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:avrmcareers@gmail.com">avrmcareers@gmail.com</a></span></div>`;
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211340" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211340" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }
 

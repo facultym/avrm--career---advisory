@@ -158,7 +158,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211330" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211340" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         <nav class="nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
@@ -171,7 +171,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211330" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211330" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211340" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211340" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }

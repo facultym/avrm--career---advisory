@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalogue · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211304">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211304">
-  <link rel="stylesheet" href="css/style.css?v=202612211304">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211330">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211330">
+  <link rel="stylesheet" href="css/style.css?v=202612211330">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612211304"></script>
-  <script src="js/domains.js?v=202612211304"></script>
-  <script src="js/app.js?v=202612211304"></script>
+  <script src="js/data.js?v=202612211330"></script>
+  <script src="js/domains.js?v=202612211330"></script>
+  <script src="js/app.js?v=202612211330"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -27,30 +27,44 @@
         <div><a href="lesson.html?id=${id}"><b>${esc(L.title)}</b></a> ${learner && u.done[id] ? `<span class="pill green">done</span>` : ""}<div style="margin-top:4px">${tags(L)}</div></div>
         ${learner && !inPlan(id) ? `<button class="btn small" data-add="${id}">Add to my plan</button>` : learner ? `<small class="muted">In your plan</small>` : ""}</div>`;
 
+    let filter = PP.params().get("area") || (learner && u.chosenPath ? (PP.pathById(u.chosenPath) || {}).domain || "all-areas" : "all-areas");
+    let openId = null;
+    const areas = [{ id: "all-areas", title: "All" }, { id: "all", title: "Career Essentials" }, ...D.DOMAINS];
+    const areaTitle = id => id === "all" ? "Every role" : ((D.DOMAINS.find(d => d.id === id) || {}).title || "");
+    function trackBody(t) {
+      const live = PP.trackStatus(t.id) === "live";
+      if (t.id === "selling") return D.MODULES.filter(m => m.track === "selling").map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("") +
+        `<h4 style="margin-top:14px">Catch-up lessons <small class="muted">(added when a check-in shows a skill needs another look)</small></h4>
+         ${Object.values(D.CATCHUP_FOR).map(id => `<div style="padding:6px 0"><a href="lesson.html?id=${id}">${esc(D.LESSONS[id].title)}</a> ${tags(D.LESSONS[id])}</div>`).join("")}
+         <h4 style="margin-top:14px">Practice tasks</h4><ul>${D.PRACTICE.map(p => `<li>${esc(p)}</li>`).join("")}</ul><p><b>${esc(D.CAPSTONE)}</b></p>`;
+      if (PP.trackLessons(t.id).length) return D.MODULES.filter(m => m.track === t.id).map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("");
+      if (live) { const tr = cat.tracks[t.id]; return tr.modules.map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => cat.lessons[id] ? lessonRow(id, cat.lessons[id]) : `<div class="muted" style="padding:6px 0">${esc(m.drafts?.[id] || "Lesson")} · not recorded yet</div>`).join("")}`).join(""); }
+      return `<p class="muted">Coming soon. ${u.role === "creator" ? `<a href="studio.html?track=${t.id}">Build it in the studio →</a>` : "It will appear here as soon as it is published."}</p>`;
+    }
+    function lessonCount(t) { return PP.trackLessons(t.id).length || (cat.tracks[t.id] ? cat.tracks[t.id].modules.reduce((a, m) => a + m.lessons.length, 0) : 0); }
     function render() {
-      PP.$("#app").innerHTML = `<h1>Catalogue</h1><p class="muted">Courses across ${D.DOMAINS.length} MBA career domains, plus Career Essentials for everyone. Each lesson is tagged with the skills it teaches; that tagging is how plans are built.</p>
-        <div class="chips" style="margin:10px 0 4px">${[{ id: "all", title: "Career Essentials" }, ...D.DOMAINS].map(dm => `<a class="chip" href="#dom-${dm.id}">${esc(dm.title)}</a>`).join("")}</div>
-        ${[{ id: "all", title: "For every role", blurb: "" }, ...D.DOMAINS].map(dm => `<h2 id="dom-${dm.id}" style="margin-top:28px">${esc(dm.title)}</h2>${dm.blurb ? `<p class="muted">${esc(dm.blurb)}</p>` : ""}
-        ${D.TRACKS.filter(t => t.domain === dm.id).map(t => {
-          const live = PP.trackStatus(t.id) === "live";
-          let body = "";
-          if (t.id === "selling") {
-            body = D.MODULES.map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("") +
-              `<h4 style="margin-top:14px">Catch-up lessons <small class="muted">(added to a plan when a check-in shows a skill needs another look)</small></h4>
-               ${Object.values(D.CATCHUP_FOR).map(id => `<div style="padding:6px 0"><a href="lesson.html?id=${id}">${esc(D.LESSONS[id].title)}</a> ${tags(D.LESSONS[id])}</div>`).join("")}
-               <h4 style="margin-top:14px">Practice tasks</h4><ul>${D.PRACTICE.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
-               <p><b>${esc(D.CAPSTONE)}</b></p>`;
-          } else if (PP.trackLessons(t.id).length) {
-            body = D.MODULES.filter(m => m.track === t.id).map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("");
-          } else if (live) {
-            const tr = cat.tracks[t.id];
-            body = tr.modules.map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => cat.lessons[id] ? lessonRow(id, cat.lessons[id]) : `<div class="muted" style="padding:6px 0">${esc(m.drafts?.[id] || "Lesson")} · not recorded yet</div>`).join("")}`).join("");
-          } else {
-            body = `<p class="muted">Coming soon. ${u.role === "creator" ? `<a href="studio.html?track=${t.id}">Build it in the studio →</a>` : "It will appear here as soon as it is published."}</p>`;
-          }
-          return `<div class="card"><div class="row between"><h2 style="margin:0">${esc(t.title)}</h2><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Coming soon"}</span></div>
-            <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>${body}</div>`;
-        }).join("")}`).join("")}`;
+      const list = D.TRACKS.filter(t => filter === "all-areas" || t.domain === filter);
+      const done = t => learner ? PP.trackLessons(t.id).filter(id => u.done[id]).length : 0;
+      PP.$("#app").innerHTML = `<h1>Courses</h1>
+        <div class="chips filter-chips">${areas.map(a => `<button class="chip ${filter === a.id ? "on" : ""}" data-area="${a.id}">${esc(a.title)}</button>`).join("")}</div>
+        <div class="course-grid">${list.map(t => { const live = PP.trackStatus(t.id) === "live", n = lessonCount(t), d = done(t);
+          return `<button class="course-box ${live ? "" : "soon"}" data-open="${t.id}">
+            <span class="cb-top"><small class="muted">${esc(areaTitle(t.domain))}</small><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Soon"}</span></span>
+            <b>${esc(t.title)}</b>
+            <span class="muted cb-blurb">${esc(t.blurb)}</span>
+            <span class="cb-foot">${n ? `${n} lesson${n === 1 ? "" : "s"}` : "In preparation"}${d ? ` · <b class="ok">${d} done</b>` : ""}</span>
+            ${n && d ? `<span class="bar green"><span style="width:${Math.round(100 * d / n)}%"></span></span>` : ""}
+          </button>`; }).join("")}</div>
+        <div id="modal"></div>`;
+      PP.$$("[data-area]").forEach(b => b.onclick = () => { filter = b.dataset.area; render(); });
+      PP.$$("[data-open]").forEach(b => b.onclick = () => { openId = b.dataset.open; render(); });
+      if (openId) {
+        const t = D.TRACKS.find(x => x.id === openId);
+        PP.$("#modal").innerHTML = `<div class="modal-back" data-close><div class="modal" role="dialog" aria-label="${esc(t.title)}">
+          <div class="row between"><div><small class="muted">${esc(areaTitle(t.domain))}</small><h2 style="margin:2px 0 0">${esc(t.title)}</h2></div><button class="btn small ghost" data-close>Close</button></div>
+          <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>${trackBody(t)}</div></div>`;
+        PP.$$("[data-close]").forEach(el => el.onclick = e => { if (e.target === el) { openId = null; render(); } });
+      }
       PP.$$("[data-add]").forEach(b => b.onclick = () => {
         const x = PP.currentUser(); const L = PP.getLesson(b.dataset.add);
         PP.appendToWeek(x, b.dataset.add, "You added this from the catalogue.");

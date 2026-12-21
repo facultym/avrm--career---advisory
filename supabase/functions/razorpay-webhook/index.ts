@@ -1,0 +1,37 @@
+// Razorpay → ProvenPath. Keeps each subscription's status and paid-up date current.
+// Deploy with --no-verify-jwt: Razorpay signs the request body instead (X-Razorpay-Signature).
+import { admin, env, hmacHex, safeEqual, toIso } from "../_shared/common.ts";
+
+const HANDLED = new Set([
+  "subscription.authenticated", "subscription.activated", "subscription.charged", "subscription.pending",
+  "subscription.halted", "subscription.cancelled", "subscription.completed", "subscription.paused",
+  "subscription.resumed", "subscription.updated",
+]);
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  const raw = await req.text();
+  const sig = req.headers.get("X-Razorpay-Signature") || "";
+  const expected = await hmacHex(env("RAZORPAY_WEBHOOK_SECRET"), raw);
+  if (!safeEqual(expected, sig)) return new Response("Bad signature", { status: 400 });
+
+  const body = JSON.parse(raw);
+  if (!HANDLED.has(body.event)) return new Response("ignored", { status: 200 });
+
+  const db = admin();
+  const eventId = req.headers.get("X-Razorpay-Event-Id") || `${body.event}:${body.created_at}:${body.payload?.subscription?.entity?.id}`;
+  const { error: dup } = await db.from("webhook_events").insert({ id: eventId, event: body.event });
+  if (dup) return new Response("duplicate", { status: 200 }); // already processed
+
+  const s = body.payload?.subscription?.entity;
+  if (!s?.id) return new Response("no subscription", { status: 200 });
+  const update = { status: s.status, current_end: toIso(s.current_end), updated_at: new Date().toISOString() };
+  const { data: row } = await db.from("subscriptions").select("id").eq("id", s.id).maybeSingle();
+  if (row) {
+    await db.from("subscriptions").update(update).eq("id", s.id);
+  } else if (s.notes?.user_id) {
+    // Subscription made outside the site (e.g. from the Razorpay dashboard) for a known learner.
+    await db.from("subscriptions").insert({ id: s.id, user_id: s.notes.user_id, plan: s.notes.plan || "monthly", ...update });
+  }
+  return new Response("ok", { status: 200 });
+});

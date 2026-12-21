@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing · ProvenPath</title>
+  <meta name="description" content="ProvenPath plans: start free with the career-fit assessment, then subscribe monthly or yearly.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main>
+    <div class="wrap" id="app"></div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cloud.js"></script>
+  <script>
+  (function () {
+    PP.renderChrome("pricing");
+    const B = PP.billing, C = B.config, esc = PP.esc, $ = PP.$;
+    const money = n => C.currency + Number(n).toLocaleString("en-IN");
+    let busy = null, msg = "", err = "";
+
+    function render() {
+      const u = PP.currentUser(), acc = B.access(u);
+      const current = !u ? null : acc.paid ? acc.sub.plan : "free";
+      $("#app").innerHTML = `
+        <div style="text-align:center;max-width:720px;margin:0 auto 22px">
+          <div class="eyebrow">Pricing</div>
+          <h1>Start free. Subscribe when you're ready to go further.</h1>
+          <p class="muted">The career-fit assessment, your fit report and your personal plan are free for everyone. A subscription unlocks every lesson, certificates, your self-updating resume and job matching.</p>
+        </div>
+        ${!B.cloudOn ? `<div class="note warn" style="max-width:900px;margin:0 auto 16px"><b>Preview.</b> Online payments are not switched on yet, so the buttons below run a demo checkout: no money moves. Prices are examples until AVRM Career Advisory confirms them.</div>` : ""}
+        ${msg ? `<div class="note" style="max-width:900px;margin:0 auto 16px">${msg}</div>` : ""}
+        ${err ? `<div class="note warn" style="max-width:900px;margin:0 auto 16px"><b>Not completed.</b> ${esc(err)}</div>` : ""}
+        <div class="grid three pricing">
+          ${B.plans.map(p => `<div class="card plan ${p.badge ? "featured" : ""}">
+            ${p.badge ? `<span class="pill orange">${esc(p.badge)}</span>` : `<span class="pill grey" style="visibility:${current === p.id ? "visible" : "hidden"}">Your plan</span>`}
+            <h2 style="margin:8px 0 0">${esc(p.name)}</h2>
+            <p class="muted" style="margin:4px 0 10px">${esc(p.blurb)}</p>
+            <div class="price">${p.price ? money(p.price) : "Free"}${p.period ? `<small> / ${esc(p.period)}</small>` : ""}</div>
+            <ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+            ${p.price
+              ? (current === p.id ? `<button class="btn" disabled>Your current plan</button>`
+                : acc.paid ? `<a class="btn" href="account.html">Change plan from your account</a>`
+                : `<button class="btn ${p.badge ? "accent" : "primary"}" data-plan="${p.id}" ${busy ? "disabled" : ""}>${busy === p.id ? "Opening checkout…" : `Subscribe ${p.period === "year" ? "yearly" : "monthly"}`}</button>`)
+              : (u ? `<a class="btn" href="${PP.nextStep(u)}">Continue free</a>` : `<a class="btn" href="login.html?mode=signup">Start free</a>`)}
+          </div>`).join("")}
+        </div>
+        <div class="grid two" style="margin-top:22px">
+          <div class="card"><h3>How payment works</h3>
+            <p class="muted">Payments are handled by Razorpay. Pay by UPI AutoPay, debit or credit card. You approve the recurring payment once; renewals then go through automatically, and your bank or UPI app tells you before each charge.</p>
+            <p class="muted">ProvenPath never sees or stores your card or UPI details.</p></div>
+          <div class="card"><h3>Cancel any time</h3>
+            <p class="muted">Cancel from your account page in two clicks. You keep access until the end of the period you've paid for and are not charged again. Your progress, certificates and resume stay yours.</p>
+            <p class="muted">Questions about billing: <a href="mailto:avrmcareers@gmail.com?subject=ProvenPath%20billing">avrmcareers@gmail.com</a></p></div>
+        </div>`;
+      PP.$$("[data-plan]").forEach(b => b.onclick = () => go(b.dataset.plan));
+    }
+    async function go(planId) {
+      busy = planId; err = ""; msg = ""; render();
+      try {
+        const x = await B.checkout(planId, { onVerifying: () => { msg = "Payment received. Confirming with Razorpay…"; render(); } });
+        if (!x) return; // sent to sign up
+        busy = null;
+        const a = B.access(x);
+        msg = `<b>You're subscribed to the ${esc(a.plan.name)} plan.</b> ${a.sub.status === "demo" ? "This was a demo: no payment was taken. " : ""}Access runs until ${PP.fmtDate(a.until)}. <a href="${PP.nextStep(x)}">Continue learning →</a>`;
+      } catch (e) { busy = null; err = e.message; }
+      render();
+    }
+    render();
+    // Arriving from the paywall or sign-up with a chosen plan: highlight it.
+    const want = PP.params().get("plan");
+    if (want) { const b = document.querySelector(`[data-plan="${want}"]`); if (b) b.scrollIntoView({ block: "center" }), b.focus(); }
+  })();
+  </script>
+</body>
+</html>

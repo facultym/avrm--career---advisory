@@ -166,7 +166,7 @@
           <button class="btn small ghost" id="signout">Sign out</button>`
           : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="login.html?mode=signup">Start free</a>`}</div>
       </div>`;
-      const so = $("#signout"); if (so) so.onclick = signOut;
+      const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
     }
     const foot = $("#footer");
     if (foot) {

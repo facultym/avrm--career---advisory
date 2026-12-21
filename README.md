@@ -76,3 +76,7 @@ The site is static, so GitHub Pages can host it for free from this public reposi
 ## Career domains
 
 `js/domains.js` (loaded after `js/data.js`) holds the domain layer: 9 domains, 21 roles (paths) with fit weights, the skills for each domain, a foundation course per domain plus Career Essentials (resume, interviews, communication), 24 sample jobs with fictional companies, and the broader assessment (18 interests, 6 knowledge questions). A learner's plan is their domain's foundation course, then Career Essentials, plus one lesson for any skill their matched job asks for that those courses don't teach. All lesson and quiz text in it is a draft for review before launch.
+
+## Accounts and subscriptions
+
+`pricing.html` and `js/cloud.js` add plans, a paywall and subscription management. The server side is in `supabase/`: a database schema and Edge Functions for Razorpay Subscriptions, including webhooks. Until `supabaseUrl` is set in `js/config.js`, the site keeps accounts in the browser and runs a demo checkout. The paywall stays off until `payments.paywall` is set to `true`. Setup steps are in [docs/PAYMENTS.md](docs/PAYMENTS.md).

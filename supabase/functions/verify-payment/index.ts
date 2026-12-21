@@ -1,0 +1,29 @@
+// POST { razorpay_payment_id, razorpay_subscription_id, razorpay_signature } → { status, currentEnd }
+// Called by the browser right after Checkout succeeds, so access unlocks at once.
+// The webhook remains the source of truth for renewals, failures and cancellations.
+import { admin, caller, cors, env, hmacHex, json, razorpay, safeEqual, toIso } from "../_shared/common.ts";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  try {
+    const user = await caller(req);
+    if (!user) return json(req, { error: "Please sign in first." }, 401);
+    const { razorpay_payment_id: pay, razorpay_subscription_id: subId, razorpay_signature: sig } = await req.json();
+    if (!pay || !subId || !sig) return json(req, { error: "Missing payment details." }, 400);
+
+    // Razorpay signs payment_id|subscription_id with the key secret.
+    const expected = await hmacHex(env("RAZORPAY_KEY_SECRET"), `${pay}|${subId}`);
+    if (!safeEqual(expected, String(sig))) return json(req, { error: "Payment could not be verified." }, 400);
+
+    const db = admin();
+    const { data: row } = await db.from("subscriptions").select("user_id").eq("id", subId).maybeSingle();
+    if (!row || row.user_id !== user.id) return json(req, { error: "This subscription belongs to another account." }, 403);
+
+    const sub = await razorpay(`/subscriptions/${subId}`);
+    await db.from("subscriptions").update({ status: sub.status, current_end: toIso(sub.current_end), updated_at: new Date().toISOString() }).eq("id", subId);
+    return json(req, { status: sub.status, currentEnd: toIso(sub.current_end) });
+  } catch (e) {
+    console.error(e);
+    return json(req, { error: e instanceof Error ? e.message : "Something went wrong." }, 500);
+  }
+});

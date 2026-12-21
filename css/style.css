@@ -144,7 +144,7 @@ details.faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
 details.faq summary { cursor: pointer; font-weight: 600; }
 details.faq p { margin: 8px 0 0; color: var(--muted); }
 .founder { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; }
-.founder img.photo { width: 220px; height: 240px; object-fit: cover; object-position: top; border-radius: 14px; }
+.founder img.photo { width: 220px; height: 220px; object-fit: cover; object-position: top; border-radius: 14px; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-brand img { height: 34px; }
 

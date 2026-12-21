@@ -63,7 +63,7 @@
     if (!list.length) {
       el.innerHTML = `<div class="card testimonial-empty"><h3>Student stories are coming here</h3>
         <p class="muted">Over 16 years, hundreds of students have worked with Dr. AVR Mahadev on their careers. We're collecting their stories now.</p>
-        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:avrmcareers@gmail.com?subject=My%20story%20for%20ProvenPath">avrmcareers@gmail.com</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
+        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:mahadev@provenpath.co.in?subject=My%20story%20for%20ProvenPath">mahadev@provenpath.co.in</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
       return;
     }
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
@@ -172,7 +172,7 @@
     if (foot) {
       foot.className = "site";
       foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211330" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211330" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:avrmcareers@gmail.com">avrmcareers@gmail.com</a></span></div>`;
+        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }
 

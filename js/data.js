@@ -420,6 +420,10 @@ window.PP_DATA = (function () {
       skills: ["prospecting", "buyer", "presentations", "closing", "fundamentals", "approach"], desc: "Sell seeds and crop solutions through dealers in Nashik district." }
   ];
 
+  // Student testimonials. Add real quotes only, with each student's permission.
+  // { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their words…", photo: "assets/testimonials/name.jpg" (optional) }
+  const TESTIMONIALS = [];
+
   const TOUR = [
     { icon: "🧭", title: "Welcome to ProvenPath", text: "We take you from 'which sales job is right for me?' to 'I've applied for it, with proof of skill'." },
     { icon: "🎯", title: "Know where you fit", text: "A 10-minute career-fit assessment recommends a sales path, shows exactly why, and suggests the job it leads to. Any path can still be chosen." },
@@ -431,5 +435,5 @@ window.PP_DATA = (function () {
 
   return { SKILLS, TRACKS, PRESENTERS, MODULES, LESSONS, CATCHUP_FOR, PRACTICE, CAPSTONE, QUIZ, CATCHUP_QUIZ,
     APTITUDE, STYLE, STYLE_SCALE, INTERESTS, INTEREST_SCALE, SITUATIONS, BASELINE,
-    FACTOR_LABELS, PATHS, STRENGTH_TEXT, JOBS, TOUR };
+    FACTOR_LABELS, PATHS, STRENGTH_TEXT, JOBS, TOUR, TESTIMONIALS };
 })();

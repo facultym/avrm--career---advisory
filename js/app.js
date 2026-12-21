@@ -56,6 +56,22 @@
     try { window.print(); } catch (e) { /* blocked */ }
   }
 
+  // ---------- testimonials ----------
+  function renderTestimonials(el) {
+    if (!el) return;
+    const list = D.TESTIMONIALS || [];
+    if (!list.length) {
+      el.innerHTML = `<div class="card testimonial-empty"><h3>Student stories are coming here</h3>
+        <p class="muted">Over 16 years, hundreds of students have worked with Dr. AVR Mahadev on their careers. We're collecting their stories now.</p>
+        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:avrmcareers@gmail.com?subject=My%20story%20for%20ProvenPath">avrmcareers@gmail.com</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
+      <blockquote>“${esc(t.quote)}”</blockquote>
+      <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
+        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+  }
+
   // ---------- catalogue (built-in + studio-published) ----------
   function studioCatalogue() { return read(CATALOGUE_KEY, { tracks: {}, lessons: {} }); }
   function saveStudioCatalogue(c) { write(CATALOGUE_KEY, c); }
@@ -347,7 +363,7 @@
 
   window.PP = {
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
-    read, write, allUsers, confirmClick, printPage, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     getLesson, trackStatus, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS

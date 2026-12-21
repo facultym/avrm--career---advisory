@@ -49,3 +49,15 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 - **Avatar video and live avatar** are shown as presenter + slide with the browser's voice. Connect the avatar video service to render real presenter video and live sessions.
 - **Jobs** are seeded listings with fictional company names. Plug in a live job feed with an API key.
 - **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The working-style items are the public-domain Mini-IPIP.
+
+## Adding student testimonials
+
+The home and About pages have a testimonials section. Until it has entries, it shows an invitation for past students to send their story. To add one, edit `TESTIMONIALS` in `js/data.js`:
+
+```js
+const TESTIMONIALS = [
+  { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their own words…", photo: "assets/testimonials/full-name.jpg" }
+];
+```
+
+Use only real quotes, with each student's written permission (and separate permission for a photo). `photo` is optional.

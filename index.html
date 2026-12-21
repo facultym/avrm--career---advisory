@@ -82,7 +82,16 @@
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section alt" id="testimonials">
+    <div class="wrap">
+      <div class="eyebrow">In their words</div>
+      <h2>What students say about learning with Dr. Mahadev</h2>
+      <p class="muted" style="max-width:760px">How the learning shaped their careers, from students he has taught and mentored across 16 years.</p>
+      <div id="testimonial-list"></div>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap">
       <div class="eyebrow">Who it's for</div>
       <div class="grid three">
@@ -93,7 +102,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section alt">
     <div class="wrap row between">
       <div>
         <h2>Ready to find where you fit?</h2>
@@ -108,6 +117,7 @@
   <script src="js/app.js"></script>
   <script>
     PP.renderChrome("index");
+    PP.renderTestimonials(PP.$("#testimonial-list"));
     PP.$("#track-list").innerHTML = PP.D.TRACKS.map(t => {
       const live = PP.trackStatus(t.id) === "live";
       return `<div class="card"><div class="row between"><h3 style="margin:0">${PP.esc(t.title)}</h3><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Coming soon"}</span></div>

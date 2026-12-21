@@ -150,7 +150,16 @@
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section" id="testimonials">
+    <div class="wrap">
+      <div class="eyebrow">In their words</div>
+      <h2>What students say about learning with Dr. Mahadev</h2>
+      <p class="muted" style="max-width:760px">How the learning shaped their careers, from students he has taught and mentored across 16 years.</p>
+      <div id="testimonial-list"></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="faq">
     <div class="wrap" style="max-width:860px">
       <div class="eyebrow">Questions</div>
       <h2>Frequently asked</h2>
@@ -158,7 +167,7 @@
     </div>
   </section>
 
-  <section class="section alt" id="contact">
+  <section class="section" id="contact">
     <div class="wrap row between">
       <div>
         <h2>Talk to us about your career</h2>
@@ -176,6 +185,7 @@
   <script>
   {
     PP.renderChrome("about");
+    PP.renderTestimonials(PP.$("#testimonial-list"));
     const skills = ["Psychometric career profiling (MBTI, FIRO-B)", "Career discovery and mentoring", "One-to-one resume and JD coaching", "Interview readiness and mock interviews", "Communication and personal branding", "Sales and channel skills training", "Specialization Based Training with practising managers", "Role clarity across industries", "Internship and PPO pipelines", "Alumni and recruiter network", "T-Group and personality development", "Placement strategy for institutions"];
     PP.$(".chips").innerHTML = skills.map(s => `<span>${PP.esc(s)}</span>`).join("");
     const faq = [

@@ -26,6 +26,7 @@
     PP.renderChrome("");
     const D = PP.D, $ = PP.$, esc = PP.esc;
     const SECTIONS = ["Consent", "Aptitude", "Working style", "Interests", "Work situations", "What you know", "Goals"];
+    const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
     const A = { aptitude: Array(6).fill(null), style: Array(20).fill(null), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
     let step = 0, aptIndex = 0, timer = null;
     const isDemo = u.email === "priya.demo@provenpath.example";
@@ -68,12 +69,14 @@
         const q = D.APTITUDE[aptIndex]; let left = 60;
         el.innerHTML = `<div class="row between"><div class="eyebrow">Aptitude · question ${aptIndex + 1} of 6 · ${q.area}</div><span class="timer" id="t">1:00</span></div>
           <h2>${esc(q.q)}</h2>${radio("apt", q.o, A.aptitude[aptIndex])}
-          <p class="muted" style="margin-top:10px;font-size:.85rem">Each question has 60 seconds. If time runs out, it moves on.</p>
+          <p class="muted" style="margin-top:10px;font-size:.85rem" id="aptnote">Each question has 60 seconds. Every question needs an answer; an answer given after the time runs out is not counted as correct.</p>
           ${nav(aptIndex < 5 ? "Next question" : "Continue")}`;
         const save = () => { const c = document.querySelector("input[name=apt]:checked"); A.aptitude[aptIndex] = c ? Number(c.value) : A.aptitude[aptIndex]; };
         const advance = () => { save(); if (aptIndex < 5) { aptIndex++; render(); } else { step++; render(); } };
-        timer = setInterval(() => { left--; $("#t").textContent = `0:${String(left).padStart(2, "0")}`; if (left <= 0) { clearInterval(timer); advance(); } }, 1000);
-        bindNav(() => "", advance);
+        const timeUp = () => { late[aptIndex] = true; $("#t").textContent = "Time's up"; $("#aptnote").innerHTML = "<b>Time's up.</b> Please still choose an answer to continue. It won't be counted as correct."; };
+        if (late[aptIndex]) timeUp();
+        else timer = setInterval(() => { left--; $("#t").textContent = `0:${String(left).padStart(2, "0")}`; if (left <= 0) { clearInterval(timer); timeUp(); } }, 1000);
+        bindNav(() => document.querySelector("input[name=apt]:checked") || A.aptitude[aptIndex] != null ? "" : "Please choose an answer to continue.", advance);
         $("#prev").onclick = () => { clearInterval(timer); save(); if (aptIndex > 0) aptIndex--; else step--; render(); };
       }
       else if (step === 2 || step === 3) {
@@ -129,6 +132,7 @@
         };
         ["g-date", "g-hours", "g-target"].forEach(id => $("#" + id).oninput = pace); pace();
         bindNav(() => $("#g-date").value ? "" : "Please pick a date.", () => {
+          A.aptitudeLate = [...late];
           A.goals = { target: $("#g-target").value, hours: Number($("#g-hours").value) || 4, date: $("#g-date").value, lang: $("#g-lang").value, city: $("#g-city").value.trim() };
           const x = PP.currentUser();
           x.assessment = { ...A, at: new Date().toISOString() };

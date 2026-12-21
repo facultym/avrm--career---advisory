@@ -181,7 +181,7 @@
     const f = {};
     for (const area of ["numerical", "verbal", "logic"]) {
       const qs = D.APTITUDE.map((q, i) => [q, i]).filter(([q]) => q.area === area);
-      f[area] = Math.round(100 * qs.filter(([q, i]) => a.aptitude[i] === q.a).length / qs.length);
+      f[area] = Math.round(100 * qs.filter(([q, i]) => a.aptitude[i] === q.a && !(a.aptitudeLate || [])[i]).length / qs.length);
     }
     const avg = (items, answers, keyFn) => {
       const groups = {};

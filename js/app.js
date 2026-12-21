@@ -85,6 +85,12 @@
   function domainById(id) { return (D.DOMAINS || []).find(d => d.id === id); }
   function trackLessons(trackId) { return D.MODULES.filter(m => m.track === trackId).flatMap(m => m.lessons); }
   function pathById(id) { return D.PATHS.find(p => p.id === id); }
+  // Skills a course teaches (from its lessons), and the roles and sample jobs it prepares for.
+  function trackSkills(trackId) { return [...new Set(trackLessons(trackId).flatMap(id => (D.LESSONS[id] || { skills: [] }).skills))]; }
+  function trackRoles(trackId) { return D.PATHS.filter(p => p.tracks.includes(trackId)); }
+  function trackJobs(trackId) { const sk = trackSkills(trackId), roles = trackRoles(trackId).map(p => p.id); return D.JOBS.filter(j => roles.includes(j.path) && j.skills.some(k => sk.includes(k))); }
+  // Which course teaches a skill (first live course with a lesson on it).
+  function courseForSkill(k) { const id = Object.keys(D.LESSONS).find(l => (D.LESSONS[l].skills || []).includes(k) && D.LESSONS[l].module); const m = id && D.MODULES.find(x => x.id === D.LESSONS[id].module); return m ? trackById(m.track) : null; }
   // A path's plan: its domain course first, then Career Essentials.
   // If the matched job asks for a skill these courses don't teach, the first lesson that does is added.
   function planLessons(pathId, jobId) {
@@ -158,7 +164,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211500" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211530" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         <nav class="nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
@@ -171,7 +177,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211500" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211500" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211530" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211530" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }
@@ -398,7 +404,7 @@
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
-    getLesson, trackStatus, trackById, trackLessons, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS
   };
 })();

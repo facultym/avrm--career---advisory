@@ -8,7 +8,8 @@
   if (!dm) { $("#app").innerHTML = `<div class="wrap card"><h1>Career area not found</h1><a href="index.html#tracks">See all career areas</a></div>`; return; }
 
   const roles = D.PATHS.filter(p => p.domain === id);
-  const tracks = D.TRACKS.filter(t => t.domain === id);
+  const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);
+  const tracks = D.TRACKS.filter(t => t.id !== "essentials" && (t.domain === id || roleTracks.includes(t.id)));
   const skills = Object.keys(D.SKILLS).filter(k => D.SKILL_DOMAIN[k] === id);
   const verticals = [...new Set(roles.map(r => r.vertical || ""))];
   const jobs = D.JOBS.filter(j => roles.some(r => r.id === j.path));
@@ -18,6 +19,9 @@
   roles.forEach(r => Object.entries(r.weights).forEach(([k, w]) => weight[k] = (weight[k] || 0) + w));
   const traits = Object.entries(weight).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([k]) => D.STRENGTH_TEXT[k] || (D.FACTOR_LABELS[k] || k).split(" · ")[0]);
+  const courseExtras = t => { const sk = PP.trackSkills(t.id), roles = PP.trackRoles(t.id).filter(r => r.domain === id || t.domain === id);
+    return (sk.length ? `<div class="course-meta"><b>Skills you'll learn</b><div>${sk.map(k => `<span class="chip">${esc(D.SKILLS[k])}</span>`).join("")}</div></div>` : "") +
+      (roles.length ? `<div class="course-meta"><b>Jobs it prepares you for</b><div>${roles.map(r => `<span class="chip gold">${esc(r.title)}</span>`).join("")}</div></div>` : ""); };
   const lessonsOf = t => D.MODULES.filter(m => m.track === t.id).flatMap(m => m.lessons).map(l => D.LESSONS[l]).filter(Boolean);
   const others = D.DOMAINS.filter(d => d.id !== id);
 
@@ -77,7 +81,8 @@
         ${tracks.map(t => { const live = PP.trackStatus(t.id) === "live", ls = lessonsOf(t); return `<div class="card">
           <div class="row between"><h3 style="margin:0">${esc(t.title)}</h3><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Coming soon"}</span></div>
           <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>
-          ${ls.length ? `<ol class="lesson-list">${ls.map(l => `<li><b>${esc(l.title)}</b><br><small class="muted">${esc(l.summary || "")}</small></li>`).join("")}</ol>` : ""}</div>`; }).join("")}
+          ${courseExtras(t)}
+          ${ls.length ? `<details class="lesson-details"><summary>${ls.length} lessons</summary><ol class="lesson-list">${ls.map(l => `<li><b>${esc(l.title)}</b><br><small class="muted">${esc(l.summary || "")}</small></li>`).join("")}</ol></details>` : ""}</div>`; }).join("")}
         ${essentials ? `<div class="card"><div class="row between"><h3 style="margin:0">${esc(essentials.title)}</h3><span class="pill green">In every plan</span></div>
           <p class="muted" style="margin-top:6px">${esc(essentials.blurb)}</p></div>` : ""}
       </div>
@@ -92,7 +97,8 @@
       <p class="muted">Examples of the jobs ProvenPath matches learners to. Company names are illustrative.</p>
       <div class="grid three" style="margin-top:16px">
         ${jobs.map(j => `<div class="card"><h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
-          <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small></div>`).join("")}
+          <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
+          <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`).join("")}
       </div>
     </div>
   </section>` : ""}

@@ -5,7 +5,7 @@
   D.DOMAINS = [
     { id: "sales", title: "Sales", blurb: "Win and grow customers: field sales, FMCG, retail, inside sales and B2B." },
     { id: "marketing", title: "Marketing", blurb: "Brands, digital campaigns and market research that shape what people buy." },
-    { id: "finance", title: "Finance", blurb: "Financial analysis, corporate finance, valuation and budgeting." },
+    { id: "finance", title: "Finance", blurb: "Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting." },
     { id: "bfsi", title: "Banking and financial services", blurb: "Relationship banking, credit, insurance and wealth." },
     { id: "hr", title: "Human resources", blurb: "Hiring, people development and employee relations." },
     { id: "operations", title: "Operations and supply chain", blurb: "Processes, supply chains, inventory and quality." },
@@ -23,6 +23,10 @@
     fin_statements: "Financial statements",
     fin_valuation: "Valuation and modelling",
     fin_budget: "Budgeting and costing",
+    fin_markets: "Equity markets and research",
+    fin_portfolio: "Portfolio management",
+    fin_risk: "Risk management",
+    fin_accounting: "Accounting and financial reporting",
     bfsi_products: "Banking and financial products",
     bfsi_credit: "Credit appraisal",
     bfsi_compliance: "Compliance and KYC",
@@ -65,6 +69,7 @@
     { id: "digital", domain: "marketing", title: "Digital Marketing in Practice", status: "soon", blurb: "Search, social, performance campaigns and marketing analytics." },
     { id: "brand", domain: "marketing", title: "Brand Management", status: "soon", blurb: "Brand architecture, equity and positioning over time." },
     { id: "fin-found", domain: "finance", title: "Finance Foundations", status: "live", blurb: "Reading financial statements, valuation basics and budgeting." },
+    { id: "fin-markets", domain: "finance", title: "Markets, Risk and Accounting", status: "live", blurb: "Equity research, portfolio management, risk and financial reporting." },
     { id: "fin-model", domain: "finance", title: "Financial Modelling and Valuation", status: "soon", blurb: "Three-statement models, DCF and comparables in Excel." },
     { id: "bfsi-found", domain: "bfsi", title: "Banking Foundations", status: "live", blurb: "Banking products, credit appraisal and compliance." },
     { id: "bfsi", domain: "bfsi", title: "Marketing of Banking and Financial Services", status: "soon", blurb: "Relationship banking, financial products and compliant advice." },
@@ -172,6 +177,42 @@
       { q: "Fixed costs ₹70,000 a month, contribution ₹50 per cup. Break-even is:", o: ["700 cups", "1,400 cups", "3,500 cups", "14,000 cups"], a: 1, d: "medium", e: "70,000 ÷ 50 = 1,400 cups a month." },
       { q: "Riskier cash flows should get:", o: ["A lower discount rate", "A higher discount rate", "No discounting", "The same rate"], a: 1, d: "medium", e: "Higher risk, higher rate." },
       { q: "A profitable firm runs short of cash. The most likely cause:", o: ["Customers paying late", "Too much revenue", "Low fixed costs", "A good brand"], a: 0, d: "hard", e: "Receivables tie up cash." }
+    ] },
+    "fin-markets": { title: "Module · Markets, risk and accounting", lessons: {
+      fm1: L("Equity research", ["fin_markets"], "katya",
+        "How analysts study a listed company and turn that into a buy, hold or sell view.",
+        "Know the business first, then the numbers, then the price.",
+        "An analyst covering a Pune auto-parts maker visited two plants and spoke to dealers before changing her rating from hold to buy.",
+        [["Know the business", ["How it makes money", "Industry and competitors", "Management quality"], "Equity research starts with the business: how it makes money, who it competes with, and how well it is run. Annual reports, concalls and channel checks all help."],
+         ["Forecast and value", ["Revenue and margin drivers", "Earnings forecast", "Target price from DCF or multiples"], "Analysts forecast revenue, margins and earnings, then set a target price using a DCF or multiples such as P/E. An analyst covering a Pune auto-parts maker visited plants and spoke to dealers before changing her rating."],
+         ["The research report", ["Clear rating and target", "Key reasons and risks", "SEBI research rules"], "A good report states the rating and target price up front, the three main reasons, and the risks. Research analysts in India follow SEBI's research analyst regulations, including disclosure of conflicts."]]),
+      fm2: L("Portfolio management", ["fin_portfolio"], "graham",
+        "Building and managing a portfolio for return, risk and the investor's goals.",
+        "Diversify, match the portfolio to the goal, and judge returns against risk.",
+        "A fund analyst in Mumbai showed that a fund's high return came from one sector bet, and the committee cut the position.",
+        [["Asset allocation", ["Equity, debt, gold, cash", "Driven by goals and horizon", "Rebalance periodically"], "Most of a portfolio's result comes from asset allocation: how much is in equity, debt, gold and cash. It should follow the investor's goal and time horizon, and be rebalanced periodically."],
+         ["Diversification", ["Don't bet on one stock or sector", "Correlation matters", "Concentration risk"], "Spreading money across stocks and sectors that don't move together reduces risk. A fund analyst in Mumbai showed that a fund's high return came from one sector bet, and the committee cut the position."],
+         ["Measuring performance", ["Return vs benchmark", "Risk-adjusted return (Sharpe ratio)", "Costs and taxes"], "Judge a portfolio against its benchmark, and adjust for risk using measures like the Sharpe ratio. Costs and taxes reduce what the investor actually keeps."]]),
+      fm3: L("Risk management", ["fin_risk"], "katya",
+        "Identifying, measuring and controlling market, credit and operational risk.",
+        "You can't remove risk; you can know it, size it and limit it.",
+        "A treasury team in Chennai hedged its dollar payables with forwards and avoided a loss when the rupee fell 4% in a quarter.",
+        [["Types of risk", ["Market risk", "Credit risk", "Operational and liquidity risk"], "Market risk comes from prices and rates moving, credit risk from borrowers not paying, operational risk from failed processes or people, and liquidity risk from not having cash when needed."],
+         ["Measuring risk", ["Volatility", "Value at Risk (VaR)", "Stress tests"], "Risk teams measure volatility, estimate Value at Risk, the likely worst loss on a normal bad day, and run stress tests for extreme events."],
+         ["Controlling risk", ["Limits and policies", "Hedging with derivatives", "Independent reporting"], "Firms set limits, hedge with forwards, futures and options, and report risk independently of the business. A treasury team in Chennai hedged dollar payables and avoided a loss when the rupee fell."]]),
+      fm4: L("Accounting and financial reporting", ["fin_accounting"], "graham",
+        "How transactions become financial statements, and the standards that govern them.",
+        "Every number in the accounts should be traceable, consistent and fairly stated.",
+        "An accounts executive in Coimbatore found revenue booked before delivery during month-end close and corrected it before the audit.",
+        [["Double entry", ["Every transaction has two sides", "Debits equal credits", "Journal, ledger, trial balance"], "Double-entry bookkeeping records every transaction twice, as a debit and a credit. Entries flow from the journal to the ledger and a trial balance that must agree."],
+         ["Accrual accounting", ["Revenue when earned", "Expenses when incurred", "Month-end close"], "Revenue is recorded when it is earned and expenses when they are incurred, not when cash moves. An accounts executive in Coimbatore caught revenue booked before delivery during month-end close."],
+         ["Standards and audit", ["Ind AS and accounting standards", "GST and TDS compliance", "Internal and statutory audit"], "Indian companies report under Ind AS or the applicable accounting standards, and must comply with GST and TDS. Auditors check that the accounts give a true and fair view."]])
+    }, quiz: [
+      { q: "An equity research report should state up front:", o: ["The analyst's hobbies", "The rating and target price", "Only the company history", "The share price last year"], a: 1, d: "easy", e: "Lead with the view." },
+      { q: "Which mainly reduces a portfolio's risk?", o: ["Buying one stock", "Diversifying across assets and sectors", "Trading daily", "Borrowing to invest"], a: 1, d: "easy", e: "Diversification." },
+      { q: "Under accrual accounting, revenue is recorded when:", o: ["Cash is received", "It is earned", "The invoice is printed", "The year ends"], a: 1, d: "medium", e: "When earned." },
+      { q: "A company has dollar payables due in 3 months. To protect against a falling rupee it can:", o: ["Do nothing", "Buy dollars forward", "Sell dollars forward", "Delay recording the payable"], a: 1, d: "medium", e: "A forward fixes the rate." },
+      { q: "Fund A returned 15% and fund B 12%, but A took far more risk. The fairer comparison uses:", o: ["Return alone", "A risk-adjusted measure like the Sharpe ratio", "Fund size", "The fund manager's age"], a: 1, d: "hard", e: "Adjust for risk." }
     ] },
     "bfsi-found": { title: "Module · Banking basics", lessons: {
       b1: L("Banking and financial products", ["bfsi_products"], "katya",
@@ -395,7 +436,7 @@
   });
 
   // ---------- Career paths across domains ----------
-  const P = (id, domain, title, blurb, weights, tracks) => ({ id, domain, title, blurb, weights, tracks });
+  const P = (id, domain, title, blurb, weights, tracks, vertical) => ({ id, domain, title, blurb, weights, tracks, vertical });
   D.PATHS = [
     P("bd", "sales", "Sales / BD Executive", "Find and win new customers face to face and on the phone, across products and services.", { persuading: .25, outgoing: .20, judgement: .20, helping: .15, verbal: .10, calm: .10 }, ["selling", "essentials"]),
     P("fmcg", "sales", "FMCG Sales Officer", "Manage distributors and retailers on a beat, grow secondary sales and shelf share.", { numerical: .20, persuading: .15, outgoing: .15, organised: .15, judgement: .15, calm: .10, things: .10 }, ["selling", "essentials"]),
@@ -404,8 +445,14 @@
     P("brand", "marketing", "Brand / Product Marketing Executive", "Shape how a brand is seen: positioning, campaigns and launches.", { creative: .25, persuading: .15, strategy: .15, verbal: .15, open: .15, outgoing: .15 }, ["mkt-found", "essentials"]),
     P("digital", "marketing", "Digital Marketing Executive", "Plan and run online campaigns, and measure what works.", { creative: .20, data: .20, logic: .15, open: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
     P("mr", "marketing", "Market Research Analyst", "Find out what customers think and want, and turn it into insight.", { data: .25, strategy: .15, numerical: .15, logic: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
-    P("fa", "finance", "Financial Analyst", "Analyse performance, build forecasts and support business decisions with numbers.", { money: .25, numerical: .25, data: .15, logic: .15, organised: .20 }, ["fin-found", "essentials"]),
-    P("cf", "finance", "Corporate Finance / IB Analyst", "Work on valuations, fundraising and deals.", { money: .25, numerical: .20, strategy: .15, logic: .15, calm: .10, organised: .15 }, ["fin-found", "essentials"]),
+    P("fa", "finance", "Financial Analyst", "Analyse performance, build forecasts and support business decisions with numbers.", { money: .25, numerical: .25, data: .15, logic: .15, organised: .20 }, ["fin-found", "essentials"], "Corporate finance and FP&A"),
+    P("cf", "finance", "Corporate Finance / IB Analyst", "Work on valuations, fundraising and deals.", { money: .25, numerical: .20, strategy: .15, logic: .15, calm: .10, organised: .15 }, ["fin-found", "essentials"], "Corporate finance and FP&A"),
+    P("er", "finance", "Equity Research Analyst", "Study listed companies and sectors, build forecasts and write buy or sell recommendations.", { money: .25, data: .15, numerical: .20, logic: .15, verbal: .10, open: .15 }, ["fin-markets", "fin-found", "essentials"], "Equity and portfolio markets"),
+    P("pm", "finance", "Portfolio / Investment Analyst", "Support fund managers in mutual funds, PMS and wealth firms on allocation, research and performance.", { money: .30, numerical: .20, data: .15, calm: .15, judgement: .10, logic: .10 }, ["fin-markets", "fin-found", "essentials"], "Equity and portfolio markets"),
+    P("risk", "finance", "Risk Analyst", "Measure and monitor market, credit and operational risk, and help set limits.", { numerical: .25, logic: .20, data: .15, organised: .15, calm: .15, money: .10 }, ["fin-markets", "fin-found", "essentials"], "Risk management"),
+    P("ca", "finance", "Credit Appraisal / Rating Analyst", "Assess the creditworthiness of companies for banks, NBFCs and rating agencies.", { money: .20, numerical: .20, logic: .20, organised: .15, judgement: .15, calm: .10 }, ["fin-markets", "bfsi-found", "essentials"], "Credit appraisal"),
+    P("acct", "finance", "Accounts and Reporting Executive", "Run month-end close, prepare financial statements and keep GST and TDS compliance on track.", { organised: .30, numerical: .25, logic: .15, calm: .15, money: .15 }, ["fin-markets", "fin-found", "essentials"], "Accounting and audit"),
+    P("audit", "finance", "Audit and Assurance Associate", "Check that companies' accounts and controls are true and fair, as part of an audit team.", { organised: .25, logic: .20, numerical: .20, judgement: .15, calm: .10, agreeable: .10 }, ["fin-markets", "fin-found", "essentials"], "Accounting and audit"),
     P("bank", "bfsi", "Bank Relationship Manager", "Look after a book of bank customers, understand their goals and grow their portfolio.", { helping: .20, numerical: .20, agreeable: .15, organised: .15, judgement: .15, calm: .15 }, ["bfsi-found", "essentials"]),
     P("credit", "bfsi", "Credit Analyst", "Assess whether borrowers can repay, and recommend lending decisions.", { money: .20, numerical: .20, logic: .20, organised: .20, calm: .10, judgement: .10 }, ["bfsi-found", "essentials"]),
     P("hrbp", "hr", "HR Generalist / HRBP Trainee", "Partner with managers on people issues, policies and engagement.", { helping: .25, agreeable: .20, judgement: .20, calm: .15, verbal: .10, organised: .10 }, ["hr-found", "essentials"]),
@@ -440,6 +487,12 @@
     J("j21", "Data Analyst", "PixelKart (fictional)", "Bengaluru", "da", false, "₹6.0–8.0 LPA", ["ana_data", "ana_stats", "ana_viz", "ess_comm", "con_problem"], "SQL, dashboards and ad-hoc analysis for the category team."),
     J("j22", "Consulting Associate", "Northstar Advisory (fictional)", "Gurugram", "mc", true, "₹9.0–13.0 LPA", ["con_problem", "con_research", "con_present", "ana_data", "ess_interview"], "Work on growth and operations projects for Indian mid-size companies."),
     J("j23", "Strategy Analyst", "Kaveri Industries (fictional)", "Bengaluru", "strat", true, "₹8.0–11.0 LPA", ["con_problem", "con_research", "con_present", "fin_valuation", "ana_viz"], "Support the CEO's office on market entry and annual planning."),
+    J("j25", "Equity Research Associate", "Dalal Street Securities (fictional)", "Mumbai", "er", true, "₹7.0–10.0 LPA", ["fin_markets", "fin_valuation", "fin_statements", "ana_data", "con_present"], "Track 12 mid-cap consumer companies: models, results updates and sector notes."),
+    J("j26", "Investment Analyst – PMS", "Tungabhadra Asset Managers (fictional)", "Bengaluru", "pm", true, "₹8.0–11.0 LPA", ["fin_portfolio", "fin_markets", "fin_valuation", "ana_stats", "ess_comm"], "Support portfolio managers on stock research, allocation and monthly client reports."),
+    J("j27", "Market Risk Analyst", "Sahyadri Bank (fictional)", "Mumbai", "risk", true, "₹7.5–10.0 LPA", ["fin_risk", "ana_stats", "ana_data", "fin_markets", "ess_comm"], "Daily VaR, limit monitoring and stress tests for the treasury book."),
+    J("j28", "Credit Rating Analyst", "Nirnay Ratings (fictional)", "Mumbai", "ca", true, "₹7.0–9.5 LPA", ["bfsi_credit", "fin_statements", "fin_risk", "con_research", "ess_comm"], "Analyse mid-size corporates and draft rating rationales for the committee."),
+    J("j29", "Accounts Executive", "Kaveri Industries (fictional)", "Bengaluru", "acct", true, "₹4.5–6.0 LPA", ["fin_accounting", "fin_statements", "fin_budget", "ana_data", "ess_comm"], "Month-end close, reconciliations, GST returns and TDS filings."),
+    J("j30", "Audit Associate", "Mehta Rao & Co. (fictional)", "Hyderabad", "audit", false, "₹5.0–7.0 LPA", ["fin_accounting", "fin_statements", "bfsi_compliance", "ana_data", "ess_comm"], "Statutory and internal audits for manufacturing and services clients."),
     J("j24", "Associate Product Manager", "Ledgerly SaaS (fictional)", "Hyderabad", "apm", true, "₹10.0–14.0 LPA", ["prod_discovery", "prod_roadmap", "prod_metrics", "ana_data", "ess_comm"], "Own a feature area for small-business accounting software.")
   );
   // Sales jobs also value career essentials.

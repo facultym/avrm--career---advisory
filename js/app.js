@@ -120,7 +120,7 @@
       let links = [];
       if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
-      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["certificate", "Verify a certificate"]];
+      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
         <a class="brand" href="${u ? nextStep(u) : "index.html"}"><span class="brand-mark"></span>ProvenPath</a>
@@ -136,8 +136,8 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span>ProvenPath · career-fit learning and job readiness for sales careers</span>
-        <span><a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a></span></div>`;
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img src="assets/avrm-logo.png" alt="AVRM Career Advisory">ProvenPath, a programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:avrmcareers@gmail.com">avrmcareers@gmail.com</a></span></div>`;
     }
   }
 

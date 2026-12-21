@@ -33,6 +33,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
 | 10 | `jobs.html` | Jobs ranked 60% skills, 25% path, 15% location, with the matched job pinned; **Close a skill gap**; resume tailoring with before and after for each change; apply; tracker (Saved, Applied, Interview, Offer) |
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
+| — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
 
 Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).

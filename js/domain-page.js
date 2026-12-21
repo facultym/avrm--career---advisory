@@ -32,7 +32,7 @@
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
     ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
-    : `<a class="btn accent lg" href="login.html?mode=signup">Take the free career-fit assessment</a>`;
+    : `<a class="btn accent lg" href="assessment.html">Take the free career-fit assessment</a>`;
 
   $("#app").innerHTML = `
   <section class="hero">
@@ -94,7 +94,7 @@
     <div class="wrap">
       <div class="eyebrow">Where it leads</div>
       <h2>Sample jobs in ${esc(dm.title.toLowerCase())}</h2>
-      <p class="muted">Examples of the jobs ProvenPath matches learners to. Company names are illustrative.</p>
+      <p class="muted">Examples of the jobs ProvenPath prepares you for. Company names are illustrative: we're onboarding hiring partners now.</p>
       <div class="grid three" style="margin-top:16px">
         ${jobs.map(j => `<div class="card"><h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
           <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>

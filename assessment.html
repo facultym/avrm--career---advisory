@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Career-fit assessment · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main>
+    <div class="wrap" style="max-width:820px">
+      <div class="stepper" id="stepper"></div>
+      <div class="card" id="section"></div>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  const u = PP.guard();
+  if (u) {
+    PP.renderChrome("");
+    const D = PP.D, $ = PP.$, esc = PP.esc;
+    const SECTIONS = ["Consent", "Aptitude", "Working style", "Interests", "Work situations", "What you know", "Goals"];
+    const A = { aptitude: Array(6).fill(null), style: Array(20).fill(null), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
+    let step = 0, aptIndex = 0, timer = null;
+    const isDemo = u.email === "priya.demo@provenpath.example";
+
+    function stepper() {
+      $("#stepper").innerHTML = SECTIONS.map((s, i) => `<span class="${i === step ? "on" : i < step ? "done" : ""}">${i + 1}. ${s}</span>`).join("");
+    }
+    function radio(name, opts, val, cls = "options") {
+      return `<div class="${cls}">${opts.map((o, i) => `<label><input type="radio" name="${name}" value="${i}" ${val === i ? "checked" : ""}> <span>${esc(o)}</span></label>`).join("")}</div>`;
+    }
+    function nav(nextLabel = "Continue", err = "") {
+      return `<div class="error" id="err">${err}</div><div class="row between" style="margin-top:18px">
+        ${step > 0 ? `<button class="btn" id="prev">Back</button>` : `<span></span>`}
+        <div class="row">${isDemo && step > 0 && step < 6 ? `<button class="btn ghost small" id="demo">Fill demo answers</button>` : ""}<button class="btn primary" id="next">${nextLabel}</button></div></div>`;
+    }
+    function bindNav(validate, onNext) {
+      if ($("#prev")) $("#prev").onclick = () => { clearInterval(timer); step--; render(); };
+      if ($("#demo")) $("#demo").onclick = () => { fillDemo(); render(); };
+      $("#next").onclick = () => { const e = validate(); if (e) { $("#err").textContent = e; return; } clearInterval(timer); (onNext || (() => { step++; render(); }))(); };
+    }
+    function fillDemo() {
+      const d = PP.DEMO_ANSWERS;
+      ({ 1: () => { A.aptitude = [...d.aptitude]; aptIndex = 5; }, 2: () => A.style = [...d.style], 3: () => A.interests = [...d.interests],
+         4: () => A.situations = d.situations.map(r => [...r]), 5: () => A.baseline = [...d.baseline] }[step] || (() => {}))();
+    }
+
+    function render() {
+      stepper(); window.scrollTo(0, 0);
+      const el = $("#section");
+      if (step === 0) {
+        el.innerHTML = `<div class="eyebrow">Before you start</div><h1>Career-fit assessment</h1>
+          <p>About 10 minutes in six short sections. It helps you find the MBA career, from sales and marketing to finance, HR, operations, analytics, consulting and product, that suits you. It guides you; it never blocks you, and any path can still be chosen.</p>
+          <div class="note"><b>How your answers are used.</b> Aptitude, working style, interests and work situations are combined into a fit score for ${D.PATHS.length} roles across ${D.DOMAINS.length} career domains. The knowledge questions set your starting skill levels so you can skip what you already know. Nothing labels you: your report describes strengths in plain language.</div>
+          <div class="note" style="margin-top:10px"><b>Your data.</b> Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</div>
+          <label class="check" style="margin-top:16px"><input type="checkbox" id="consent" ${u.consent ? "checked" : ""}> I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</label>
+          ${nav("Start")}`;
+        bindNav(() => $("#consent").checked ? "" : "Please tick the box to continue.", () => { const x = PP.currentUser(); x.consent = new Date().toISOString(); PP.saveUser(x); step++; aptIndex = 0; render(); });
+      }
+      else if (step === 1) {
+        const q = D.APTITUDE[aptIndex]; let left = 60;
+        el.innerHTML = `<div class="row between"><div class="eyebrow">Aptitude · question ${aptIndex + 1} of 6 · ${q.area}</div><span class="timer" id="t">1:00</span></div>
+          <h2>${esc(q.q)}</h2>${radio("apt", q.o, A.aptitude[aptIndex])}
+          <p class="muted" style="margin-top:10px;font-size:.85rem">Each question has 60 seconds. If time runs out, it moves on.</p>
+          ${nav(aptIndex < 5 ? "Next question" : "Continue")}`;
+        const save = () => { const c = document.querySelector("input[name=apt]:checked"); A.aptitude[aptIndex] = c ? Number(c.value) : A.aptitude[aptIndex]; };
+        const advance = () => { save(); if (aptIndex < 5) { aptIndex++; render(); } else { step++; render(); } };
+        timer = setInterval(() => { left--; $("#t").textContent = `0:${String(left).padStart(2, "0")}`; if (left <= 0) { clearInterval(timer); advance(); } }, 1000);
+        bindNav(() => "", advance);
+        $("#prev").onclick = () => { clearInterval(timer); save(); if (aptIndex > 0) aptIndex--; else step--; render(); };
+      }
+      else if (step === 2 || step === 3) {
+        const items = step === 2 ? D.STYLE : D.INTERESTS, key = step === 2 ? "style" : "interests", scale = step === 2 ? D.STYLE_SCALE : D.INTEREST_SCALE;
+        el.innerHTML = `<div class="eyebrow">${step === 2 ? "Working style · 20 statements" : `Interests · ${D.INTERESTS.length} activities`}</div>
+          <h2>${step === 2 ? "How accurately does each statement describe you?" : "How much would you like doing each of these?"}</h2>
+          <p class="muted">${step === 2 ? "Describe yourself as you generally are now, not as you wish to be." : "There are no right answers. Go with your first reaction."}</p>
+          ${items.map((it, i) => `<div class="q"><div class="q-title">${i + 1}. ${esc(it.t)}</div>${radio(key + i, scale, A[key][i] ? A[key][i] - 1 : null, "scale")}</div>`).join("")}
+          ${nav()}`;
+        el.addEventListener("change", e => { const m = e.target.name.match(/^(style|interests)(\d+)$/); if (m) A[m[1]][+m[2]] = Number(e.target.value) + 1; });
+        bindNav(() => A[key].some(v => v == null) ? `Please answer all ${items.length} items (${A[key].filter(v => v == null).length} left).` : "");
+      }
+      else if (step === 4) {
+        el.innerHTML = `<div class="eyebrow">Work situations · ${D.SITUATIONS.length} scenarios</div><h2>Rank the responses from best (1) to worst (4)</h2>
+          <p class="muted">This measures workplace judgement with customers, colleagues and managers, not knowledge.</p>
+          ${D.SITUATIONS.map((s, i) => `<div class="q"><div class="q-title">${i + 1}. ${esc(s.s)}</div>
+            ${s.r.map((r, j) => `<div class="rank-row"><select data-s="${i}" data-r="${j}"><option value="">Rank</option>${[1, 2, 3, 4].map(n => `<option ${A.situations[i][j] === n ? "selected" : ""}>${n}</option>`).join("")}</select><span>${esc(r)}</span></div>`).join("")}
+          </div>`).join("")}${nav()}`;
+        el.addEventListener("change", e => { if (e.target.dataset.s != null) A.situations[+e.target.dataset.s][+e.target.dataset.r] = e.target.value ? Number(e.target.value) : null; });
+        bindNav(() => {
+          for (let i = 0; i < D.SITUATIONS.length; i++) { const r = A.situations[i]; if (r.some(v => v == null) || new Set(r).size !== 4) return `Scenario ${i + 1}: give each response a different rank from 1 to 4.`; }
+          return "";
+        });
+      }
+      else if (step === 5) {
+        el.innerHTML = `<div class="eyebrow">What you already know · ${D.BASELINE.length} questions</div><h2>Let's see where you're starting from</h2>
+          <p class="muted">This sets your starting skill scores, so you can test out of what you already know.</p>
+          ${D.BASELINE.map((q, i) => `<div class="q"><div class="q-title">${i + 1}. ${esc(q.q)}</div>${radio("b" + i, q.o, A.baseline[i])}</div>`).join("")}${nav()}`;
+        el.addEventListener("change", e => { const m = e.target.name.match(/^b(\d)$/); if (m) A.baseline[+m[1]] = Number(e.target.value); });
+        bindNav(() => A.baseline.some(v => v == null) ? `Please answer all ${D.BASELINE.length} questions.` : "");
+      }
+      else if (step === 6) {
+        const g = A.goals; const def = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10);
+        el.innerHTML = `<div class="eyebrow">Goals</div><h2>What are you aiming for?</h2>
+          <label for="g-target">The job you're aiming for</label>
+          <select id="g-target"><option value="">Not sure yet</option>${D.DOMAINS.map(dm => `<optgroup label="${esc(dm.title)}">${D.PATHS.filter(p => p.domain === dm.id).map(p => `<option value="${p.id}" ${g.target === p.id ? "selected" : ""}>${esc(p.title)}</option>`).join("")}</optgroup>`).join("")}</select>
+          <div class="grid two">
+            <div><label for="g-hours">Study hours a week</label><input id="g-hours" type="number" min="1" max="40" value="${g.hours || 4}"></div>
+            <div><label for="g-date">Finish by</label><input id="g-date" type="date" value="${g.date || def}" min="${PP.today()}"></div>
+          </div>
+          <div class="grid two">
+            <div><label for="g-lang">Language</label><select id="g-lang">${["English", "Hindi", "Hinglish"].map(l => `<option ${g.lang === l ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+            <div><label for="g-city">City you want to work in</label><input id="g-city" type="text" value="${esc(g.city || u.profile.city || "")}"></div>
+          </div>
+          <div id="pace" class="note" style="margin-top:14px"></div>
+          ${nav("See my fit report")}`;
+        const pace = () => {
+          const s = PP.planShape({ date: $("#g-date").value || def, hours: $("#g-hours").value }, PP.planLessons($("#g-target").value || null).length);
+          $("#pace").className = "note" + (s.unrealistic ? " warn" : "");
+          $("#pace").innerHTML = s.unrealistic
+            ? `<b>This deadline looks tight.</b> Finishing ${PP.planLessons($("#g-target").value || null).length} lessons by then needs about ${s.needed} lessons a week, but you have ${s.hours} hours. Consider a later date or more hours. You can still continue.`
+            : `<b>Your pace:</b> about ${s.perWeek} lessons a week, finishing in ${s.weeks} week${s.weeks > 1 ? "s" : ""}.`;
+        };
+        ["g-date", "g-hours", "g-target"].forEach(id => $("#" + id).oninput = pace); pace();
+        bindNav(() => $("#g-date").value ? "" : "Please pick a date.", () => {
+          A.goals = { target: $("#g-target").value, hours: Number($("#g-hours").value) || 4, date: $("#g-date").value, lang: $("#g-lang").value, city: $("#g-city").value.trim() };
+          const x = PP.currentUser();
+          x.assessment = { ...A, at: new Date().toISOString() };
+          x.fit = PP.computeFit(A);
+          x.skills = PP.startingSkills(A);
+          if (A.goals.city) x.profile.city = A.goals.city;
+          PP.logChange(x, "Career-fit assessment completed.", "Your fit report is ready.");
+          PP.saveUser(x);
+          location.href = "fit-report.html";
+        });
+      }
+    }
+    render();
+  }
+  </script>
+</body>
+</html>

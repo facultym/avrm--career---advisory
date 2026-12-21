@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main>
+    <div class="wrap">
+      <div class="card auth">
+        <div class="tabs"><button data-mode="signup">Create account</button><button data-mode="signin">Sign in</button></div>
+
+        <form id="signup">
+          <h2>Create your ProvenPath account</h2>
+          <p class="muted">Your plan, progress, certificates and applications are kept in your own account.</p>
+          <label>I am joining as</label>
+          <div class="options" style="grid-template-columns:1fr 1fr">
+            <label><input type="radio" name="role" value="learner" checked> A learner</label>
+            <label><input type="radio" name="role" value="creator"> A course creator</label>
+          </div>
+          <label for="su-name">Full name</label><input id="su-name" type="text" required autocomplete="name">
+          <label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email">
+          <label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="6" autocomplete="new-password">
+          <div id="learner-fields">
+            <div class="grid two">
+              <div><label for="su-degree">Degree</label><input id="su-degree" type="text" placeholder="e.g. MBA (Marketing)"></div>
+              <div><label for="su-year">Graduation year</label><input id="su-year" type="text" placeholder="e.g. 2027"></div>
+            </div>
+            <label for="su-inst">Institute</label><input id="su-inst" type="text">
+            <label for="su-city">City you want to work in</label><input id="su-city" type="text" placeholder="e.g. Bengaluru">
+            <label for="su-exp">Any internship or work experience (optional)</label><textarea id="su-exp" placeholder="e.g. Summer sales intern, 2 months: visited 40 outlets a week"></textarea>
+          </div>
+          <div class="error" id="su-err"></div>
+          <button class="btn primary lg" style="width:100%;margin-top:16px">Create account</button>
+        </form>
+
+        <form id="signin" class="hidden">
+          <h2>Welcome back</h2>
+          <label for="si-email">Email</label><input id="si-email" type="email" required autocomplete="email">
+          <label for="si-pass">Password</label><input id="si-pass" type="password" required autocomplete="current-password">
+          <div class="error" id="si-err"></div>
+          <button class="btn primary lg" style="width:100%;margin-top:16px">Sign in</button>
+        </form>
+
+        <div class="divider"></div>
+        <p class="muted" style="font-size:.9rem">Just looking? Explore with a demo account.</p>
+        <div class="row">
+          <button class="btn small" id="demo-learner">Demo learner (Priya)</button>
+          <button class="btn small" id="demo-creator">Demo creator (Dr Mahadev)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    PP.renderChrome("");
+    const p = PP.params();
+    const nextUrl = u => p.get("next") && u.role === "learner" && PP.nextStep(u) === "dashboard.html" ? p.get("next") : PP.nextStep(u);
+    const existing = PP.currentUser();
+    if (existing) location.replace(PP.nextStep(existing));
+
+    function setMode(m) {
+      PP.$$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+      PP.$("#signup").classList.toggle("hidden", m !== "signup");
+      PP.$("#signin").classList.toggle("hidden", m !== "signin");
+    }
+    PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+    setMode(p.get("mode") === "signup" ? "signup" : "signin");
+    if (p.get("role") === "creator") PP.$('input[value=creator]').checked = true;
+    const syncRole = () => PP.$("#learner-fields").classList.toggle("hidden", PP.$('input[name=role]:checked').value !== "learner");
+    PP.$$('input[name=role]').forEach(r => r.onchange = syncRole); syncRole();
+
+    PP.$("#signup").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const u = await PP.signUp({
+          role: PP.$('input[name=role]:checked').value, name: PP.$("#su-name").value.trim(), email: PP.$("#su-email").value,
+          password: PP.$("#su-pass").value, degree: PP.$("#su-degree").value.trim(), gradYear: PP.$("#su-year").value.trim(),
+          institute: PP.$("#su-inst").value.trim(), city: PP.$("#su-city").value.trim(), experience: PP.$("#su-exp").value.trim()
+        });
+        location.href = PP.nextStep(u);
+      } catch (err) { PP.$("#su-err").textContent = err.message; }
+    };
+    PP.$("#signin").onsubmit = async e => {
+      e.preventDefault();
+      try { const u = await PP.signIn(PP.$("#si-email").value, PP.$("#si-pass").value); location.href = nextUrl(u); }
+      catch (err) { PP.$("#si-err").textContent = err.message; }
+    };
+    PP.$("#demo-learner").onclick = async () => { const u = await PP.createDemo("learner"); location.href = PP.nextStep(u); };
+    PP.$("#demo-creator").onclick = async () => { const u = await PP.createDemo("creator"); location.href = PP.nextStep(u); };
+  </script>
+</body>
+</html>

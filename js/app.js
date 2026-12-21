@@ -1,0 +1,404 @@
+/* ProvenPath — shared app logic: accounts, per-subscriber state, scoring, plan, readiness.
+   Every subscriber's journey is stored under their own account. This build keeps data in the
+   browser (localStorage) so the whole flow works without a server; see README for the backend plan. */
+(function () {
+  const D = window.PP_DATA;
+  const USERS_KEY = "pp.users";
+  const SESSION_KEY = "pp.session";
+  const CATALOGUE_KEY = "pp.catalogue";
+
+  // ---------- storage ----------
+  // localStorage can be missing or blocked (private mode, sandboxed previews): fall back to sessionStorage, then memory.
+  const store = (() => {
+    for (const name of ["localStorage", "sessionStorage"]) {
+      try { const s = window[name]; s.setItem("pp._t", "1"); s.removeItem("pp._t"); return s; } catch (e) { /* try next */ }
+    }
+    const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+  })();
+  const read = (k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch (e) { return d; } };
+  const write = (k, v) => store.setItem(k, JSON.stringify(v));
+  const allUsers = () => read(USERS_KEY, {});
+  function saveUser(u) { const all = allUsers(); all[u.email] = u; write(USERS_KEY, all); }
+  function currentUser() { const e = store.getItem(SESSION_KEY); return e ? allUsers()[e] || null : null; }
+  function setSession(email) { if (email) store.setItem(SESSION_KEY, email); else store.removeItem(SESSION_KEY); }
+
+  async function hash(text) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pp:" + text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 0; for (const c of "pp:" + text) h = (h * 31 + c.charCodeAt(0)) | 0; return "w" + h;
+  }
+
+  // ---------- helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const params = () => new URLSearchParams(location.search);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const fmtDate = d => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const fmtDateTime = d => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const uid = p => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  // Two-step confirm on the button itself (browser confirm dialogs are blocked in some viewers).
+  function confirmClick(btn, question, action) {
+    if (!btn) return;
+    const label = btn.textContent;
+    btn.onclick = () => {
+      if (btn.dataset.armed) { action(); return; }
+      btn.dataset.armed = "1"; btn.textContent = question + " Click again to confirm";
+      setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 5000);
+    };
+  }
+  // Print, or explain how where printing is blocked.
+  function printPage() {
+    try { window.print(); } catch (e) { /* blocked */ }
+  }
+
+  // ---------- testimonials ----------
+  function renderTestimonials(el) {
+    if (!el) return;
+    const list = D.TESTIMONIALS || [];
+    if (!list.length) {
+      el.innerHTML = `<div class="card testimonial-empty"><h3>Student stories are coming here</h3>
+        <p class="muted">Over 16 years, hundreds of students have worked with Dr. AVR Mahadev on their careers. We're collecting their stories now.</p>
+        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:avrmcareers@gmail.com?subject=My%20story%20for%20ProvenPath">avrmcareers@gmail.com</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
+      <blockquote>“${esc(t.quote)}”</blockquote>
+      <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
+        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+  }
+
+  // ---------- catalogue (built-in + studio-published) ----------
+  function studioCatalogue() { return read(CATALOGUE_KEY, { tracks: {}, lessons: {} }); }
+  function saveStudioCatalogue(c) { write(CATALOGUE_KEY, c); }
+  function getLesson(id) { return D.LESSONS[id] || studioCatalogue().lessons[id] || null; }
+  function trackById(id) { return D.TRACKS.find(t => t.id === id); }
+  function trackStatus(trackId) {
+    const t = trackById(trackId);
+    if (t && t.status === "live") return "live";
+    return studioCatalogue().tracks[trackId] ? "live" : "soon";
+  }
+  function domainById(id) { return (D.DOMAINS || []).find(d => d.id === id); }
+  function trackLessons(trackId) { return D.MODULES.filter(m => m.track === trackId).flatMap(m => m.lessons); }
+  function pathById(id) { return D.PATHS.find(p => p.id === id); }
+  // A path's plan: its domain course first, then Career Essentials.
+  // If the matched job asks for a skill these courses don't teach, the first lesson that does is added.
+  function planLessons(pathId, jobId) {
+    const p = pathById(pathId) || D.PATHS[0];
+    const ids = p.tracks.flatMap(trackLessons);
+    const job = jobId && D.JOBS.find(j => j.id === jobId);
+    if (job) job.skills.forEach(k => {
+      if (ids.some(id => D.LESSONS[id].skills.includes(k))) return;
+      const extra = D.MODULES.flatMap(m => m.lessons).find(id => D.LESSONS[id].skills.includes(k));
+      if (extra) ids.push(extra);
+    });
+    return ids;
+  }
+  // Selling Skills lessons, kept for older code that still refers to PP.CORE.
+  const CORE = trackLessons("selling");
+
+  // ---------- account ----------
+  function newUser({ name, email, role, passHash, degree, institute, gradYear, city, experience }) {
+    return {
+      email, name, role, passHash, createdAt: new Date().toISOString(),
+      profile: { degree: degree || "", institute: institute || "", gradYear: gradYear || "", city: city || "", experience: experience || "" },
+      tourSeen: false, consent: null, assessment: null, fit: null, chosenPath: null, matchedJob: null,
+      skills: {}, plan: [], perWeek: 4, done: {}, changes: [], doubts: [], certificates: [],
+      resumeEdits: {}, applications: {}, tailored: {}
+    };
+  }
+  async function signUp(data) {
+    const email = data.email.trim().toLowerCase();
+    if (allUsers()[email]) throw new Error("An account with this email already exists. Sign in instead.");
+    const u = newUser({ ...data, email, passHash: await hash(data.password) });
+    saveUser(u); setSession(email); return u;
+  }
+  async function signIn(email, password) {
+    email = email.trim().toLowerCase();
+    const u = allUsers()[email];
+    if (!u || u.passHash !== await hash(password)) throw new Error("Email or password is not right.");
+    setSession(email); return u;
+  }
+  function signOut() { setSession(null); location.href = "index.html"; }
+  function deleteAccount(u) {
+    const all = allUsers(); delete all[u.email]; write(USERS_KEY, all); setSession(null);
+  }
+
+  // Where should this subscriber be right now?
+  function nextStep(u) {
+    if (!u) return "login.html";
+    if (u.role === "creator") return "studio.html";
+    if (!u.tourSeen) return "tour.html";
+    if (!u.assessment) return "assessment.html";
+    if (!u.chosenPath) return "fit-report.html";
+    return "dashboard.html";
+  }
+  // Guard a page. need: "any" | "assessed" | "planned" | "creator"
+  function guard(need = "any") {
+    const u = currentUser();
+    if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); return null; }
+    if (need === "creator" && u.role !== "creator") { location.replace(nextStep(u)); return null; }
+    if (need === "assessed" && u.role === "learner" && !u.assessment) { location.replace(nextStep(u)); return null; }
+    if (need === "planned" && u.role === "learner" && (!u.assessment || !u.chosenPath)) { location.replace(nextStep(u)); return null; }
+    return u;
+  }
+
+  // ---------- header / footer ----------
+  function renderChrome(active) {
+    const u = currentUser();
+    const head = $("#topbar");
+    if (head) {
+      let links = [];
+      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
+      else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
+      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
+      head.className = "topbar";
+      head.innerHTML = `<div class="wrap">
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><span class="brand-mark"></span>ProvenPath</a>
+        <nav class="nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}</nav>
+        <div class="userbox">${u ? `
+          <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
+          <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
+          <button class="btn small ghost" id="signout">Sign out</button>`
+          : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="login.html?mode=signup">Start free</a>`}</div>
+      </div>`;
+      const so = $("#signout"); if (so) so.onclick = signOut;
+    }
+    const foot = $("#footer");
+    if (foot) {
+      foot.className = "site";
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img src="assets/avrm-logo.png" alt="AVRM Career Advisory">ProvenPath, a programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:avrmcareers@gmail.com">avrmcareers@gmail.com</a></span></div>`;
+    }
+  }
+
+  // ---------- assessment scoring ----------
+  function computeFactors(a) {
+    const f = {};
+    for (const area of ["numerical", "verbal", "logic"]) {
+      const qs = D.APTITUDE.map((q, i) => [q, i]).filter(([q]) => q.area === area);
+      f[area] = Math.round(100 * qs.filter(([q, i]) => a.aptitude[i] === q.a).length / qs.length);
+    }
+    const avg = (items, answers, keyFn) => {
+      const groups = {};
+      items.forEach((it, i) => { const v = answers[i] || 3; const s = it.r ? 6 - v : v; (groups[it.f] = groups[it.f] || []).push((s - 1) / 4 * 100); });
+      for (const k in groups) f[k] = Math.round(groups[k].reduce((x, y) => x + y, 0) / groups[k].length);
+    };
+    avg(D.STYLE, a.style); avg(D.INTERESTS, a.interests);
+    const sit = D.SITUATIONS.map((s, i) => {
+      const ranks = a.situations[i] || [1, 2, 3, 4];
+      const dist = ranks.reduce((t, r, j) => t + Math.abs(r - s.ideal[j]), 0);
+      return 100 * (1 - dist / 8);
+    });
+    f.judgement = Math.round(sit.reduce((x, y) => x + y, 0) / sit.length);
+    return f;
+  }
+  function computeFit(a) {
+    const factors = computeFactors(a);
+    const paths = D.PATHS.map(p => {
+      const rows = Object.entries(p.weights).map(([k, w]) => ({ factor: k, label: D.FACTOR_LABELS[k], score: factors[k], weight: w, points: Math.round(factors[k] * w) }))
+        .sort((x, y) => y.weight - x.weight);
+      const score = rows.reduce((t, r) => t + r.points, 0);
+      return { id: p.id, score, rows };
+    }).sort((x, y) => y.score - x.score);
+    // Aptitude has only two items per area, so it ranks just below interests and working style on ties.
+    const apt = k => ["numerical", "verbal", "logic"].includes(k) ? 5 : 0;
+    const strengths = Object.entries(factors).filter(([k]) => D.STRENGTH_TEXT[k]).sort((x, y) => (y[1] - apt(y[0])) - (x[1] - apt(x[0]))).slice(0, 3).map(([k]) => D.STRENGTH_TEXT[k]);
+    return { factors, paths, strengths, at: new Date().toISOString() };
+  }
+  function startingSkills(a) {
+    const s = {}; Object.keys(D.SKILLS).forEach(k => s[k] = 20); s.crm = 10;
+    D.BASELINE.forEach((q, i) => { s[q.skill] = a.baseline[i] === q.a ? 55 : 20; });
+    return s;
+  }
+
+  // ---------- plan ----------
+  function weeksUntil(dateStr) {
+    const ms = new Date(dateStr) - new Date(); return Math.max(1, Math.ceil(ms / (7 * 864e5)));
+  }
+  function planShape(goals, lessonsCount) {
+    const weeks = weeksUntil(goals.date);
+    const needed = Math.ceil(lessonsCount / weeks);
+    const perWeek = Math.max(1, needed);
+    const hours = Number(goals.hours) || 4;
+    return { perWeek, weeks: Math.ceil(lessonsCount / perWeek), unrealistic: needed > hours, hours, needed };
+  }
+  function buildPlan(u, pathId) {
+    const lessons = planLessons(pathId, u.matchedJob);
+    const shape = planShape(u.assessment.goals, lessons.length);
+    u.perWeek = shape.perWeek;
+    u.plan = lessons.map(id => ({ id, added: null }));
+    // Test out: lessons whose skills are all already strong are marked done.
+    u.plan.forEach(p => {
+      const L = getLesson(p.id);
+      if (L.skills.every(k => (u.skills[k] || 0) >= 70)) { u.done[p.id] = { testedOut: true, date: new Date().toISOString() }; }
+    });
+    reweek(u);
+    const path = pathById(pathId);
+    logChange(u, `Plan built for ${path.title}: ${lessons.length} lessons over ${shape.weeks} week${shape.weeks > 1 ? "s" : ""}, ${shape.perWeek} a week from your ${shape.hours} hours.`, "You chose this path");
+  }
+  function reweek(u) { u.plan.forEach((p, i) => p.week = Math.floor(i / u.perWeek) + 1); }
+  function nextLesson(u) { return u.plan.find(p => !u.done[p.id]); }
+  function insertNext(u, lessonId, reason) {
+    if (u.plan.some(p => p.id === lessonId && !u.done[p.id])) return false;
+    const idx = u.plan.findIndex(p => !u.done[p.id]);
+    const item = { id: lessonId, added: reason };
+    if (idx === -1) u.plan.push(item); else u.plan.splice(idx, 0, item);
+    reweek(u); return true;
+  }
+  function appendToWeek(u, lessonId, reason, week) {
+    if (u.plan.some(p => p.id === lessonId)) return false;
+    const idx = Math.min(u.plan.length, week ? (week - 1) * u.perWeek + u.perWeek : u.plan.length);
+    u.plan.splice(idx, 0, { id: lessonId, added: reason }); reweek(u); return true;
+  }
+  function logChange(u, text, reason) { u.changes.unshift({ at: new Date().toISOString(), text, reason }); }
+
+  // ---------- lesson completion and adaptive quiz ----------
+  function completeLesson(u, lessonId, score) {
+    const L = getLesson(lessonId);
+    const before = Object.fromEntries(L.skills.map(k => [k, u.skills[k] || 0]));
+    const delta = (score - 3) * 8 + (score >= 3 ? 22 : 0);
+    L.skills.forEach(k => u.skills[k] = clamp((u.skills[k] || 0) + delta, 0, 100));
+    const upcomingBefore = u.plan.filter(p => !u.done[p.id] && p.id !== lessonId).slice(0, 4).map(p => p.id);
+    u.done[lessonId] = { score, date: new Date().toISOString() };
+    const result = { before, after: Object.fromEntries(L.skills.map(k => [k, u.skills[k]])), added: [], upcomingBefore };
+    // Weak result: insert a catch-up lesson next.
+    if (score <= 2) {
+      L.skills.forEach(k => {
+        const c = D.CATCHUP_FOR[k];
+        if (c && !u.done[c] && insertNext(u, c, `Added because your check-in on "${L.title}" was ${score}/5 and ${D.SKILLS[k]} went from ${before[k]} to ${u.skills[k]}.`)) {
+          result.added.push(c);
+          logChange(u, `Added: ${getLesson(c).title}.`, `Your check-in on "${L.title}" was ${score}/5, and ${D.SKILLS[k]} went from ${before[k]} to ${u.skills[k]}.`);
+        }
+      });
+    }
+    // Doubt rule: 2+ doubts on the same skill within 7 days add a refresher once this lesson is done.
+    L.skills.forEach(k => {
+      const recent = u.doubts.filter(d => d.skill === k && Date.now() - new Date(d.at) < 7 * 864e5);
+      const c = D.CATCHUP_FOR[k];
+      if (recent.length >= 2 && c && !u.done[c] && insertNext(u, c, `Added because you asked ${recent.length} doubts about ${D.SKILLS[k]} this week.`)) {
+        result.added.push(c);
+        logChange(u, `Added refresher: ${getLesson(c).title}.`, `You asked ${recent.length} doubts about ${D.SKILLS[k]} in the last 7 days.`);
+      }
+    });
+    if (!result.added.length) logChange(u, `Completed: ${L.title} (${score}/5).`, L.skills.map(k => `${D.SKILLS[k]} ${before[k]} → ${u.skills[k]}`).join(", "));
+    result.upcomingAfter = u.plan.filter(p => !u.done[p.id]).slice(0, 4).map(p => p.id);
+    awardCertificates(u, result);
+    return result;
+  }
+  function awardCertificates(u, result) {
+    result.certs = [];
+    D.MODULES.forEach(m => {
+      const t = trackById(m.track);
+      // Single-module courses get a course certificate only, not a module one too.
+      if (D.MODULES.filter(x => x.track === m.track).length < 2) return;
+      if (m.lessons.every(id => u.done[id]) && !u.certificates.some(c => c.ref === m.id)) {
+        const c = { id: uid("PP-"), kind: "module", ref: m.id, title: m.title.replace(/^Module \d* ?· /, ""), course: t ? t.title : "", at: new Date().toISOString() };
+        u.certificates.push(c); result.certs.push(c); logChange(u, `Certificate earned: ${c.title}.`, "All lessons in the module are complete.");
+      }
+    });
+    D.TRACKS.forEach(t => {
+      const lessons = trackLessons(t.id);
+      if (!lessons.length || !lessons.every(id => u.done[id]) || u.certificates.some(c => c.ref === t.id)) return;
+      const c = { id: uid("PP-"), kind: "course", ref: t.id, title: t.title, course: t.title, at: new Date().toISOString() };
+      u.certificates.push(c); result.certs.push(c); logChange(u, `Course certificate earned: ${t.title}.`, `All ${lessons.length} lessons are complete. Your resume has been updated.`);
+    });
+  }
+  function findCertificate(id) {
+    for (const u of Object.values(allUsers())) {
+      const c = (u.certificates || []).find(c => c.id === id);
+      if (c) return { cert: c, user: u };
+    }
+    return null;
+  }
+
+  // ---------- readiness and jobs ----------
+  const STRONG = 50;
+  function jobById(id) { return D.JOBS.find(j => j.id === id); }
+  function readiness(u, job) {
+    job = job || jobById(u.matchedJob);
+    if (!job) return null;
+    const strong = job.skills.filter(k => (u.skills[k] || 0) >= STRONG);
+    const lessons = planLessons(u.chosenPath || job.path, u.matchedJob);
+    const coreDone = lessons.filter(id => u.done[id]).length;
+    const mainTrack = (pathById(u.chosenPath || job.path) || {}).track;
+    const cert = u.certificates.some(c => c.kind === "course" && c.ref === mainTrack);
+    const parts = { skills: 50 * strong.length / job.skills.length, progress: 30 * coreDone / lessons.length, cert: cert ? 20 : 0 };
+    const score = Math.round(parts.skills + parts.progress + parts.cert);
+    const label = score >= 70 ? "Ready to apply" : score >= 40 ? "Getting there" : "Building up";
+    return { score, label, strong, building: job.skills.filter(k => !strong.includes(k)), coreDone, coreTotal: lessons.length, cert, certTitle: (trackById(mainTrack) || {}).title, parts, job };
+  }
+  function rankJobs(u) {
+    const path = u.chosenPath; const city = (u.profile.city || "").toLowerCase();
+    return D.JOBS.map(j => {
+      const skills = j.skills.filter(k => (u.skills[k] || 0) >= STRONG).length / j.skills.length;
+      const sameDomain = (pathById(j.path) || {}).domain === (pathById(path) || {}).domain;
+      const topFit = u.fit && u.fit.paths.findIndex(p => p.id === j.path);
+      const pathFit = j.path === path ? 1 : sameDomain ? 0.6 : (topFit >= 0 && topFit <= 2 ? 0.5 : 0);
+      const loc = j.city.toLowerCase() === city ? 1 : j.city === "Remote" ? 0.8 : 0.3;
+      const fit = Math.round(60 * skills + 25 * pathFit + 15 * loc);
+      const matched = j.skills.filter(k => (u.skills[k] || 0) >= STRONG).length;
+      const reason = `${j.path === path ? "On your chosen path" : sameDomain ? "Same career domain" : "Another domain"}, matches ${matched} of ${j.skills.length} skills${loc === 1 ? ", in your city" : j.city === "Remote" ? ", remote" : ""}.`;
+      return { job: j, fit, reason, matched, pinned: j.id === u.matchedJob };
+    }).sort((a, b) => (b.pinned - a.pinned) || (b.fit - a.fit));
+  }
+
+  // ---------- resume ----------
+  function resumeData(u) {
+    const path = pathById(u.chosenPath);
+    const domain = path && domainById(path.domain);
+    const mainTrack = path && trackById(path.track);
+    const lessons = planLessons(u.chosenPath, u.matchedJob);
+    const courseCert = path && u.certificates.find(c => c.kind === "course" && c.ref === path.track);
+    const coreDone = lessons.filter(id => u.done[id]).length;
+    const strongSkills = Object.entries(u.skills).filter(([k, v]) => v >= STRONG && D.SKILLS[k]).sort((a, b) => b[1] - a[1]);
+    const area = domain ? domain.title.toLowerCase() : "business";
+    const auto = {
+      headline: `${path ? "Aspiring " + path.title : "MBA professional"}${courseCert ? " · Certified in " + courseCert.title : ""}`,
+      summary: `${u.profile.degree ? u.profile.degree + " graduate" : "Graduate"} preparing for a career in ${area}. ` +
+        (coreDone ? `Completed ${coreDone} of ${lessons.length} lessons of a ${mainTrack ? mainTrack.title : "ProvenPath"} learning plan on ProvenPath${courseCert ? " and earned the course certificate" : ""}, ` +
+          `with platform-scored strengths in ${strongSkills.slice(0, 3).map(([k]) => D.SKILLS[k].toLowerCase()).join(", ") || "core " + area + " skills"}.` :
+          `Career-fit assessment completed on ProvenPath; training${mainTrack ? " in " + mainTrack.title : ""} is under way.`),
+      experience: u.profile.experience || ""
+    };
+    const training = D.MODULES.map(m => ({ title: m.title.replace(/^Module \d* ?· /, ""), course: (trackById(m.track) || {}).title || "", done: m.lessons.filter(id => u.done[id]).length, total: m.lessons.length }))
+      .filter(m => m.done > 0);
+    const added = [];
+    if (u.assessment) added.push("Career-fit assessment completed");
+    if (coreDone) added.push(`${coreDone} lesson${coreDone > 1 ? "s" : ""} of your learning plan`);
+    u.certificates.forEach(c => added.push(`Certificate: ${c.title}`));
+    return { auto, training, strongSkills, added };
+  }
+
+  // ---------- demo subscribers ----------
+  async function createDemo(kind) {
+    if (kind === "creator") {
+      const email = "creator.demo@provenpath.example";
+      let u = allUsers()[email];
+      if (!u) { u = newUser({ name: "Dr Mahadev", email, role: "creator", passHash: await hash("demo") }); u.tourSeen = true; saveUser(u); }
+      setSession(email); return u;
+    }
+    const email = "priya.demo@provenpath.example";
+    const u = newUser({ name: "Priya", email, role: "learner", passHash: await hash("demo"), degree: "MBA (Marketing)", institute: "Partner institute (demo)", gradYear: "2027", city: "Bengaluru", experience: "Summer sales intern, Annapurna Foods (fictional), 2 months: visited 40 retail outlets a week and supported a new product launch." });
+    saveUser(u); setSession(email); return u;
+  }
+  const DEMO_ANSWERS = {
+    aptitude: [0, 1, 1, 1, 2, 0],
+    style: [5, 4, 3, 2, 4, 1, 2, 3, 4, 2, 5, 4, 3, 2, 2, 1, 1, 2, 4, 2],
+    interests: [5, 1, 5, 3, 3, 2, 5, 2, 4, 3, 2, 2, 5, 2, 2, 4, 3, 1],
+    situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
+    baseline: [1, 1, 0, 1, 0, 0]
+  };
+
+  window.PP = {
+    D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
+    read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
+    getLesson, trackStatus, trackById, trackLessons, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    createDemo, DEMO_ANSWERS
+  };
+})();

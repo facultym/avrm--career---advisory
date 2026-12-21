@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" style="max-width:720px" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  const u = PP.guard();
+  if (u) {
+    PP.renderChrome("");
+    const esc = PP.esc;
+    PP.$("#app").innerHTML = `<h1>Your account</h1>
+      <form class="card" id="profile"><h3>Profile</h3>
+        <label>Name</label><input type="text" id="p-name" value="${esc(u.name)}">
+        <label>Email</label><input type="email" value="${esc(u.email)}" disabled>
+        ${u.role === "learner" ? `<div class="grid two"><div><label>Degree</label><input type="text" id="p-degree" value="${esc(u.profile.degree)}"></div><div><label>Graduation year</label><input type="text" id="p-year" value="${esc(u.profile.gradYear)}"></div></div>
+        <label>Institute</label><input type="text" id="p-inst" value="${esc(u.profile.institute)}">
+        <label>City you want to work in</label><input type="text" id="p-city" value="${esc(u.profile.city)}">
+        <label>Experience</label><textarea id="p-exp">${esc(u.profile.experience)}</textarea>` : ""}
+        <button class="btn primary" style="margin-top:14px">Save</button> <span id="saved" class="muted"></span></form>
+      ${u.role === "learner" ? `<div class="card"><h3>Your journey</h3>
+        <p>Assessment: ${u.assessment ? "done " + PP.fmtDate(u.assessment.at) : "not yet"} · Path: ${u.chosenPath ? esc(PP.D.PATHS.find(p => p.id === u.chosenPath).title) : "not chosen"}</p>
+        <div class="row"><a class="btn" href="fit-report.html">View fit report</a><button class="btn" id="retake">Retake the assessment</button><button class="btn ghost" id="tour">Replay the welcome tour</button></div></div>` : ""}
+      <div class="card"><h3>Your data</h3>
+        <p>Consent given: ${u.consent ? PP.fmtDate(u.consent) : "not yet"}. Your full profile is never shared without your consent. <a href="privacy.html">How your data is used</a>.</p>
+        <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div>
+        <textarea id="exportOut" class="hidden" readonly style="margin-top:10px;min-height:160px;font-family:monospace;font-size:.8rem"></textarea></div>`;
+    PP.$("#profile").onsubmit = e => {
+      e.preventDefault(); const x = PP.currentUser(); x.name = PP.$("#p-name").value.trim() || x.name;
+      if (x.role === "learner") Object.assign(x.profile, { degree: PP.$("#p-degree").value.trim(), gradYear: PP.$("#p-year").value.trim(), institute: PP.$("#p-inst").value.trim(), city: PP.$("#p-city").value.trim(), experience: PP.$("#p-exp").value.trim() });
+      PP.saveUser(x); PP.$("#saved").textContent = "Saved.";
+    };
+    PP.confirmClick(PP.$("#retake"), "Your plan and progress are kept; the fit report is replaced.", () => { const x = PP.currentUser(); x.assessment = null; PP.saveUser(x); location.href = "assessment.html"; });
+    const t = PP.$("#tour"); if (t) t.onclick = () => { const x = PP.currentUser(); x.tourSeen = false; PP.saveUser(x); location.href = "tour.html"; };
+    PP.$("#export").onclick = () => {
+      const x = { ...PP.currentUser() }; delete x.passHash;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(x, null, 2)], { type: "application/json" })); a.download = "provenpath-my-data.json"; a.click();
+      PP.$("#exportOut").value = JSON.stringify(x, null, 2); PP.$("#exportOut").classList.remove("hidden");
+    };
+    PP.confirmClick(PP.$("#delete"), "This deletes everything and cannot be undone.", () => { PP.deleteAccount(PP.currentUser()); location.href = "index.html"; });
+  }
+  </script>
+</body>
+</html>

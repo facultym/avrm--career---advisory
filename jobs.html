@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobs · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <div id="modal"></div>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  const u0 = PP.guard("planned");
+  if (u0) {
+    PP.renderChrome("jobs");
+    const D = PP.D, esc = PP.esc, $ = PP.$;
+    const STAGES = ["Saved", "Applied", "Interview", "Offer"];
+    const me = () => PP.currentUser();
+    function modal(html) { $("#modal").innerHTML = `<div class="modal-back"><div class="modal">${html}</div></div>`; PP.$$("[data-close]").forEach(b => b.onclick = () => $("#modal").innerHTML = ""); }
+
+    function render() {
+      const u = me(), ranked = PP.rankJobs(u), R = PP.readiness(u);
+      const gaps = R ? R.building : [];
+      const lessonFor = k => [...u.plan.map(p => p.id), ...Object.keys(D.LESSONS)].find(id => PP.getLesson(id).skills.includes(k) && !u.done[id]);
+      const apps = u.applications || {};
+      $("#app").innerHTML = `<div class="row between"><div><h1 style="margin:0">Best-fit jobs</h1>
+        <p class="muted">Ranked for your path: 60% skills, 25% career path, 15% location. The job you were matched to stays pinned on top.</p></div>
+        ${R ? `<div class="pill green" style="font-size:.9rem;padding:6px 12px">Readiness ${R.score} · ${esc(R.label)}</div>` : ""}</div>
+        <div class="grid side" style="margin-top:12px">
+          <div>${ranked.map(({ job: j, fit, reason, pinned }) => {
+            const a = apps[j.id];
+            return `<div class="job ${pinned ? "pinned" : ""}">
+              <div class="row between"><div>${pinned ? `<span class="pill orange">📌 Matched on your fit report</span> ` : ""}${j.partner ? `<span class="pill">Partner employer</span>` : `<span class="pill grey">External listing</span>`}
+                <h3 style="margin:6px 0 0">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)} · ${esc(j.salary)}</small></div>
+                <div style="text-align:right"><div class="big-score" style="font-size:1.8rem">${fit}</div><small class="muted">fit</small></div></div>
+              <p style="margin:8px 0 6px;font-size:.92rem">${esc(reason)}</p>
+              <div>${j.skills.map(k => `<span class="pill ${(u.skills[k] || 0) >= PP.STRONG ? "green" : "grey"}" style="margin:2px">${esc(D.SKILLS[k])}</span>`).join("")}</div>
+              <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.9rem">Job details</summary><p style="font-size:.9rem;margin-top:6px">${esc(j.desc)}</p></details>
+              <div class="row" style="margin-top:10px">
+                <button class="btn small" data-tailor="${j.id}">${u.tailored[j.id] ? "✓ Tailored · edit" : "Tailor resume"}</button>
+                ${a && a.status !== "Saved" ? `<span class="pill green">${esc(a.status)}</span>` : `<button class="btn small primary" data-apply="${j.id}">Apply</button>`}
+                ${a ? "" : `<button class="btn small ghost" data-save="${j.id}">Save</button>`}
+              </div></div>`;
+          }).join("")}
+          <p class="muted" style="font-size:.82rem;margin-top:10px">Listings shown are seeded partner jobs with fictional company names. Live job search can be switched on with a job-feed API key.</p></div>
+          <div class="stack">
+            <div class="card"><h3>Close a skill gap</h3>
+              ${gaps.length ? gaps.map(k => { const l = lessonFor(k); const inPlan = l && u.plan.some(p => p.id === l);
+                return `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(D.SKILLS[k])} <small class="muted">${u.skills[k] || 0}</small></span>
+                  ${!l ? `<small class="muted">No lesson yet</small>` : inPlan ? `<a class="btn small" href="lesson.html?id=${l}">In plan · open</a>` : `<button class="btn small" data-gap="${l}" data-skill="${k}">Add lesson</button>`}</div>`; }).join("")
+                : `<p class="muted">No gaps for your matched job. 🎉</p>`}
+            </div>
+            <div class="card"><h3>Application tracker</h3>
+              <div class="kanban" style="grid-template-columns:1fr 1fr">${STAGES.map(s => `<div><h4>${s}</h4>${Object.entries(apps).filter(([, a]) => a.status === s).map(([jid, a]) => { const j = PP.jobById(jid);
+                return `<div class="tile"><b>${esc(j.title)}</b><br><small class="muted">${esc(j.company)}</small><br><small>${a.tailored ? "Tailored resume" : "Standard resume"} · ${PP.fmtDate(a.at)}</small>
+                  <select data-move="${jid}" style="margin-top:4px;padding:4px">${STAGES.map(x => `<option ${x === s ? "selected" : ""}>${x}</option>`).join("")}</select></div>`; }).join("")}</div>`).join("")}</div>
+            </div>
+          </div>
+        </div>`;
+      PP.$$("[data-tailor]").forEach(b => b.onclick = () => tailor(b.dataset.tailor));
+      PP.$$("[data-apply]").forEach(b => b.onclick = () => apply(b.dataset.apply));
+      PP.$$("[data-save]").forEach(b => b.onclick = () => { const x = me(); x.applications[b.dataset.save] = { status: "Saved", at: new Date().toISOString() }; PP.saveUser(x); render(); });
+      PP.$$("[data-move]").forEach(s => s.onchange = () => { const x = me(); x.applications[s.dataset.move].status = s.value; PP.saveUser(x); render(); });
+      PP.$$("[data-gap]").forEach(b => b.onclick = () => {
+        const x = me(), L = PP.getLesson(b.dataset.gap);
+        PP.insertNext(x, b.dataset.gap, `Added from Jobs to close a skill gap: ${D.SKILLS[b.dataset.skill]}.`);
+        PP.logChange(x, `Added: ${L.title}.`, `To close a skill gap in ${D.SKILLS[b.dataset.skill]} for your matched job.`);
+        PP.saveUser(x); render();
+      });
+    }
+
+    // AI tailoring: only rewords and reorders what is already on the resume; never adds facts.
+    function proposals(u, job) {
+      const res = PP.resumeData(u), E = u.resumeEdits || {};
+      const headline = E.headline ?? res.auto.headline, summary = E.summary ?? res.auto.summary;
+      const out = [];
+      const path = D.PATHS.find(p => p.id === u.chosenPath);
+      if (path && headline.includes(path.title) && path.title !== job.title)
+        out.push({ key: "headline", label: "Headline: use this job's title for the same goal", before: headline, after: headline.replace(path.title, job.title) });
+      const sentences = summary.match(/[^.]+\.(\s|$)/g)?.map(s => s.trim()) || [summary];
+      if (sentences.length > 1) {
+        const rel = s => job.skills.filter(k => s.toLowerCase().includes(D.SKILLS[k].toLowerCase()) || /course|lesson|certif/i.test(s)).length;
+        const sorted = [...sentences].sort((a, b) => rel(b) - rel(a));
+        if (sorted.join(" ") !== sentences.join(" ")) out.push({ key: "summary", label: "Summary: lead with the training this job values", before: summary, after: sorted.join(" ") });
+      }
+      const strong = res.strongSkills.map(([k]) => k);
+      const order = [...strong.filter(k => job.skills.includes(k)), ...strong.filter(k => !job.skills.includes(k))];
+      if (order.join() !== strong.join()) out.push({ key: "skills", label: "Skills: put the ones this job asks for first", before: strong.map(k => D.SKILLS[k]).join(", "), after: order.map(k => D.SKILLS[k]).join(", "), value: order });
+      return out;
+    }
+    function tailor(jobId, thenApply) {
+      const u = me(), job = PP.jobById(jobId), props = proposals(u, job);
+      modal(`<div class="eyebrow">Tailor resume</div><h2>${esc(job.title)} · ${esc(job.company)}</h2>
+        <p class="muted">Tailoring only rewords and reorders what is already on your resume. It never invents facts. Accept or reject each change.</p>
+        ${props.length ? props.map((p, i) => `<div class="q"><label class="check"><input type="checkbox" data-accept="${i}" checked> <b>${esc(p.label)}</b></label>
+          <div class="diff" style="margin-top:6px"><div class="before"><small>Before</small><br>${esc(p.before)}</div><div class="after"><small>After</small><br>${esc(p.after)}</div></div></div>`).join("")
+          : `<p>Your resume already fits this job well; there is nothing to reorder.</p>`}
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="saveTailor">${thenApply ? "Save and apply" : "Save tailored version"}</button><button class="btn ghost" data-close>Cancel</button></div>`);
+      $("#saveTailor").onclick = () => {
+        const x = me(); const t = {};
+        props.forEach((p, i) => { if ($(`[data-accept="${i}"]`).checked) t[p.key] = p.value || p.after; });
+        x.tailored[jobId] = { ...t, at: new Date().toISOString() }; PP.saveUser(x);
+        $("#modal").innerHTML = ""; if (thenApply) submit(jobId, true); else render();
+      };
+    }
+    function apply(jobId) {
+      const u = me(), job = PP.jobById(jobId);
+      if (u.tailored[jobId]) return submit(jobId, true);
+      modal(`<h2>Apply for ${esc(job.title)}</h2><p>Your resume hasn't been tailored for this job yet. Tailoring takes a few seconds and only reorders and rewords what's already there.</p>
+        <div class="row"><button class="btn primary" id="t1">Tailor it for this job</button><button class="btn" id="t2">Apply as it is</button></div>`);
+      $("#t1").onclick = () => tailor(jobId, true);
+      $("#t2").onclick = () => { $("#modal").innerHTML = ""; submit(jobId, false); };
+    }
+    function submit(jobId, tailored) {
+      const x = me(), job = PP.jobById(jobId);
+      x.applications[jobId] = { status: "Applied", at: new Date().toISOString(), tailored };
+      PP.logChange(x, `Applied: ${job.title} at ${job.company}.`, tailored ? "With your tailored resume." : "With your standard resume.");
+      PP.saveUser(x);
+      if (!job.partner && job.url) window.open(job.url, "_blank", "noopener");
+      modal(`<h2>Application ${job.partner ? "sent" : "recorded"} ✓</h2><p>${job.partner ? `Your ${tailored ? "tailored " : ""}resume, certificates and readiness score were sent to ${esc(job.company)}.` : "The original advert has opened in a new tab. Finish applying there; we've added it to your tracker."}</p>
+        <p class="muted">Track it through Saved, Applied, Interview and Offer.</p><button class="btn primary" data-close>Done</button>`);
+      render();
+    }
+    render();
+  }
+  </script>
+</body>
+</html>

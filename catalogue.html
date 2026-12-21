@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogue · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  const u = PP.guard("planned");
+  if (u) {
+    PP.renderChrome("catalogue");
+    const D = PP.D, esc = PP.esc, cat = PP.studioCatalogue();
+    const learner = u.role === "learner";
+    const inPlan = id => learner && u.plan.some(p => p.id === id);
+    const tags = L => L.skills.map(k => `<span class="pill grey">${esc(D.SKILLS[k] || k)}</span>`).join(" ");
+    const lessonRow = (id, L) => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><a href="lesson.html?id=${id}"><b>${esc(L.title)}</b></a> ${learner && u.done[id] ? `<span class="pill green">done</span>` : ""}<div style="margin-top:4px">${tags(L)}</div></div>
+        ${learner && !inPlan(id) ? `<button class="btn small" data-add="${id}">Add to my plan</button>` : learner ? `<small class="muted">In your plan</small>` : ""}</div>`;
+
+    function render() {
+      PP.$("#app").innerHTML = `<h1>Catalogue</h1><p class="muted">Courses across ${D.DOMAINS.length} MBA career domains, plus Career Essentials for everyone. Each lesson is tagged with the skills it teaches; that tagging is how plans are built.</p>
+        <div class="chips" style="margin:10px 0 4px">${[{ id: "all", title: "Career Essentials" }, ...D.DOMAINS].map(dm => `<a class="chip" href="#dom-${dm.id}">${esc(dm.title)}</a>`).join("")}</div>
+        ${[{ id: "all", title: "For every role", blurb: "" }, ...D.DOMAINS].map(dm => `<h2 id="dom-${dm.id}" style="margin-top:28px">${esc(dm.title)}</h2>${dm.blurb ? `<p class="muted">${esc(dm.blurb)}</p>` : ""}
+        ${D.TRACKS.filter(t => t.domain === dm.id).map(t => {
+          const live = PP.trackStatus(t.id) === "live";
+          let body = "";
+          if (t.id === "selling") {
+            body = D.MODULES.map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("") +
+              `<h4 style="margin-top:14px">Catch-up lessons <small class="muted">(added to a plan when a check-in shows a skill needs another look)</small></h4>
+               ${Object.values(D.CATCHUP_FOR).map(id => `<div style="padding:6px 0"><a href="lesson.html?id=${id}">${esc(D.LESSONS[id].title)}</a> ${tags(D.LESSONS[id])}</div>`).join("")}
+               <h4 style="margin-top:14px">Practice tasks</h4><ul>${D.PRACTICE.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+               <p><b>${esc(D.CAPSTONE)}</b></p>`;
+          } else if (PP.trackLessons(t.id).length) {
+            body = D.MODULES.filter(m => m.track === t.id).map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("");
+          } else if (live) {
+            const tr = cat.tracks[t.id];
+            body = tr.modules.map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => cat.lessons[id] ? lessonRow(id, cat.lessons[id]) : `<div class="muted" style="padding:6px 0">${esc(m.drafts?.[id] || "Lesson")} · not recorded yet</div>`).join("")}`).join("");
+          } else {
+            body = `<p class="muted">Coming soon. ${u.role === "creator" ? `<a href="studio.html?track=${t.id}">Build it in the studio →</a>` : "It will appear here as soon as it is published."}</p>`;
+          }
+          return `<div class="card"><div class="row between"><h2 style="margin:0">${esc(t.title)}</h2><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Coming soon"}</span></div>
+            <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>${body}</div>`;
+        }).join("")}`).join("")}`;
+      PP.$$("[data-add]").forEach(b => b.onclick = () => {
+        const x = PP.currentUser(); const L = PP.getLesson(b.dataset.add);
+        PP.appendToWeek(x, b.dataset.add, "You added this from the catalogue.");
+        PP.logChange(x, `Added: ${L.title}.`, "You added it from the catalogue.");
+        PP.saveUser(x); Object.assign(u, x); render();
+      });
+    }
+    render();
+  }
+  </script>
+</body>
+</html>

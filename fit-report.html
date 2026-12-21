@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your fit report · ProvenPath</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  const u = PP.guard("assessed");
+  if (u) {
+    PP.renderChrome("");
+    const D = PP.D, $ = PP.$, esc = PP.esc, fit = u.fit;
+    let selected = u.chosenPath || fit.paths[0].id;
+    const pathInfo = id => D.PATHS.find(p => p.id === id);
+    const jobFor = id => { const js = D.JOBS.filter(j => j.path === id); return js.find(j => j.city.toLowerCase() === (u.profile.city || "").toLowerCase() && j.partner) || js.find(j => j.partner) || js[0]; };
+
+    function breakdown(p) {
+      return `<table style="margin-top:12px"><thead><tr><th>Factor</th><th class="num">Your score</th><th class="num">Counts for</th><th class="num">Points</th></tr></thead><tbody>
+        ${p.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.score}</td><td class="num">${Math.round(r.weight * 100)}%</td><td class="num">${r.points}</td></tr>`).join("")}
+        <tr><td><b>Fit score</b></td><td></td><td></td><td class="num"><b>${p.score}</b></td></tr></tbody></table>`;
+    }
+    function render() {
+      const top = fit.paths[0], sel = fit.paths.find(p => p.id === selected), info = pathInfo(selected);
+      const shape = PP.planShape(u.assessment.goals, PP.CORE.length);
+      const job = jobFor(selected);
+      const target = u.assessment.goals.target && fit.paths.find(p => p.id === u.assessment.goals.target);
+      const track = D.TRACKS.find(t => t.id === info.track);
+      const byWeek = {}; PP.CORE.forEach((id, i) => (byWeek[Math.floor(i / shape.perWeek) + 1] ||= []).push(D.LESSONS[id].title));
+      $("#app").innerHTML = `
+        <h1>${esc(u.name.split(" ")[0])}, here's where you fit</h1>
+        <p class="muted">Based on your assessment. This guides your choice; it doesn't make it for you. Any path can be chosen.</p>
+        <div class="grid side" style="margin-top:18px">
+          <div class="stack">
+            <div class="card"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
+            ${fit.paths.map((p, i) => `<div class="path-card ${p.id === selected ? "selected" : ""}" data-id="${p.id}">
+              <div class="row between"><div>${i === 0 ? `<span class="pill orange">Recommended for you</span>` : ""}${target && target.id === p.id ? ` <span class="pill">Your target role</span>` : ""}
+                <h3 style="margin:6px 0 2px">${esc(pathInfo(p.id).title)}</h3><small class="muted">${esc(pathInfo(p.id).blurb)}</small></div>
+                <div class="score">${p.score}<small class="muted" style="font-size:.7rem;font-weight:400"> fit</small></div></div>
+              <div class="bar" style="margin-top:10px"><span style="width:${p.score}%"></span></div>
+              ${p.id === selected ? `<div style="margin-top:10px"><b style="font-size:.9rem">How the ${p.score} adds up</b>${breakdown(p)}</div>` : ""}
+            </div>`).join("")}
+            ${target && target.id !== top.id ? `<div class="note">You said you're aiming for <b>${esc(pathInfo(target.id).title)}</b>. It scores ${target.score}. You can still choose it: select it above and press Choose this path.</div>` : ""}
+            <div class="note"><b>How the fit score works.</b> Each career path weights your answers differently. Each factor's score is multiplied by how much it counts for that path, and the points add up to the fit score, so every number can be traced back to your answers.</div>
+          </div>
+          <div class="card" style="position:sticky;top:76px">
+            <div class="eyebrow">Plan preview</div>
+            <h2>${esc(info.title)}</h2>
+            <p class="muted">${PP.CORE.length} lessons · ${shape.perWeek} a week · done by ${PP.fmtDate(u.assessment.goals.date)}</p>
+            ${shape.unrealistic ? `<div class="note warn" style="margin-bottom:10px">Your deadline needs about ${shape.needed} lessons a week from ${shape.hours} hours. You may want more time.</div>` : ""}
+            ${Object.entries(byWeek).map(([w, ls]) => `<div class="plan-week"><h4>Week ${w}</h4>${ls.map(t => `<div style="font-size:.9rem;padding:2px 0">${esc(t)}</div>`).join("")}</div>`).join("")}
+            <p class="muted" style="font-size:.85rem">Starts with Selling Skills, the foundation for every sales path.${info.track !== "selling" ? ` ${esc(track.title)} lessons are added as that track goes live.` : ""}</p>
+            ${job ? `<div class="note" style="margin:12px 0"><div class="eyebrow" style="margin:0">The job this path leads to</div><b>${esc(job.title)}</b><br><small>${esc(job.company)} · ${esc(job.city)} · ${esc(job.salary)}</small><br><small class="muted">Your plan builds the skills it asks for. Your resume will track how ready you are.</small></div>` : ""}
+            <button class="btn primary lg" id="choose" style="width:100%">Choose this path →</button>
+          </div>
+        </div>`;
+      PP.$$(".path-card").forEach(c => c.onclick = () => { selected = c.dataset.id; render(); });
+      $("#choose").onclick = () => {
+        const x = PP.currentUser();
+        if (x.chosenPath && x.chosenPath !== selected) PP.logChange(x, `Path changed to ${info.title}.`, "You chose a different path.");
+        x.chosenPath = selected; x.matchedJob = job ? job.id : null;
+        if (!x.plan.length) PP.buildPlan(x, selected);
+        PP.saveUser(x); location.href = "dashboard.html";
+      };
+    }
+    render();
+  }
+  </script>
+</body>
+</html>

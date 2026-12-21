@@ -1,26 +1,50 @@
+# ProvenPath
 
-# AVRM Career Advisory
+Career-fit learning and job readiness for sales careers. Built on AVRM Career Advisory's sales courses, following the *AVRM Sales Academy Platform Overview* (December 2026).
 
-## Building Career Ecosystems for Management Institutions
+ProvenPath takes each subscriber from "which sales job is right for me?" to "I've applied for it, with proof of skill".
 
-One Strategic Partner.
-One Point of Contact.
-Unlimited Expertise.
+## Run it
 
----
+It is a static site with no build step. Serve the folder and open `index.html`:
 
-## Strategic Partnership Areas
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
 
-- CareerLadder™
-- RecruiterConnect™
-- PlacementAccelerator™
+On the sign-in page, **Demo learner (Priya)** and **Demo creator (Dr Mahadev)** let you explore without creating an account. During the assessment, the demo learner has a **Fill demo answers** button.
 
----
+## Pages and the subscriber flow
 
-## Website Version
+Each subscriber has their own account. The site sends them to the next step they haven't done yet:
 
-Version 2.0
+| Step | Page | What happens |
+|---|---|---|
+| 0 | `index.html` | Public home page: the problems, the journey, the five tracks, who it's for |
+| 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
+| 2 | `tour.html` | Six-slide welcome tour on the first visit |
+| 3 | `assessment.html` | Consent, then aptitude (6 timed), working style (20), interests (12), sales situations (5 ranked), what you know (5), goals |
+| 4 | `fit-report.html` | Strengths, a fit score for each of 5 paths with the full breakdown, a plan preview and the job the path leads to. **Choose this path** builds the plan |
+| 5 | `dashboard.html` | Live job readiness (50% job skills, 30% progress, 20% certificate), next lesson, week-by-week plan, skill scores and a "What changed" feed |
+| 6 | `catalogue.html` | Five tracks; Selling Skills live with 12 lessons in 4 modules, tagged to skills; catch-up lessons, practice tasks and the capstone |
+| 7 | `lesson.html?id=…` | Three-scene presenter lessons with slides, captions, transcript, scrubbing, ±10s, voice; **Ask a doubt** and **Talk to the avatar** (3-minute session); a 5-question check-in that updates skills and adds a catch-up lesson after a weak result |
+| 8 | `certificate.html?id=…` | Module and course certificates, checked against the learner's course records; anyone can verify by ID |
+| 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
+| 10 | `jobs.html` | Jobs ranked 60% skills, 25% path, 15% location, with the matched job pinned; **Close a skill gap**; resume tailoring with before and after for each change; apply; tracker (Saved, Applied, Interview, Offer) |
+| — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
+| — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
 
----
+Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).
 
-Developed for AVRM Career Advisory.
+## What is real and what is a stand-in in this build
+
+This build runs entirely in the browser so the whole flow can be reviewed now. Before launch:
+
+- **Accounts and data** are kept in the browser's `localStorage`, so each subscriber's data lives on the device they used. Passwords are hashed but this is not production authentication. For launch, move accounts and records to a backend (the overview plans DynamoDB and S3 in AWS Mumbai, ap-south-1).
+- **Certificate verification** works only in the same browser until records move to the server.
+- **AI outline** in the studio uses a local outliner unless `aiOutlineEndpoint` in `js/config.js` points to an AI service (for example Amazon Bedrock behind an API).
+- **Lesson doubts** answer by quoting the most relevant parts of the lesson. Connect an AI tutor to answer in full sentences.
+- **Avatar video and live avatar** are shown as presenter + slide with the browser's voice. Connect the avatar video service to render real presenter video and live sessions.
+- **Jobs** are seeded listings with fictional company names. Plug in a live job feed with an API key.
+- **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The working-style items are the public-domain Mini-IPIP.

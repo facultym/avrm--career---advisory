@@ -1,0 +1,111 @@
+/* ProvenPath — one page per career domain. The page's <body data-domain="..."> picks the domain;
+   everything shown comes from the shared data (roles, skills, courses, lessons, sample jobs). */
+(function () {
+  const D = PP.D, esc = PP.esc, $ = PP.$;
+  const id = document.body.dataset.domain;
+  const dm = D.DOMAINS.find(d => d.id === id);
+  PP.renderChrome("");
+  if (!dm) { $("#app").innerHTML = `<div class="wrap card"><h1>Career area not found</h1><a href="index.html#tracks">See all career areas</a></div>`; return; }
+
+  const roles = D.PATHS.filter(p => p.domain === id);
+  const tracks = D.TRACKS.filter(t => t.domain === id);
+  const skills = Object.keys(D.SKILLS).filter(k => D.SKILL_DOMAIN[k] === id);
+  const jobs = D.JOBS.filter(j => roles.some(r => r.id === j.path));
+  const essentials = D.TRACKS.find(t => t.id === "essentials");
+  // What these roles value most: add up each factor's weight across the domain's roles.
+  const weight = {};
+  roles.forEach(r => Object.entries(r.weights).forEach(([k, w]) => weight[k] = (weight[k] || 0) + w));
+  const traits = Object.entries(weight).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([k]) => D.STRENGTH_TEXT[k] || (D.FACTOR_LABELS[k] || k).split(" · ")[0]);
+  const lessonsOf = t => D.MODULES.filter(m => m.track === t.id).flatMap(m => m.lessons).map(l => D.LESSONS[l]).filter(Boolean);
+  const others = D.DOMAINS.filter(d => d.id !== id);
+
+  document.title = `${dm.title} careers · ProvenPath`;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.content = `${dm.title} careers for MBA students: roles, skills, courses and jobs on ProvenPath. ${dm.blurb}`;
+
+  const u = PP.currentUser();
+  const cta = u && u.role === "learner"
+    ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
+    : `<a class="btn accent lg" href="login.html?mode=signup">Take the free career-fit assessment</a>`;
+
+  $("#app").innerHTML = `
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow" style="color:#e9b949"><a href="index.html#tracks" style="color:inherit">Career areas</a> · ${esc(dm.title)}</div>
+      <h1>Careers in ${esc(dm.title.toLowerCase())}</h1>
+      <p class="lead">${esc(dm.blurb)} Find out whether it suits you, learn what employers ask for, and apply with proof of skill.</p>
+      <div class="row">${cta}<a class="btn" href="#roles">See the roles</a></div>
+    </div>
+  </section>
+
+  <section class="section" id="roles">
+    <div class="wrap">
+      <div class="eyebrow">Roles</div>
+      <h2>${roles.length} role${roles.length === 1 ? "" : "s"} you can aim for</h2>
+      <div class="grid ${roles.length > 2 ? "three" : "two"}" style="margin-top:16px">
+        ${roles.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
+          ${n ? `<small>${n} sample job${n === 1 ? "" : "s"} below</small>` : ""}</div>`; }).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap grid two">
+      <div>
+        <div class="eyebrow">Is it for you?</div>
+        <h2>These roles suit people who…</h2>
+        <ul class="ticks-list">${traits.map(t => `<li>${esc(t.charAt(0).toLowerCase() + t.slice(1).replace(/^you /i, ""))}</li>`).join("")}</ul>
+        <p class="muted">This comes from how ProvenPath's career-fit assessment weighs each role. Take the assessment to see your own fit score for every role, with the reasons shown.</p>
+      </div>
+      <div>
+        <div class="eyebrow">Skills</div>
+        <h2>What employers look for</h2>
+        <div class="chips">${skills.map(k => `<span>${esc(D.SKILLS[k])}</span>`).join("")}</div>
+        <p class="muted" style="margin-top:12px">Plus the skills every role asks for: ${["ess_resume", "ess_interview", "ess_comm"].map(k => esc((D.SKILLS[k] || "").toLowerCase())).join(", ")}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Courses</div>
+      <h2>How ProvenPath prepares you</h2>
+      <div class="grid two" style="margin-top:16px">
+        ${tracks.map(t => { const live = PP.trackStatus(t.id) === "live", ls = lessonsOf(t); return `<div class="card">
+          <div class="row between"><h3 style="margin:0">${esc(t.title)}</h3><span class="pill ${live ? "green" : "grey"}">${live ? "Live" : "Coming soon"}</span></div>
+          <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>
+          ${ls.length ? `<ol class="lesson-list">${ls.map(l => `<li><b>${esc(l.title)}</b><br><small class="muted">${esc(l.summary || "")}</small></li>`).join("")}</ol>` : ""}</div>`; }).join("")}
+        ${essentials ? `<div class="card"><div class="row between"><h3 style="margin:0">${esc(essentials.title)}</h3><span class="pill green">In every plan</span></div>
+          <p class="muted" style="margin-top:6px">${esc(essentials.blurb)}</p></div>` : ""}
+      </div>
+      <p class="muted" style="margin-top:12px">Your plan is built around what you already know, with short avatar-led lessons, quizzes that adapt the plan, and a certificate employers can verify.</p>
+    </div>
+  </section>
+
+  ${jobs.length ? `<section class="section alt">
+    <div class="wrap">
+      <div class="eyebrow">Where it leads</div>
+      <h2>Sample jobs in ${esc(dm.title.toLowerCase())}</h2>
+      <p class="muted">Examples of the jobs ProvenPath matches learners to. Company names are illustrative.</p>
+      <div class="grid three" style="margin-top:16px">
+        ${jobs.map(j => `<div class="card"><h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
+          <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small></div>`).join("")}
+      </div>
+    </div>
+  </section>` : ""}
+
+  <section class="section">
+    <div class="wrap row between">
+      <div><h2>Ready to find where you fit?</h2><p class="muted">A free 10-minute assessment compares you with every role across all nine career areas.</p></div>
+      ${cta}
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="eyebrow">Explore other career areas</div>
+      <div class="chips">${others.map(d => `<a class="chip" href="career-${d.id}.html">${esc(d.title)}</a>`).join("")}</div>
+    </div>
+  </section>`;
+})();

@@ -126,10 +126,11 @@
       const roles = PP.D.PATHS.filter(p => p.domain === dm.id).map(p => p.title);
       const tracks = PP.D.TRACKS.filter(t => t.domain === dm.id);
       const live = tracks.filter(t => PP.trackStatus(t.id) === "live"), soon = tracks.filter(t => PP.trackStatus(t.id) !== "live");
-      return `<div class="card"><h3 style="margin:0">${PP.esc(dm.title)}</h3>
+      return `<a class="card domain-card" href="career-${dm.id}.html"><h3 style="margin:0">${PP.esc(dm.title)}</h3>
         <p class="muted" style="margin-top:8px">${PP.esc(dm.blurb)}</p>
         <small><b>Roles:</b> ${roles.map(PP.esc).join(", ")}</small><br>
-        <small><span class="pill green">Live</span> ${live.map(t => PP.esc(t.title)).join(", ")}${t0(soon)}</small></div>`;
+        <small><span class="pill green">Live</span> ${live.map(t => PP.esc(t.title)).join(", ")}${t0(soon)}</small>
+        <div class="more" style="margin-top:10px">Explore ${PP.esc(dm.title.toLowerCase())} careers →</div></a>`;
     }).join("");
     function t0(soon) { return soon.length ? `<br><span class="muted">Coming soon: ${soon.map(t => PP.esc(t.title)).join(", ")}</span>` : ""; }
   </script>

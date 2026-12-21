@@ -1,8 +1,8 @@
 # ProvenPath
 
-Career-fit learning and job readiness for sales careers. Built on AVRM Career Advisory's sales courses, following the *AVRM Sales Academy Platform Overview* (December 2026).
+Career-fit learning and job readiness for MBA careers across nine domains: sales, marketing, finance, banking and financial services, HR, operations, business analytics, consulting and product management. Built on AVRM Career Advisory's courses, following the *AVRM Sales Academy Platform Overview* (December 2026).
 
-ProvenPath takes each subscriber from "which sales job is right for me?" to "I've applied for it, with proof of skill".
+ProvenPath takes each subscriber from "which career is right for me?" to "I've applied for it, with proof of skill".
 
 ## Run it
 
@@ -21,13 +21,13 @@ Each subscriber has their own account. The site sends them to the next step they
 
 | Step | Page | What happens |
 |---|---|---|
-| 0 | `index.html` | Public home page: the problems, the journey, the five tracks, who it's for |
+| 0 | `index.html` | Public home page: the problems, the journey, the nine career domains, who it's for |
 | 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
 | 2 | `tour.html` | Six-slide welcome tour on the first visit |
 | 3 | `assessment.html` | Consent, then aptitude (6 timed), working style (20), interests (12), sales situations (5 ranked), what you know (5), goals |
 | 4 | `fit-report.html` | Strengths, a fit score for each of 5 paths with the full breakdown, a plan preview and the job the path leads to. **Choose this path** builds the plan |
 | 5 | `dashboard.html` | Live job readiness (50% job skills, 30% progress, 20% certificate), next lesson, week-by-week plan, skill scores and a "What changed" feed |
-| 6 | `catalogue.html` | Five tracks; Selling Skills live with 12 lessons in 4 modules, tagged to skills; catch-up lessons, practice tasks and the capstone |
+| 6 | `catalogue.html` | Courses grouped by career domain: Selling Skills (12 lessons), a 3-lesson foundation course for each other domain, Career Essentials, and "coming soon" courses for the studio |
 | 7 | `lesson.html?id=…` | Three-scene presenter lessons with slides, captions, transcript, scrubbing, ±10s, voice; **Ask a doubt** and **Talk to the avatar** (3-minute session); a 5-question check-in that updates skills and adds a catch-up lesson after a weak result |
 | 8 | `certificate.html?id=…` | Module and course certificates, checked against the learner's course records; anyone can verify by ID |
 | 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
@@ -72,3 +72,7 @@ The site is static, so GitHub Pages can host it for free from this public reposi
    - Four `A` records for `@` pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`
    - One `CNAME` record for `www` pointing to `facultym.github.io`
 4. Back in **Settings → Pages**, enter `provenpath.co.in` as the custom domain if it isn't already shown. Once DNS has spread (minutes to a few hours), tick **Enforce HTTPS**.
+
+## Career domains
+
+`js/domains.js` (loaded after `js/data.js`) holds the domain layer: 9 domains, 21 roles (paths) with fit weights, the skills for each domain, a foundation course per domain plus Career Essentials (resume, interviews, communication), 24 sample jobs with fictional companies, and the broader assessment (18 interests, 6 knowledge questions). A learner's plan is their domain's foundation course, then Career Essentials, plus one lesson for any skill their matched job asks for that those courses don't teach. All lesson and quiz text in it is a draft for review before launch.

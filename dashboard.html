@@ -11,6 +11,7 @@
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
   <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
   <script src="js/app.js"></script>
   <script>
   const u = PP.guard("planned");
@@ -20,7 +21,10 @@
     const path = D.PATHS.find(p => p.id === u.chosenPath);
     const R = PP.readiness(u);
     const next = PP.nextLesson(u);
-    const coreDone = PP.CORE.filter(id => u.done[id]).length;
+    const planIds = PP.planLessons(u.chosenPath, u.matchedJob);
+    const coreDone = planIds.filter(id => u.done[id]).length;
+    // Show the skills this plan and job are about, not every skill on the platform.
+    const mySkills = new Set([...(R ? R.job.skills : []), ...u.plan.flatMap(p => (PP.getLesson(p.id) || { skills: [] }).skills)]);
     const nextL = next && PP.getLesson(next.id);
     const res = PP.resumeData(u);
     const weeks = {}; u.plan.forEach(p => (weeks[p.week] ||= []).push(p));
@@ -29,7 +33,7 @@
     const check = ok => `<span style="color:${ok ? "var(--green)" : "var(--muted)"}">${ok ? "✓" : "○"}</span>`;
     PP.$("#app").innerHTML = `
       <div class="row between"><div><h1 style="margin:0">${Object.keys(u.done).length ? "Welcome back" : "Welcome"}, ${esc(u.name.split(" ")[0])}</h1>
-        <p class="muted">${esc(path.title)} · ${coreDone} of ${PP.CORE.length} lessons done · target ${PP.fmtDate(goalDate)}</p></div>
+        <p class="muted">${esc(path.title)} · ${coreDone} of ${planIds.length} lessons done · target ${PP.fmtDate(goalDate)}</p></div>
         <a href="fit-report.html">View fit report</a></div>
 
       ${R ? `<div class="card">
@@ -38,7 +42,7 @@
           <div style="flex:1;min-width:240px">
             <div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
             <div><b>For ${esc(R.job.title)} at ${esc(R.job.company)}</b>, the job your path was matched to at the start.</div>
-            <small class="muted">Your plan: ${coreDone} of ${PP.CORE.length} lessons done</small>
+            <small class="muted">Your plan: ${coreDone} of ${planIds.length} lessons done</small>
             <div class="bar green" style="margin-top:6px;max-width:420px"><span style="width:${R.score}%"></span></div>
           </div>
           <a class="btn small" href="resume.html">Open resume</a>
@@ -47,8 +51,8 @@
           <div><div class="eyebrow" style="color:var(--muted)">How the score is made</div>
             <div>${check(R.strong.length)} Skills the job asks for: ${R.strong.length} of ${R.job.skills.length} <span class="muted">(50%)</span></div>
             ${R.building.length ? `<div class="muted" style="font-size:.82rem;margin-left:18px">Still building: ${R.building.map(k => esc(D.SKILLS[k])).join(", ")}</div>` : ""}
-            <div>${check(coreDone)} Course: ${coreDone} of ${PP.CORE.length} lessons <span class="muted">(30%)</span></div>
-            <div>${check(R.cert)} Course certificate: ${R.cert ? "earned" : "not yet"} <span class="muted">(20%)</span></div>
+            <div>${check(coreDone)} Course: ${coreDone} of ${planIds.length} lessons <span class="muted">(30%)</span></div>
+            <div>${check(R.cert)} ${esc(R.certTitle || "Course")} certificate: ${R.cert ? "earned" : "not yet"} <span class="muted">(20%)</span></div>
           </div>
           <div><div class="eyebrow" style="color:var(--muted)">Already on your resume and profile</div>
             ${u.profile.degree ? `<div>${check(1)} ${esc(u.profile.degree)}${u.profile.institute ? ", " + esc(u.profile.institute) : ""}${u.profile.gradYear ? " (" + esc(u.profile.gradYear) + ")" : ""}</div>` : ""}
@@ -80,7 +84,7 @@
         </div>
         <div class="stack">
           <div class="card"><h3>Skills</h3>
-            ${Object.entries(D.SKILLS).map(([k, t]) => `<div class="skill-row"><span>${esc(t)}${R && R.job.skills.includes(k) ? ` <small class="muted">· job skill</small>` : ""}</span><b>${u.skills[k] || 0}</b>
+            ${Object.entries(D.SKILLS).filter(([k]) => mySkills.has(k)).map(([k, t]) => `<div class="skill-row"><span>${esc(t)}${R && R.job.skills.includes(k) ? ` <small class="muted">· job skill</small>` : ""}</span><b>${u.skills[k] || 0}</b>
               <div class="bar ${u.skills[k] >= PP.STRONG ? "green" : ""}"><span style="width:${u.skills[k] || 0}%"></span></div></div>`).join("")}
             <small class="muted">Starting scores come from your baseline quiz. Every quiz updates them.</small>
           </div>

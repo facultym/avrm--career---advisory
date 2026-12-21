@@ -16,7 +16,19 @@
     [/crm|record|report|data|mis|software|digital/i, "crm"], [/approach|open|relationship|rapport/i, "approach"],
     [/attitude|motivat|ethic|mindset/i, "mindset"], [/channel|distribut|dealer|retail|stock|inventory|logistic|credit/i, "fundamentals"]
   ];
-  const tagSkills = t => { const s = SKILL_WORDS.filter(([re]) => re.test(t)).map(([, k]) => k); return [...new Set(s)].slice(0, 2).concat(s.length ? [] : ["fundamentals"]); };
+  const domainOf = () => (D.TRACKS.find(t => t.id === S.track) || {}).domain || "sales";
+  const ROLE_WORD = { sales: "salesperson", marketing: "marketer", finance: "finance professional", bfsi: "banker", hr: "HR professional", operations: "operations manager", analytics: "analyst", consulting: "consultant", product: "product manager" };
+  const tagSkills = t => {
+    const dom = domainOf();
+    if (dom !== "sales") {
+      // Other domains: match the lesson title against the names of that domain's skills.
+      const ks = Object.keys(D.SKILLS).filter(k => D.SKILL_DOMAIN[k] === dom);
+      const words = k => D.SKILLS[k].toLowerCase().split(/[^a-z]+/).filter(w => w.length > 4);
+      const hit = ks.filter(k => words(k).some(w => t.toLowerCase().includes(w.slice(0, 6))));
+      return (hit.length ? hit : ks.slice(0, 1)).slice(0, 2);
+    }
+    const s = SKILL_WORDS.filter(([re]) => re.test(t)).map(([, k]) => k); return [...new Set(s)].slice(0, 2).concat(s.length ? [] : ["fundamentals"]);
+  };
   const liveTitles = Object.values(D.LESSONS).map(l => l.title.toLowerCase());
 
   // Local outliner: used when no AI endpoint is configured.
@@ -30,7 +42,7 @@
         const t = p.replace(/[.:]+$/, "").trim();
         if (t.length < 5 || t.length > 90 || /^(course|syllabus|page|marks|hours|credits|objective)/i.test(t)) continue;
         if (t.toLowerCase() === course.toLowerCase()) continue; // the course title itself is not a lesson
-        if (liveTitles.includes(t.toLowerCase()) || /^(selling skills|what selling)/i.test(t)) continue; // don't re-teach Selling Skills
+        if (liveTitles.includes(t.toLowerCase()) || /^(selling skills|what selling)/i.test(t)) continue; // don't re-teach a live lesson
         if (!curMod) { curMod = { title: "Module 1", lessons: [] }; modules.push(curMod); }
         if (curMod.lessons.length >= 4) { curMod = { title: `Module ${modules.length + 1}`, lessons: [] }; modules.push(curMod); }
         curMod.lessons.push({ title: t.charAt(0).toUpperCase() + t.slice(1), skills: tagSkills(t) });
@@ -39,29 +51,34 @@
     const mods = modules.filter(m => m.lessons.length).slice(0, 6);
     const first = mods[0]?.lessons[0]?.title || course;
     const topics = mods[0]?.lessons.slice(0, 3).map(l => l.title) || [first];
+    const dom = domainOf(), sales = dom === "sales", role = ROLE_WORD[dom] || "professional";
     const scenes = [
-      { title: `Why ${first.toLowerCase()} matters`, points: [`Where ${first.toLowerCase()} fits in ${course}`, "What a salesperson does differently", "What you'll be able to do"],
-        script: `In this lesson we look at ${first.toLowerCase()}. It is a core part of ${course}, and it shapes how a sales team wins and keeps business. By the end, you will be able to explain it and apply it in the field.` },
+      { title: `Why ${first.toLowerCase()} matters`, points: [`Where ${first.toLowerCase()} fits in ${course}`, `What a good ${role} does differently`, "What you'll be able to do"],
+        script: `In this lesson we look at ${first.toLowerCase()}. It is a core part of ${course}, and it shapes how ${sales ? "a sales team wins and keeps business" : "a business makes good decisions"}. By the end, you will be able to explain it and apply it at work.` },
       { title: "The key ideas", points: topics.slice(0, 3),
-        script: `There are a few ideas to hold on to. ${topics.slice(0, 3).join(". ")}. Each one connects to the daily work of a salesperson in the market.` },
-      { title: "An Indian market example", points: ["A distributor's weekly visit", "What went well", "What to try yourself"],
+        script: `There are a few ideas to hold on to. ${topics.slice(0, 3).join(". ")}. Each one connects to the daily work of a ${role}.` },
+      sales ? { title: "An Indian market example", points: ["A distributor's weekly visit", "What went well", "What to try yourself"],
         script: `Picture a distributor's weekly visit to retailers in Pune. Using ${first.toLowerCase()} well means the visit is planned, the right stock reaches the right shops, and problems are caught early. Try this on your next field visit.` }
+      : { title: "An Indian business example", points: ["A mid-size company in Pune", "What went well", "What to try yourself"],
+        script: `Picture a mid-size company in Pune facing a decision this quarter. Using ${first.toLowerCase()} well means the team works from facts, agrees on a plan and catches problems early. Try this on your next live project or internship task.` }
     ];
     const quiz = [
-      { q: `Which best describes ${first.toLowerCase()}?`, o: ["A core sales activity covered in this lesson", "An accounting rule", "A product feature", "A legal requirement"], a: 0, d: "easy", e: "Draft question: edit to match the lesson." },
-      { q: "In the example, what made the distributor's visit work?", o: ["Planning and the right stock", "Luck", "Lower prices only", "Skipping small shops"], a: 0, d: "easy", e: "Draft question: edit to match the lesson." },
+      { q: `Which best describes ${first.toLowerCase()}?`, o: [`A core ${sales ? "sales activity" : "skill for a " + role} covered in this lesson`, "An accounting rule", "A product feature", "A legal requirement"], a: 0, d: "easy", e: "Draft question: edit to match the lesson." },
+      sales ? { q: "In the example, what made the distributor's visit work?", o: ["Planning and the right stock", "Luck", "Lower prices only", "Skipping small shops"], a: 0, d: "easy", e: "Draft question: edit to match the lesson." }
+        : { q: "In the example, what helped the company decide well?", o: ["Working from facts and agreeing a plan", "Luck", "Waiting for the problem to pass", "Asking only one person"], a: 0, d: "easy", e: "Draft question: edit to match the lesson." },
       { q: `Which of these is one of the key ideas in this lesson?`, o: [topics[1] || topics[0], "Filing tax returns", "Designing packaging", "Hiring a CFO"], a: 0, d: "medium", e: "Draft question: edit to match the lesson." },
-      { q: "What should a salesperson do first on a field visit?", o: ["Check the plan and the retailer's needs", "Push the highest-margin item", "Collect payment only", "Skip to the next shop"], a: 0, d: "medium", e: "Draft question: edit to match the lesson." },
-      { q: `How would you apply ${first.toLowerCase()} this week?`, o: ["Plan one visit using the lesson's steps", "Wait for the manager", "Do nothing different", "Only read about it"], a: 0, d: "hard", e: "Draft question: edit to match the lesson." }
+      sales ? { q: "What should a salesperson do first on a field visit?", o: ["Check the plan and the retailer's needs", "Push the highest-margin item", "Collect payment only", "Skip to the next shop"], a: 0, d: "medium", e: "Draft question: edit to match the lesson." }
+        : { q: `What should a new ${role} do first on a new task?`, o: ["Understand the goal and who it is for", "Start with the easiest part", "Copy last year's work", "Wait to be told each step"], a: 0, d: "medium", e: "Draft question: edit to match the lesson." },
+      { q: `How would you apply ${first.toLowerCase()} this week?`, o: [sales ? "Plan one visit using the lesson's steps" : "Use the lesson's steps on one real task", "Wait for the manager", "Do nothing different", "Only read about it"], a: 0, d: "hard", e: "Draft question: edit to match the lesson." }
     ];
-    const rubric = ["Explains the idea in their own words", "Applies it to a realistic Indian market situation", "Uses the right sales vocabulary", "Proposes a clear next action"];
+    const rubric = ["Explains the idea in their own words", "Applies it to a realistic Indian market situation", `Uses the right ${sales ? "sales" : (D.DOMAINS.find(d => d.id === dom) || { title: "business" }).title.toLowerCase()} vocabulary`, "Proposes a clear next action"];
     return { modules: mods, scenes, quiz, rubric };
   }
 
   async function generateOutline() {
     const course = D.TRACKS.find(t => t.id === S.track).title;
     if (CFG.aiOutlineEndpoint) {
-      const r = await fetch(CFG.aiOutlineEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ course, syllabus: S.syllabus, doNotReteach: "Selling Skills" }) });
+      const r = await fetch(CFG.aiOutlineEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ course, syllabus: S.syllabus, doNotReteach: D.TRACKS.filter(t => t.status === "live").map(t => t.title).join(", ") }) });
       if (!r.ok) throw new Error("The AI service returned " + r.status);
       return r.json();
     }
@@ -96,9 +113,9 @@
 
   function step0() {
     const cat = PP.studioCatalogue();
-    $("#body").innerHTML = `<h2>Which course are you building?</h2><p class="muted">Selling Skills is already live. Pick the next track.</p>
-      <div class="options">${D.TRACKS.filter(t => t.id !== "selling").map(t => `<label><input type="radio" name="track" value="${t.id}" ${S.track === t.id ? "checked" : ""}>
-        <span><b>${esc(t.title)}</b> ${cat.tracks[t.id] ? `<span class="pill green">Live</span>` : `<span class="pill grey">Coming soon</span>`}<br><small class="muted">${esc(t.blurb)}</small></span></label>`).join("")}</div>
+    $("#body").innerHTML = `<h2>Which course are you building?</h2><p class="muted">Each career domain already has a live foundation course. Pick the next course to build.</p>
+      <div class="options">${D.TRACKS.filter(t => t.status !== "live").map(t => `<label><input type="radio" name="track" value="${t.id}" ${S.track === t.id ? "checked" : ""}>
+        <span><b>${esc(t.title)}</b> <small class="muted">· ${esc((D.DOMAINS.find(d => d.id === t.domain) || {}).title || "")}</small> ${cat.tracks[t.id] ? `<span class="pill green">Live</span>` : `<span class="pill grey">Coming soon</span>`}<br><small class="muted">${esc(t.blurb)}</small></span></label>`).join("")}</div>
       <button class="btn primary" id="go" style="margin-top:14px">Continue</button>`;
     $("#go").onclick = () => { const c = document.querySelector("input[name=track]:checked"); if (!c) return; S.track = c.value; next(); };
   }
@@ -121,7 +138,7 @@
   function step2() {
     const course = D.TRACKS.find(t => t.id === S.track).title;
     if (!S.outline) {
-      $("#body").innerHTML = `<h2>AI outline</h2><p class="muted">Drafts the modules and lessons for ${esc(course)}, each tagged to the skills it builds, plus the first lesson's 3-scene script, a 5-question quiz and a marking rubric. Selling Skills is already live, so it won't be re-taught.</p>
+      $("#body").innerHTML = `<h2>AI outline</h2><p class="muted">Drafts the modules and lessons for ${esc(course)}, each tagged to the skills it builds, plus the first lesson's 3-scene script, a 5-question quiz and a marking rubric. Lessons that are already live won't be re-taught.</p>
         <button class="btn primary" id="gen">Generate outline</button> <span id="genMsg" class="muted"></span>`;
       $("#gen").onclick = async () => {
         $("#genMsg").textContent = "Drafting…";
@@ -223,7 +240,7 @@
       Object.values(all).forEach(l => {
         if (l.role !== "learner" || !l.chosenPath || !l.plan.length) return;
         const path = D.PATHS.find(p => p.id === l.chosenPath);
-        if (path.track !== S.track && S.track !== "distribution") return;
+        if (!path || path.domain !== track.domain) return;
         if (PP.appendToWeek(l, lessonId, `New ${track.title} lesson published, and it builds skills your path needs.`, 3)) {
           PP.logChange(l, `Added: ${first.title} (${track.title}).`, `A new lesson was published that builds ${first.skills.map(k => D.SKILLS[k]).join(", ")}.`);
           n++; PP.saveUser(l);

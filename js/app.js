@@ -76,11 +76,30 @@
   function studioCatalogue() { return read(CATALOGUE_KEY, { tracks: {}, lessons: {} }); }
   function saveStudioCatalogue(c) { write(CATALOGUE_KEY, c); }
   function getLesson(id) { return D.LESSONS[id] || studioCatalogue().lessons[id] || null; }
+  function trackById(id) { return D.TRACKS.find(t => t.id === id); }
   function trackStatus(trackId) {
-    if (trackId === "selling") return "live";
+    const t = trackById(trackId);
+    if (t && t.status === "live") return "live";
     return studioCatalogue().tracks[trackId] ? "live" : "soon";
   }
-  const CORE = D.MODULES.flatMap(m => m.lessons);
+  function domainById(id) { return (D.DOMAINS || []).find(d => d.id === id); }
+  function trackLessons(trackId) { return D.MODULES.filter(m => m.track === trackId).flatMap(m => m.lessons); }
+  function pathById(id) { return D.PATHS.find(p => p.id === id); }
+  // A path's plan: its domain course first, then Career Essentials.
+  // If the matched job asks for a skill these courses don't teach, the first lesson that does is added.
+  function planLessons(pathId, jobId) {
+    const p = pathById(pathId) || D.PATHS[0];
+    const ids = p.tracks.flatMap(trackLessons);
+    const job = jobId && D.JOBS.find(j => j.id === jobId);
+    if (job) job.skills.forEach(k => {
+      if (ids.some(id => D.LESSONS[id].skills.includes(k))) return;
+      const extra = D.MODULES.flatMap(m => m.lessons).find(id => D.LESSONS[id].skills.includes(k));
+      if (extra) ids.push(extra);
+    });
+    return ids;
+  }
+  // Selling Skills lessons, kept for older code that still refers to PP.CORE.
+  const CORE = trackLessons("selling");
 
   // ---------- account ----------
   function newUser({ name, email, role, passHash, degree, institute, gradYear, city, experience }) {
@@ -209,17 +228,18 @@
     return { perWeek, weeks: Math.ceil(lessonsCount / perWeek), unrealistic: needed > hours, hours, needed };
   }
   function buildPlan(u, pathId) {
-    const shape = planShape(u.assessment.goals, CORE.length);
+    const lessons = planLessons(pathId, u.matchedJob);
+    const shape = planShape(u.assessment.goals, lessons.length);
     u.perWeek = shape.perWeek;
-    u.plan = CORE.map(id => ({ id, added: null }));
+    u.plan = lessons.map(id => ({ id, added: null }));
     // Test out: lessons whose skills are all already strong are marked done.
     u.plan.forEach(p => {
       const L = getLesson(p.id);
       if (L.skills.every(k => (u.skills[k] || 0) >= 70)) { u.done[p.id] = { testedOut: true, date: new Date().toISOString() }; }
     });
     reweek(u);
-    const path = D.PATHS.find(p => p.id === pathId);
-    logChange(u, `Plan built for ${path.title}: ${CORE.length} lessons over ${shape.weeks} week${shape.weeks > 1 ? "s" : ""}, ${shape.perWeek} a week from your ${shape.hours} hours.`, "You chose this path");
+    const path = pathById(pathId);
+    logChange(u, `Plan built for ${path.title}: ${lessons.length} lessons over ${shape.weeks} week${shape.weeks > 1 ? "s" : ""}, ${shape.perWeek} a week from your ${shape.hours} hours.`, "You chose this path");
   }
   function reweek(u) { u.plan.forEach((p, i) => p.week = Math.floor(i / u.perWeek) + 1); }
   function nextLesson(u) { return u.plan.find(p => !u.done[p.id]); }
@@ -241,7 +261,7 @@
   function completeLesson(u, lessonId, score) {
     const L = getLesson(lessonId);
     const before = Object.fromEntries(L.skills.map(k => [k, u.skills[k] || 0]));
-    const delta = (score - 3) * 6 + (score >= 3 ? 10 : 0);
+    const delta = (score - 3) * 8 + (score >= 3 ? 22 : 0);
     L.skills.forEach(k => u.skills[k] = clamp((u.skills[k] || 0) + delta, 0, 100));
     const upcomingBefore = u.plan.filter(p => !u.done[p.id] && p.id !== lessonId).slice(0, 4).map(p => p.id);
     u.done[lessonId] = { score, date: new Date().toISOString() };
@@ -273,15 +293,20 @@
   function awardCertificates(u, result) {
     result.certs = [];
     D.MODULES.forEach(m => {
+      const t = trackById(m.track);
+      // Single-module courses get a course certificate only, not a module one too.
+      if (D.MODULES.filter(x => x.track === m.track).length < 2) return;
       if (m.lessons.every(id => u.done[id]) && !u.certificates.some(c => c.ref === m.id)) {
-        const c = { id: uid("PP-"), kind: "module", ref: m.id, title: m.title.replace(/^Module \d · /, ""), course: "Selling Skills", at: new Date().toISOString() };
+        const c = { id: uid("PP-"), kind: "module", ref: m.id, title: m.title.replace(/^Module \d* ?· /, ""), course: t ? t.title : "", at: new Date().toISOString() };
         u.certificates.push(c); result.certs.push(c); logChange(u, `Certificate earned: ${c.title}.`, "All lessons in the module are complete.");
       }
     });
-    if (CORE.every(id => u.done[id]) && !u.certificates.some(c => c.ref === "selling")) {
-      const c = { id: uid("PP-"), kind: "course", ref: "selling", title: "Selling Skills", course: "Selling Skills", at: new Date().toISOString() };
-      u.certificates.push(c); result.certs.push(c); logChange(u, "Course certificate earned: Selling Skills.", "All 12 lessons are complete. Your resume has been updated.");
-    }
+    D.TRACKS.forEach(t => {
+      const lessons = trackLessons(t.id);
+      if (!lessons.length || !lessons.every(id => u.done[id]) || u.certificates.some(c => c.ref === t.id)) return;
+      const c = { id: uid("PP-"), kind: "course", ref: t.id, title: t.title, course: t.title, at: new Date().toISOString() };
+      u.certificates.push(c); result.certs.push(c); logChange(u, `Course certificate earned: ${t.title}.`, `All ${lessons.length} lessons are complete. Your resume has been updated.`);
+    });
   }
   function findCertificate(id) {
     for (const u of Object.values(allUsers())) {
@@ -298,45 +323,53 @@
     job = job || jobById(u.matchedJob);
     if (!job) return null;
     const strong = job.skills.filter(k => (u.skills[k] || 0) >= STRONG);
-    const coreDone = CORE.filter(id => u.done[id]).length;
-    const cert = u.certificates.some(c => c.kind === "course");
-    const parts = { skills: 50 * strong.length / job.skills.length, progress: 30 * coreDone / CORE.length, cert: cert ? 20 : 0 };
+    const lessons = planLessons(u.chosenPath || job.path, u.matchedJob);
+    const coreDone = lessons.filter(id => u.done[id]).length;
+    const mainTrack = (pathById(u.chosenPath || job.path) || {}).track;
+    const cert = u.certificates.some(c => c.kind === "course" && c.ref === mainTrack);
+    const parts = { skills: 50 * strong.length / job.skills.length, progress: 30 * coreDone / lessons.length, cert: cert ? 20 : 0 };
     const score = Math.round(parts.skills + parts.progress + parts.cert);
     const label = score >= 70 ? "Ready to apply" : score >= 40 ? "Getting there" : "Building up";
-    return { score, label, strong, building: job.skills.filter(k => !strong.includes(k)), coreDone, cert, parts, job };
+    return { score, label, strong, building: job.skills.filter(k => !strong.includes(k)), coreDone, coreTotal: lessons.length, cert, certTitle: (trackById(mainTrack) || {}).title, parts, job };
   }
   function rankJobs(u) {
     const path = u.chosenPath; const city = (u.profile.city || "").toLowerCase();
     return D.JOBS.map(j => {
       const skills = j.skills.filter(k => (u.skills[k] || 0) >= STRONG).length / j.skills.length;
-      const pathFit = j.path === path ? 1 : (u.fit && u.fit.paths.findIndex(p => p.id === j.path) <= 2 ? 0.5 : 0);
+      const sameDomain = (pathById(j.path) || {}).domain === (pathById(path) || {}).domain;
+      const topFit = u.fit && u.fit.paths.findIndex(p => p.id === j.path);
+      const pathFit = j.path === path ? 1 : sameDomain ? 0.6 : (topFit >= 0 && topFit <= 2 ? 0.5 : 0);
       const loc = j.city.toLowerCase() === city ? 1 : j.city === "Remote" ? 0.8 : 0.3;
       const fit = Math.round(60 * skills + 25 * pathFit + 15 * loc);
       const matched = j.skills.filter(k => (u.skills[k] || 0) >= STRONG).length;
-      const reason = `${j.path === path ? "On your chosen path" : "Related path"}, matches ${matched} of ${j.skills.length} skills${loc === 1 ? ", in your city" : j.city === "Remote" ? ", remote" : ""}.`;
+      const reason = `${j.path === path ? "On your chosen path" : sameDomain ? "Same career domain" : "Another domain"}, matches ${matched} of ${j.skills.length} skills${loc === 1 ? ", in your city" : j.city === "Remote" ? ", remote" : ""}.`;
       return { job: j, fit, reason, matched, pinned: j.id === u.matchedJob };
     }).sort((a, b) => (b.pinned - a.pinned) || (b.fit - a.fit));
   }
 
   // ---------- resume ----------
   function resumeData(u) {
-    const path = D.PATHS.find(p => p.id === u.chosenPath);
-    const courseCert = u.certificates.find(c => c.kind === "course");
-    const coreDone = CORE.filter(id => u.done[id]).length;
-    const strongSkills = Object.entries(u.skills).filter(([, v]) => v >= STRONG).sort((a, b) => b[1] - a[1]);
+    const path = pathById(u.chosenPath);
+    const domain = path && domainById(path.domain);
+    const mainTrack = path && trackById(path.track);
+    const lessons = planLessons(u.chosenPath, u.matchedJob);
+    const courseCert = path && u.certificates.find(c => c.kind === "course" && c.ref === path.track);
+    const coreDone = lessons.filter(id => u.done[id]).length;
+    const strongSkills = Object.entries(u.skills).filter(([k, v]) => v >= STRONG && D.SKILLS[k]).sort((a, b) => b[1] - a[1]);
+    const area = domain ? domain.title.toLowerCase() : "business";
     const auto = {
-      headline: `${path ? "Aspiring " + path.title : "Sales professional"}${courseCert ? " · Certified in Selling Skills" : ""}`,
-      summary: `${u.profile.degree ? u.profile.degree + " graduate" : "Graduate"} preparing for a career in sales. ` +
-        (coreDone ? `Completed ${coreDone} of ${CORE.length} lessons of the Selling Skills course on ProvenPath${courseCert ? " and earned the course certificate" : ""}, ` +
-          `with platform-scored strengths in ${strongSkills.slice(0, 3).map(([k]) => D.SKILLS[k].toLowerCase()).join(", ") || "core selling skills"}.` :
-          "Career-fit assessment completed on ProvenPath; training in Selling Skills is under way."),
+      headline: `${path ? "Aspiring " + path.title : "MBA professional"}${courseCert ? " · Certified in " + courseCert.title : ""}`,
+      summary: `${u.profile.degree ? u.profile.degree + " graduate" : "Graduate"} preparing for a career in ${area}. ` +
+        (coreDone ? `Completed ${coreDone} of ${lessons.length} lessons of a ${mainTrack ? mainTrack.title : "ProvenPath"} learning plan on ProvenPath${courseCert ? " and earned the course certificate" : ""}, ` +
+          `with platform-scored strengths in ${strongSkills.slice(0, 3).map(([k]) => D.SKILLS[k].toLowerCase()).join(", ") || "core " + area + " skills"}.` :
+          `Career-fit assessment completed on ProvenPath; training${mainTrack ? " in " + mainTrack.title : ""} is under way.`),
       experience: u.profile.experience || ""
     };
-    const training = D.MODULES.map(m => ({ title: m.title.replace(/^Module \d · /, ""), done: m.lessons.filter(id => u.done[id]).length, total: m.lessons.length }))
+    const training = D.MODULES.map(m => ({ title: m.title.replace(/^Module \d* ?· /, ""), course: (trackById(m.track) || {}).title || "", done: m.lessons.filter(id => u.done[id]).length, total: m.lessons.length }))
       .filter(m => m.done > 0);
     const added = [];
     if (u.assessment) added.push("Career-fit assessment completed");
-    if (coreDone) added.push(`${coreDone} lesson${coreDone > 1 ? "s" : ""} of Selling Skills`);
+    if (coreDone) added.push(`${coreDone} lesson${coreDone > 1 ? "s" : ""} of your learning plan`);
     u.certificates.forEach(c => added.push(`Certificate: ${c.title}`));
     return { auto, training, strongSkills, added };
   }
@@ -356,16 +389,16 @@
   const DEMO_ANSWERS = {
     aptitude: [0, 1, 1, 1, 2, 0],
     style: [5, 4, 3, 2, 4, 1, 2, 3, 4, 2, 5, 4, 3, 2, 2, 1, 1, 2, 4, 2],
-    interests: [5, 1, 5, 2, 4, 1, 5, 2, 5, 1, 4, 3],
+    interests: [5, 1, 5, 3, 3, 2, 5, 2, 4, 3, 2, 2, 5, 2, 2, 4, 3, 1],
     situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
-    baseline: [0, 1, 0, 1, 1]
+    baseline: [1, 1, 0, 1, 0, 0]
   };
 
   window.PP = {
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
-    getLesson, trackStatus, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    getLesson, trackStatus, trackById, trackLessons, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS
   };
 })();

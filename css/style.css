@@ -139,7 +139,7 @@ footer.site { border-top: 1px solid var(--line); background: #fff; padding: 22px
 .timeline span { display: block; color: var(--muted); font-size: .85rem; }
 .timeline p { margin: 4px 0 0; font-size: .9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.chips span { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: .9rem; font-weight: 500; }
+.chips span, .chips a.chip { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: .9rem; font-weight: 500; }
 details.faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
 details.faq summary { cursor: pointer; font-weight: 600; }
 details.faq p { margin: 8px 0 0; color: var(--muted); }
@@ -283,3 +283,6 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
   .resume { border: 0; box-shadow: none; padding: 0; }
   .resume [contenteditable]:hover { background: none; outline: none; }
 }
+
+.chips a.chip { color: var(--navy, #1b365d); text-decoration: none; }
+.chips a.chip:hover { border-color: var(--accent, #d0782a); }

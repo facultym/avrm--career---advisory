@@ -11,6 +11,7 @@
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
   <script src="js/data.js"></script>
+  <script src="js/domains.js"></script>
   <script src="js/app.js"></script>
   <script>
   const u = PP.guard("planned");
@@ -29,7 +30,7 @@
         </div>
         ${R ? `<div class="card"><div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
           <div class="row"><div class="big-score">${R.score}</div><div><b>${esc(R.job.title)}</b><br><small class="muted">${esc(R.job.company)}</small></div></div>
-          <div style="font-size:.88rem;margin-top:8px">${R.strong.length} of ${R.job.skills.length} skills${R.building.length ? ` (${R.building.map(k => esc(D.SKILLS[k])).join(", ")} still building)` : ""} · ${R.coreDone} of ${PP.CORE.length} lessons · certificate ${R.cert ? "earned" : "not yet"}</div>
+          <div style="font-size:.88rem;margin-top:8px">${R.strong.length} of ${R.job.skills.length} skills${R.building.length ? ` (${R.building.map(k => esc(D.SKILLS[k])).join(", ")} still building)` : ""} · ${R.coreDone} of ${R.coreTotal} lessons · certificate ${R.cert ? "earned" : "not yet"}</div>
           <div class="row" style="margin-top:12px"><a class="btn primary" href="jobs.html">Search jobs</a><button class="btn" onclick="PP.printPage()">Download PDF</button><button class="btn ghost small" id="reset">Reset edits</button></div></div>` : ""}
       </div>
       <div class="resume">
@@ -39,8 +40,8 @@
         <h3>Summary</h3>${ed("summary", val("summary"), "p")}
         <h3>Education</h3>${ed("education", E.education != null ? E.education : [u.profile.degree, u.profile.institute, u.profile.gradYear].filter(Boolean).join(", ") || "Add your education", "p")}
         <h3>Experience</h3>${ed("experience", val("experience") || "Add your experience", "p")}
-        <h3>Sales training</h3>
-        ${res.training.length ? res.training.map(m => `<div class="row between"><span><b>${esc(m.title)}</b> · Selling Skills, ProvenPath</span><span class="muted">${m.done} of ${m.total} lessons</span></div>`).join("") : `<p class="muted">Selling Skills, ProvenPath (in progress)</p>`}
+        <h3>Training</h3>
+        ${res.training.length ? res.training.map(m => `<div class="row between"><span><b>${esc(m.title)}</b> · ${esc(m.course)}, ProvenPath</span><span class="muted">${m.done} of ${m.total} lessons</span></div>`).join("") : `<p class="muted">${esc(((PP.pathById(u.chosenPath) && PP.trackById(PP.pathById(u.chosenPath).track)) || { title: "ProvenPath course" }).title)}, ProvenPath (in progress)</p>`}
         <h3>Certificates</h3>
         ${u.certificates.length ? u.certificates.map(c => `<div><b>${esc(c.kind === "course" ? "Course certificate: " : "Module certificate: ")}${esc(c.title)}</b> · ${PP.fmtDate(c.at)}<br><small>Verify: <a href="${certUrl(c.id)}">${esc(certUrl(c.id))}</a></small></div>`).join("") : `<p class="muted">Certificates appear here as you earn them.</p>`}
         <h3>Skills <small class="muted" style="text-transform:none;letter-spacing:0">(scored on ProvenPath)</small></h3>

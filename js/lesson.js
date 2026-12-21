@@ -56,7 +56,7 @@
           <div id="tab-text">
             <p class="muted" style="font-size:.85rem">Asking pauses the lesson. Answers come only from this lesson, with an Indian market example.</p>
             <div class="chat" id="chat"></div>
-            <form id="askForm" class="row"><input type="text" id="ask" placeholder="e.g. Can an introvert be good at sales?" style="flex:1"><button class="btn primary">Ask</button></form>
+            <form id="askForm" class="row"><input type="text" id="ask" placeholder="e.g. Can you explain that with another example?" style="flex:1"><button class="btn primary">Ask</button></form>
           </div>
           <div id="tab-live" class="hidden"></div>
         </div>

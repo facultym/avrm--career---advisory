@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Career-fit assessment · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211530">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211530">
-  <link rel="stylesheet" href="css/style.css?v=202612211530">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211600">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211600">
+  <link rel="stylesheet" href="css/style.css?v=202612211600">
 </head>
 <body>
   <header id="topbar"></header>
@@ -17,14 +17,17 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612211530"></script>
-  <script src="js/domains.js?v=202612211530"></script>
-  <script src="js/config.js?v=202612211530"></script>
-  <script src="js/app.js?v=202612211530"></script>
-  <script src="js/cloud.js?v=202612211530"></script>
+  <script src="js/data.js?v=202612211600"></script>
+  <script src="js/domains.js?v=202612211600"></script>
+  <script src="js/config.js?v=202612211600"></script>
+  <script src="js/app.js?v=202612211600"></script>
+  <script src="js/cloud.js?v=202612211600"></script>
   <script>
-  const u = PP.guard();
-  if (u) {
+  // Visitors can start straight away; signed-in creators go to the studio.
+  const signedIn = PP.currentUser();
+  if (signedIn && signedIn.role === "creator") location.replace("studio.html");
+  const u = signedIn || { guest: true, email: "", role: "learner", profile: { city: "" } };
+  if (!signedIn || signedIn.role === "learner") {
     PP.renderChrome("");
     const D = PP.D, $ = PP.$, esc = PP.esc;
     const SECTIONS = ["Consent", "Aptitude", "Working style", "Interests", "Work situations", "What you know", "Goals"];
@@ -65,7 +68,7 @@
           <div class="note" style="margin-top:10px"><b>Your data.</b> Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</div>
           <label class="check" style="margin-top:16px"><input type="checkbox" id="consent" ${u.consent ? "checked" : ""}> I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</label>
           ${nav("Start")}`;
-        bindNav(() => $("#consent").checked ? "" : "Please tick the box to continue.", () => { const x = PP.currentUser(); x.consent = new Date().toISOString(); PP.saveUser(x); step++; aptIndex = 0; render(); });
+        bindNav(() => $("#consent").checked ? "" : "Please tick the box to continue.", () => { const at = new Date().toISOString(); if (u.guest) { u.consent = at; A.consentAt = at; PP.track("assessment_start"); } else { const x = PP.currentUser(); x.consent = at; PP.saveUser(x); } step++; aptIndex = 0; render(); });
       }
       else if (step === 1) {
         const q = D.APTITUDE[aptIndex]; let left = 60;
@@ -136,6 +139,7 @@
         bindNav(() => $("#g-date").value ? "" : "Please pick a date.", () => {
           A.aptitudeLate = [...late];
           A.goals = { target: $("#g-target").value, hours: Number($("#g-hours").value) || 4, date: $("#g-date").value, lang: $("#g-lang").value, city: $("#g-city").value.trim() };
+          if (u.guest) { PP.savePending(A); PP.track("assessment_complete"); location.href = "login.html?mode=signup&unlock=1"; return; }
           const x = PP.currentUser();
           x.assessment = { ...A, at: new Date().toISOString() };
           x.fit = PP.computeFit(A);

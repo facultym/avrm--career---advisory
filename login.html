@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211530">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211530">
-  <link rel="stylesheet" href="css/style.css?v=202612211530">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211600">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211600">
+  <link rel="stylesheet" href="css/style.css?v=202612211600">
 </head>
 <body>
   <header id="topbar"></header>
@@ -18,23 +18,17 @@
         <form id="signup">
           <h2>Create your ProvenPath account</h2>
           <p class="muted">Your plan, progress, certificates and applications are kept in your own account.</p>
-          <label>I am joining as</label>
-          <div class="options" style="grid-template-columns:1fr 1fr">
-            <label><input type="radio" name="role" value="learner" checked> A learner</label>
-            <label><input type="radio" name="role" value="creator"> A course creator</label>
+          <div id="role-pick" class="hidden">
+            <label>I am joining as</label>
+            <div class="options" style="grid-template-columns:1fr 1fr">
+              <label><input type="radio" name="role" value="learner" checked> A learner</label>
+              <label><input type="radio" name="role" value="creator"> A course creator</label>
+            </div>
           </div>
           <label for="su-name">Full name</label><input id="su-name" type="text" required autocomplete="name">
           <label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email">
           <label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="6" autocomplete="new-password">
-          <div id="learner-fields">
-            <div class="grid two">
-              <div><label for="su-degree">Degree</label><input id="su-degree" type="text" placeholder="e.g. MBA (Marketing)"></div>
-              <div><label for="su-year">Graduation year</label><input id="su-year" type="text" placeholder="e.g. 2027"></div>
-            </div>
-            <label for="su-inst">Institute</label><input id="su-inst" type="text">
-            <label for="su-city">City you want to work in</label><input id="su-city" type="text" placeholder="e.g. Bengaluru">
-            <label for="su-exp">Any internship or work experience (optional)</label><textarea id="su-exp" placeholder="e.g. Summer sales intern, 2 months: visited 40 outlets a week"></textarea>
-          </div>
+          <p class="muted" style="font-size:.85rem;margin-top:10px">Free during beta. You can add your degree, institute and experience later in your account.</p>
           <div class="error" id="su-err"></div>
           <button class="btn primary lg" style="width:100%;margin-top:16px">Create account</button>
         </form>
@@ -47,21 +41,23 @@
           <button class="btn primary lg" style="width:100%;margin-top:16px">Sign in</button>
         </form>
 
-        <div class="divider"></div>
-        <p class="muted" style="font-size:.9rem">Just looking? Explore with a demo account.</p>
-        <div class="row">
-          <button class="btn small" id="demo-learner">Demo learner (Priya)</button>
-          <button class="btn small" id="demo-creator">Demo creator (Dr Mahadev)</button>
+        <div id="demo-box" class="hidden">
+          <div class="divider"></div>
+          <p class="muted" style="font-size:.9rem">Demo accounts (kept only in this browser).</p>
+          <div class="row">
+            <button class="btn small" id="demo-learner">Demo learner</button>
+            <button class="btn small" id="demo-creator">Demo creator</button>
+          </div>
         </div>
       </div>
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612211530"></script>
-  <script src="js/domains.js?v=202612211530"></script>
-  <script src="js/config.js?v=202612211530"></script>
-  <script src="js/app.js?v=202612211530"></script>
-  <script src="js/cloud.js?v=202612211530"></script>
+  <script src="js/data.js?v=202612211600"></script>
+  <script src="js/domains.js?v=202612211600"></script>
+  <script src="js/config.js?v=202612211600"></script>
+  <script src="js/app.js?v=202612211600"></script>
+  <script src="js/cloud.js?v=202612211600"></script>
   <script>
     PP.renderChrome("");
     const p = PP.params();
@@ -76,24 +72,27 @@
     }
     PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
     setMode(p.get("mode") === "signup" ? "signup" : "signin");
-    if (p.get("role") === "creator") PP.$('input[value=creator]').checked = true;
-    const syncRole = () => PP.$("#learner-fields").classList.toggle("hidden", PP.$('input[name=role]:checked').value !== "learner");
-    PP.$$('input[name=role]').forEach(r => r.onchange = syncRole); syncRole();
+    if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
+    if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");
+    if (p.get("unlock") && PP.hasPending()) {
+      PP.$("#signup h2").textContent = "Your fit report is ready";
+      PP.$("#signup h2").nextElementSibling.textContent = "Create a free account to see it. Your plan, progress and certificates are saved to your account.";
+    }
 
     PP.$("#signup").onsubmit = async e => {
       e.preventDefault();
       try {
         const u = await PP.signUp({
           role: PP.$('input[name=role]:checked').value, name: PP.$("#su-name").value.trim(), email: PP.$("#su-email").value,
-          password: PP.$("#su-pass").value, degree: PP.$("#su-degree").value.trim(), gradYear: PP.$("#su-year").value.trim(),
-          institute: PP.$("#su-inst").value.trim(), city: PP.$("#su-city").value.trim(), experience: PP.$("#su-exp").value.trim()
+          password: PP.$("#su-pass").value
         });
-        location.href = PP.nextStep(u);
+        PP.track("sign_up", { method: "email" });
+        location.href = PP.nextStep(PP.claimPending(u));
       } catch (err) { PP.$("#su-err").textContent = err.message; }
     };
     PP.$("#signin").onsubmit = async e => {
       e.preventDefault();
-      try { const u = await PP.signIn(PP.$("#si-email").value, PP.$("#si-pass").value); location.href = nextUrl(u); }
+      try { const u = PP.claimPending(await PP.signIn(PP.$("#si-email").value, PP.$("#si-pass").value)); location.href = nextUrl(u); }
       catch (err) { PP.$("#si-err").textContent = err.message; }
     };
     PP.$("#demo-learner").onclick = async () => { const u = await PP.createDemo("learner"); location.href = PP.nextStep(u); };

@@ -33,6 +33,29 @@
   // ---------- helpers ----------
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  // ---------- analytics (off until IDs are set) ----------
+  // Paste the GA4 measurement ID (G-XXXXXXX) and Meta Pixel ID here to switch them on.
+  const ANALYTICS = { ga4: null, metaPixel: null };
+  (function loadAnalytics() {
+    if (typeof document === "undefined") return;
+    if (ANALYTICS.ga4) {
+      const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS.ga4); document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date()); window.gtag("config", ANALYTICS.ga4);
+    }
+    if (ANALYTICS.metaPixel) {
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      window.fbq("init", ANALYTICS.metaPixel); window.fbq("track", "PageView");
+    }
+  })();
+  // Sends an event to whichever analytics are switched on. sign_up maps to Meta's CompleteRegistration.
+  function track(name, params = {}) {
+    try {
+      if (window.gtag) window.gtag("event", name, params);
+      if (window.fbq) window.fbq(name === "sign_up" ? "track" : "trackCustom", name === "sign_up" ? "CompleteRegistration" : name, params);
+    } catch (e) { /* analytics must never break the page */ }
+  }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const params = () => new URLSearchParams(location.search);
   const today = () => new Date().toISOString().slice(0, 10);
@@ -60,12 +83,7 @@
   function renderTestimonials(el) {
     if (!el) return;
     const list = D.TESTIMONIALS || [];
-    if (!list.length) {
-      el.innerHTML = `<div class="card testimonial-empty"><h3>Student stories are coming here</h3>
-        <p class="muted">Over 16 years, hundreds of students have worked with Dr. AVR Mahadev on their careers. We're collecting their stories now.</p>
-        <p>Were you one of them? Tell us how the learning helped your career at <a href="mailto:mahadev@provenpath.co.in?subject=My%20story%20for%20ProvenPath">mahadev@provenpath.co.in</a>, with your name, batch and current role. We'll only publish it with your permission.</p></div>`;
-      return;
-    }
+    if (!list.length) { const sec = el.closest("section"); if (sec) sec.hidden = true; return; }
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
       <blockquote>“${esc(t.quote)}”</blockquote>
       <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
@@ -134,6 +152,18 @@
     const all = allUsers(); delete all[u.email]; write(USERS_KEY, all); setSession(null);
   }
 
+  // A visitor can take the assessment before having an account; the result waits here until they sign up or sign in.
+  const PENDING_KEY = "pp.pendingAssessment";
+  function savePending(A) { write(PENDING_KEY, { A, at: new Date().toISOString() }); }
+  function hasPending() { return !!read(PENDING_KEY, null); }
+  function claimPending(u) {
+    const p = read(PENDING_KEY, null);
+    if (!p || !u || u.role !== "learner") return u;
+    u.assessment = { ...p.A, at: p.at }; if (!u.consent && p.A.consentAt) u.consent = p.A.consentAt; u.fit = computeFit(p.A); u.skills = startingSkills(p.A); u.tourSeen = true;
+    if (p.A.goals && p.A.goals.city) u.profile.city = p.A.goals.city;
+    logChange(u, "Career-fit assessment completed.", "Your fit report is ready.");
+    saveUser(u); localStorage.removeItem(PENDING_KEY); return u;
+  }
   // Where should this subscriber be right now?
   function nextStep(u) {
     if (!u) return "login.html";
@@ -161,23 +191,29 @@
       let links = [];
       if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
-      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Courses"], ["about", "About us"], ["certificate", "Verify a certificate"]];
+      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211530" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
-        <nav class="nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}</nav>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612211600" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
+        <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
-          : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="login.html?mode=signup">Start free</a>`}</div>
+          : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
       </div>`;
       const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
+      const mt = $("#menu-toggle");
+      if (mt) {
+        mt.onclick = () => { const open = head.classList.toggle("menu-open"); mt.setAttribute("aria-expanded", open); };
+        $$("#main-nav a").forEach(a => a.addEventListener("click", () => { head.classList.remove("menu-open"); mt.setAttribute("aria-expanded", "false"); }));
+      }
     }
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211530" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211530" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612211600" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612211600" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:mahadev@provenpath.co.in">mahadev@provenpath.co.in</a></span></div>`;
     }
   }
@@ -404,7 +440,7 @@
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
-    getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    track, savePending, hasPending, claimPending, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS
   };
 })();

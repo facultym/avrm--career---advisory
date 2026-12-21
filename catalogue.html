@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalogue · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211500">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211500">
-  <link rel="stylesheet" href="css/style.css?v=202612211500">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211530">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211530">
+  <link rel="stylesheet" href="css/style.css?v=202612211530">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612211500"></script>
-  <script src="js/domains.js?v=202612211500"></script>
-  <script src="js/config.js?v=202612211500"></script>
-  <script src="js/app.js?v=202612211500"></script>
-  <script src="js/cloud.js?v=202612211500"></script>
+  <script src="js/data.js?v=202612211530"></script>
+  <script src="js/domains.js?v=202612211530"></script>
+  <script src="js/config.js?v=202612211530"></script>
+  <script src="js/app.js?v=202612211530"></script>
+  <script src="js/cloud.js?v=202612211530"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -33,6 +33,12 @@
     let openId = null;
     const areas = [{ id: "all-areas", title: "All" }, { id: "all", title: "Career Essentials" }, ...D.DOMAINS];
     const areaTitle = id => id === "all" ? "Every role" : ((D.DOMAINS.find(d => d.id === id) || {}).title || "");
+    function courseMeta(t) {
+      const sk = PP.trackSkills(t.id), roles = t.id === "essentials" ? [] : PP.trackRoles(t.id);
+      return (sk.length ? `<div class="course-meta"><b>Skills you'll learn</b><div>${sk.map(k => `<span class="chip">${esc(D.SKILLS[k])}</span>`).join("")}</div></div>` : "") +
+        (t.id === "essentials" ? `<div class="course-meta"><b>Jobs it prepares you for</b><div class="muted">Every role on ProvenPath</div></div>` :
+        roles.length ? `<div class="course-meta"><b>Jobs it prepares you for</b><div>${roles.map(r => `<a class="chip gold" href="career-${r.domain}.html#roles">${esc(r.title)}</a>`).join("")}</div></div>` : "");
+    }
     function trackBody(t) {
       const live = PP.trackStatus(t.id) === "live";
       if (t.id === "selling") return D.MODULES.filter(m => m.track === "selling").map(m => `<h4 style="margin-top:14px">${esc(m.title)}</h4>${m.lessons.map(id => lessonRow(id, D.LESSONS[id])).join("")}`).join("") +
@@ -45,7 +51,7 @@
     }
     function lessonCount(t) { return PP.trackLessons(t.id).length || (cat.tracks[t.id] ? cat.tracks[t.id].modules.reduce((a, m) => a + m.lessons.length, 0) : 0); }
     function render() {
-      const list = D.TRACKS.filter(t => filter === "all-areas" || t.domain === filter);
+      const list = D.TRACKS.filter(t => filter === "all-areas" || t.domain === filter || (t.id !== "essentials" && D.PATHS.some(p => p.domain === filter && p.tracks.includes(t.id))));
       const done = t => learner ? PP.trackLessons(t.id).filter(id => u.done[id]).length : 0;
       PP.$("#app").innerHTML = `<h1>Courses</h1>
         <div class="chips filter-chips">${areas.map(a => `<button class="chip ${filter === a.id ? "on" : ""}" data-area="${a.id}">${esc(a.title)}</button>`).join("")}</div>
@@ -64,7 +70,7 @@
         const t = D.TRACKS.find(x => x.id === openId);
         PP.$("#modal").innerHTML = `<div class="modal-back" data-close><div class="modal" role="dialog" aria-label="${esc(t.title)}">
           <div class="row between"><div><small class="muted">${esc(areaTitle(t.domain))}</small><h2 style="margin:2px 0 0">${esc(t.title)}</h2></div><button class="btn small ghost" data-close>Close</button></div>
-          <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>${trackBody(t)}</div></div>`;
+          <p class="muted" style="margin-top:6px">${esc(t.blurb)}</p>${courseMeta(t)}${trackBody(t)}</div></div>`;
         PP.$$("[data-close]").forEach(el => el.onclick = e => { if (e.target === el) { openId = null; render(); } });
       }
       PP.$$("[data-add]").forEach(b => b.onclick = () => {

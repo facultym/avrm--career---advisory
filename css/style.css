@@ -382,3 +382,12 @@ body[data-domain] main { padding: 0; margin: 0; }
 .course-box .ok { color: var(--green, #2e7d4f); }
 .course-box .bar { width: 100%; }
 .vertical-title { margin: 26px 0 4px; font-size: 1rem; color: var(--navy); border-left: 3px solid var(--accent); padding-left: 10px; }
+
+.course-meta { margin-top: 12px; font-size: .9rem; }
+.course-meta > b { display: block; margin-bottom: 6px; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.course-meta .chip { display: inline-block; margin: 0 6px 6px 0; padding: 3px 10px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font-size: .82rem; text-decoration: none; }
+.course-meta .chip.gold { background: var(--accent-soft); color: #7a5208; }
+.skill-learn { margin: 0; padding-left: 18px; font-size: .88rem; }
+.skill-learn li { margin: 2px 0; }
+.lesson-details { margin-top: 12px; }
+.lesson-details summary { cursor: pointer; font-weight: 600; color: var(--navy); }

@@ -1,10 +1,13 @@
 /* ProvenPath — shared styles */
 :root {
-  --navy: #1b365d;
-  --navy-2: #24477a;
-  --navy-soft: #e8eef6;
-  --accent: #c98b14;
-  --accent-soft: #fbf3e0;
+  --navy: #0c1c3e;
+  --navy-2: #1c3266;
+  --navy-soft: #e8ebf3;
+  --navy-3: #1f3a72;
+  --gold-light: #e8b547;
+  --on-dark-muted: #c4cbe0;
+  --accent: #d4961a;
+  --accent-soft: #fcf4e2;
   --green: #2f8a57;
   --green-soft: #e5f4eb;
   --red: #b5432f;
@@ -12,7 +15,7 @@
   --ink: #17202b;
   --muted: #5b6573;
   --line: #e2e6eb;
-  --bg: #f5f7fa;
+  --bg: #f7f6f2;
   --card: #fff;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 8px rgba(16, 24, 40, .04);
@@ -37,7 +40,7 @@ small, .muted { color: var(--muted); }
 .topbar .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); text-decoration: none; font-size: 1.1rem; }
 .brand-logo { height: 34px; width: auto; display: block; }
-.brand-name { font-size: 1.2rem; letter-spacing: -.01em; color: #111d3f; }
+.brand-name { font-size: 1.2rem; letter-spacing: -.01em; color: var(--navy); }
 .brand-name b { color: #d4961a; font-weight: 700; }
 .nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 8px; font-weight: 500; }
@@ -65,7 +68,7 @@ main { padding: 28px 0 60px; }
 .grid > .card + .card, .stack > .card + .card, .testimonials > .card + .card { margin-top: 0; }
 .card.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
 .card.navy h2, .card.navy h3 { color: #fff; }
-.card.navy .muted { color: #c9d5e6; }
+.card.navy .muted { color: var(--on-dark-muted); }
 .grid { display: grid; gap: 16px; }
 .grid.two { grid-template-columns: 1fr 1fr; }
 .grid.three { grid-template-columns: repeat(3, 1fr); }
@@ -110,7 +113,7 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: up
 td.num, th.num { text-align: right; }
 
 /* Landing */
-.hero { background: linear-gradient(135deg, var(--navy) 0%, #2a5590 100%); color: #fff; padding: 72px 0 80px; }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%); color: #fff; padding: 72px 0 80px; }
 .hero h1 { color: #fff; font-size: 2.6rem; max-width: 760px; }
 .hero p.lead { font-size: 1.15rem; color: #d6e0ee; max-width: 640px; }
 .hero .btn { margin-top: 12px; }
@@ -212,7 +215,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 /* Lesson player */
 .player { background: #0f1c2e; border-radius: var(--radius); overflow: hidden; color: #fff; }
 .stage { display: grid; grid-template-columns: 1fr 1.6fr; min-height: 320px; }
-.presenter { background: linear-gradient(160deg, #2a4b78, #142640); display: grid; place-items: center; position: relative; padding: 20px; }
+.presenter { background: linear-gradient(160deg, var(--navy-3), var(--navy)); display: grid; place-items: center; position: relative; padding: 20px; }
 .presenter .face { width: 140px; height: 140px; border-radius: 50%; background: #e9c8a8; display: grid; place-items: center; font-size: 3.4rem; box-shadow: 0 0 0 6px rgba(255,255,255,.08); }
 .presenter.speaking .face { animation: talk .6s infinite alternate; }
 @keyframes talk { from { box-shadow: 0 0 0 6px rgba(255,255,255,.08); } to { box-shadow: 0 0 0 14px rgba(208,120,42,.35); } }
@@ -226,7 +229,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .controls button { background: rgba(255,255,255,.1); color: #fff; border: 0; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: .85rem; }
 .controls button.on { background: var(--accent); }
 .controls input[type=range] { flex: 1; min-width: 120px; }
-.controls .time { font-size: .8rem; font-variant-numeric: tabular-nums; color: #c9d5e6; }
+.controls .time { font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--on-dark-muted); }
 .scene-list button { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; font: inherit; }
 .scene-list button.on { border-color: var(--navy-2); background: var(--navy-soft); }
 .chat { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -286,7 +289,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
   .resume [contenteditable]:hover { background: none; outline: none; }
 }
 
-.chips a.chip { color: var(--navy, #1b365d); text-decoration: none; }
+.chips a.chip { color: var(--navy); text-decoration: none; }
 .chips a.chip:hover { border-color: var(--accent); }
 
 .nav a { white-space: nowrap; }
@@ -308,9 +311,9 @@ body[data-domain] main { padding: 0; margin: 0; }
 .hero-v2 h1 { font-size: 3rem; line-height: 1.12; }
 .hero-v2 .lead { font-size: 1.2rem; }
 .hero-stats { display: flex; gap: 28px; margin-top: 28px; flex-wrap: wrap; }
-.hero-stats div { display: flex; flex-direction: column; border-left: 3px solid #e9b949; padding-left: 12px; }
+.hero-stats div { display: flex; flex-direction: column; border-left: 3px solid var(--gold-light); padding-left: 12px; }
 .hero-stats b { font-size: 1.9rem; line-height: 1; color: #fff; }
-.hero-stats span { font-size: .85rem; color: #c9d5e6; margin-top: 4px; }
+.hero-stats span { font-size: .85rem; color: var(--on-dark-muted); margin-top: 4px; }
 
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 34px; position: relative; }
 .steps::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-top: 2px dashed #d9c48f; z-index: 0; }
@@ -337,9 +340,9 @@ body[data-domain] main { padding: 0; margin: 0; }
 .mini-stats b { font-size: 1.8rem; color: var(--accent); line-height: 1; }
 .mini-stats span { font-size: .85rem; color: var(--muted, #667); margin-top: 4px; max-width: 140px; }
 
-.cta-band { background: linear-gradient(135deg, var(--navy) 0%, #2a5590 100%); color: #fff; padding: 56px 0; }
+.cta-band { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%); color: #fff; padding: 56px 0; }
 .cta-band h2 { color: #fff; margin-bottom: 18px; }
-.cta-links { color: #c9d5e6; margin-top: 18px; font-size: .92rem; }
+.cta-links { color: var(--on-dark-muted); margin-top: 18px; font-size: .92rem; }
 .cta-links a { color: #fff; }
 
 @media (max-width: 800px) {

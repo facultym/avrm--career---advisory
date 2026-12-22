@@ -34,6 +34,10 @@
     ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html?area=${id}">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
     : `<a class="btn accent lg" href="assessment.html">Take the free career-fit assessment</a>`;
 
+  const roleTitle = id => (roles.find(r => r.id === id) || {}).title || "";
+  const jobCard = (j, showRole) => `<div class="card" id="job-${esc(j.id)}">${showRole ? `<small class="eyebrow" style="display:block;margin-bottom:4px">${esc(roleTitle(j.path))}</small>` : ""}<h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
+          <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
+          <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
   $("#app").innerHTML = `
   <section class="hero">
     <div class="wrap">
@@ -51,7 +55,7 @@
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
-          ${n ? `<small>${n} sample job${n === 1 ? "" : "s"} below</small>` : ""}</div>`; }).join("")}
+          ${n ? `<button class="btn small ghost" type="button" data-role-jobs="${esc(r.id)}" style="margin-top:6px">View sample job${n === 1 ? "" : "s"} →</button>` : ""}</div>`; }).join("")}
       </div>`; }).join("")}
     </div>
   </section>
@@ -96,9 +100,7 @@
       <h2>Sample jobs in ${esc(dm.title.toLowerCase())}</h2>
       <p class="muted">Examples of the jobs ProvenPath prepares you for. Company names are illustrative: we're onboarding hiring partners now.</p>
       <div class="grid three" style="margin-top:16px">
-        ${jobs.map(j => `<div class="card"><h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
-          <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
-          <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`).join("")}
+        ${jobs.map(j => jobCard(j, true)).join("")}
       </div>
     </div>
   </section>` : ""}
@@ -115,5 +117,27 @@
       <div class="eyebrow">Explore other career areas</div>
       <div class="chips">${others.map(d => `<a class="chip" href="career-${d.id}.html">${esc(d.title)}</a>`).join("")}</div>
     </div>
-  </section>`;
+  </section>
+  <div id="role-jobs"></div>`;
+
+  // Each role opens its own sample jobs in a pop-up, so learners don't lose track of the role.
+  const box = $("#role-jobs");
+  let lastButton = null;
+  function closeJobs() { box.innerHTML = ""; if (location.hash.startsWith("#jobs-")) history.replaceState(null, "", location.pathname + location.search); if (lastButton) lastButton.focus(); }
+  function openJobs(id) {
+    const r = roles.find(x => x.id === id); if (!r) return;
+    const js = jobs.filter(j => j.path === id);
+    box.innerHTML = `<div class="modal-back" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="Sample jobs: ${esc(r.title)}">
+      <div class="row between" style="align-items:flex-start"><div><small class="muted">${esc(dm.title)}${r.vertical ? " · " + esc(r.vertical) : ""}</small><h2 style="margin:2px 0 0">${esc(r.title)}</h2></div><button class="btn small ghost" type="button" data-close>Back to roles</button></div>
+      <p class="muted" style="margin-top:6px">${esc(r.blurb)}</p>
+      <h3 style="margin-top:14px">Sample job${js.length === 1 ? "" : "s"} for this role</h3>
+      <div class="grid" style="gap:12px">${js.map(j => jobCard(j, false)).join("")}</div>
+      <p class="muted" style="margin-top:12px"><small>Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
+    box.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeJobs(); }));
+    history.replaceState(null, "", "#jobs-" + id);
+    const btn = box.querySelector("button[data-close]"); if (btn) btn.focus();
+  }
+  document.querySelectorAll("[data-role-jobs]").forEach(b => b.addEventListener("click", () => { lastButton = b; openJobs(b.dataset.roleJobs); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && box.innerHTML) closeJobs(); });
+  if (location.hash.startsWith("#jobs-")) openJobs(location.hash.slice(6));
 })();

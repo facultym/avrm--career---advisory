@@ -25,7 +25,7 @@
   const lessonsOf = t => D.MODULES.filter(m => m.track === t.id).flatMap(m => m.lessons).map(l => D.LESSONS[l]).filter(Boolean);
   const others = D.DOMAINS.filter(d => d.id !== id);
 
-  document.title = `${dm.title} careers · ProvenPath`;
+  document.title = `${dm.title} careers for MBA students · ProvenPath`;
   const meta = document.querySelector('meta[name="description"]');
   if (meta) meta.content = `${dm.title} careers for MBA students: roles, skills, courses and jobs on ProvenPath. ${dm.blurb}`;
 

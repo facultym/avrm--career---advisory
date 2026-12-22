@@ -436,3 +436,9 @@ body[data-domain] main { padding: 0; margin: 0; }
 .pa-rank em { font-style: normal; font-size: .88rem; font-weight: 600; flex: none; }
 @media (hover: hover) { .pa-pick:hover { border-color: var(--navy); } }
 @media (max-width: 620px) { .pa-two, .pa-five { grid-template-columns: 1fr; } .pa-two { gap: 8px; } .pa-two div { padding: 12px 14px; font-size: 1.02rem; } .pa-five .pa-pick { min-height: 46px; } }
+
+/* Role cards on career pages: the sample-job button sits at the bottom of every card. */
+.role-card { display: flex; flex-direction: column; }
+.role-card .job-btn { margin-top: auto; align-self: flex-start; min-height: 44px; padding: 10px 18px; }
+.role-card p { margin-bottom: 14px; }
+@media (max-width: 760px) { .role-card .job-btn { align-self: stretch; width: 100%; } }

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your fit report · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221100">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221100">
-  <link rel="stylesheet" href="css/style.css?v=202612221100">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221130">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221130">
+  <link rel="stylesheet" href="css/style.css?v=202612221130">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221100"></script>
-  <script src="js/domains.js?v=202612221100"></script>
-  <script src="js/personal.js?v=202612221100"></script>
-  <script src="js/app.js?v=202612221100"></script>
+  <script src="js/data.js?v=202612221130"></script>
+  <script src="js/domains.js?v=202612221130"></script>
+  <script src="js/personal.js?v=202612221130"></script>
+  <script src="js/app.js?v=202612221130"></script>
   <script>
   const u = PP.guard("assessed");
   if (u) {
@@ -47,20 +47,26 @@
       PP.track("fit_report_area", { area: a });
       render();
     }
+    // Where the learner is on the journey. Choosing the target job is what starts the learning plan.
+    const journey = `<div class="stepper" aria-label="Your journey"><span class="done">1. Discover yourself</span><span class="${u.chosenPath ? "done" : "on"}">2. Choose your target job</span><span>3. Plan</span><span>4. Learn</span><span>5. Get hired</span></div>`;
     function chooser() {
       const explored = u.exploredAreas || [];
       $("#app").innerHTML = `
+        ${journey}
         <h1>${esc(u.name.split(" ")[0])}, your assessment is done</h1>
-        <p class="muted">Choose a career area to see your fit report for every role in it. You can come back and choose another area as often as you like.</p>
+        <p class="muted">Read about yourself below, then choose your target job. Your learning plan, resume and job matches are built around it.</p>
+        <button class="btn accent" id="to-target">Choose your target job ↓</button>
         <div class="card" style="margin-top:16px"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
         ${aboutCard(true)}
-        <h2 style="margin-top:24px">Choose a career area</h2>
+        <h2 style="margin-top:24px;scroll-margin-top:80px" id="target" tabindex="-1">Now choose your target job</h2>
+        <p class="muted">Start with a specialisation. You will see how you fit each job in it, and can then make one your target. You can look at as many specialisations as you like.</p>
         <div class="area-pick">
           ${D.DOMAINS.map(dm => { const n = D.PATHS.filter(x => x.domain === dm.id).length; return `<button class="area-option" data-area="${dm.id}">
             <b>${esc(dm.title)}</b><small class="muted">${esc(dm.blurb)}</small>
             <span class="row" style="gap:6px;margin-top:8px">${explored.includes(dm.id) ? `<span class="pill green">Report seen</span>` : ""}${dm.id === chosenDomain ? `<span class="pill">Your current path</span>` : ""}</span></button>`; }).join("")}
         </div>`;
-      PP.$$(".area-option").forEach(b => b.onclick = () => setArea(b.dataset.area));
+      $("#to-target").onclick = () => { $("#target").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("#target").focus({ preventScroll: true }); };
+      PP.$$(".area-option").forEach(b => b.onclick = () => { setArea(b.dataset.area); window.scrollTo(0, 0); });
     }
     function areaBar() {
       const explored = u.exploredAreas || [];
@@ -84,29 +90,31 @@
       const lessons = PP.planLessons(selected, job && job.id);
       const shape = PP.planShape(u.assessment.goals, lessons.length);
       const target = u.assessment.goals.target && fit.paths.find(p => p.id === u.assessment.goals.target);
-      const track = D.TRACKS.find(t => t.id === info.track);
+      const chooseLabel = selected === u.chosenPath ? "Go to my learning plan →" : "Make this my target job →";
       const byWeek = {}; lessons.forEach((id, i) => (byWeek[Math.floor(i / shape.perWeek) + 1] ||= []).push(D.LESSONS[id].title));
       const domainTitle = id => (PP.domainById(pathInfo(id).domain) || {}).title || "";
       // Every role in the chosen area, best fit first.
       const shown = areaPaths;
       const ranks = Object.fromEntries(areaPaths.map((p, i) => [p.id, i]));
       $("#app").innerHTML = `
+        ${journey}
         ${areaBar()}
         <h1>Your fit report: ${esc(areaTitle)}</h1>
-        <p class="muted">How you fit each ${esc(areaTitle.toLowerCase())} role, based on your assessment. This guides your choice; it doesn't make it for you.</p>
+        <p class="muted">How you fit each ${esc(areaTitle.toLowerCase())} role, based on your assessment. This guides your choice; it doesn't make it for you. <b>Select a job, then make it your target.</b></p>
         <div class="grid side" style="margin-top:18px">
           <div class="stack">
             <div class="card"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
             ${aboutCard(false)}
             <h3 style="margin:8px 0 0">${shown.length} role${shown.length === 1 ? "" : "s"} in ${esc(areaTitle.toLowerCase())}</h3>
             ${shown.map(p => { const i = ranks[p.id]; return `<div class="path-card ${p.id === selected ? "selected" : ""}" data-id="${p.id}">
-              <div class="row between"><div>${i === 0 ? `<span class="pill orange">Best fit in this area</span>` : ""}${target && target.id === p.id ? ` <span class="pill">Your target role</span>` : ""}
+              <div class="row between"><div>${i === 0 ? `<span class="pill orange">Best fit in this area</span>` : ""}${target && target.id === p.id ? ` <span class="pill">The job you had in mind</span>` : ""}${p.id === u.chosenPath ? ` <span class="pill green">Your target job</span>` : ""}
                 <h3 style="margin:6px 0 2px">${esc(pathInfo(p.id).title)}</h3><small class="muted">${esc(pathInfo(p.id).blurb)}</small></div>
                 <div class="score">${p.score}<small class="muted" style="font-size:.7rem;font-weight:400"> fit</small></div></div>
               <div class="bar" style="margin-top:10px"><span style="width:${p.score}%"></span></div>
-              ${p.id === selected ? `<div style="margin-top:10px"><b style="font-size:.9rem">How the ${p.score} adds up</b>${breakdown(p)}</div>` : ""}
+              ${p.id === selected ? `<div style="margin-top:10px"><b style="font-size:.9rem">How the ${p.score} adds up</b>${breakdown(p)}</div>
+              <button class="btn primary choose" style="margin-top:12px">${chooseLabel}</button>` : ""}
             </div>`; }).join("")}
-            ${target && pathInfo(target.id).domain !== area ? `<div class="note">You said you're aiming for <b>${esc(pathInfo(target.id).title)}</b>, which is in ${esc(domainTitle(target.id).toLowerCase())}. <a href="#" data-goto="${pathInfo(target.id).domain}">See that area's report</a>.</div>` : ""}
+            ${target && pathInfo(target.id).domain !== area ? `<div class="note">Before the assessment, you had this job in mind: <b>${esc(pathInfo(target.id).title)}</b>, in ${esc(domainTitle(target.id).toLowerCase())}. <a href="#" data-goto="${pathInfo(target.id).domain}">See that area's report</a>.</div>` : ""}
             <div class="note"><b>How the fit score works.</b> Each career path weights your answers differently. Each factor's score is multiplied by how much it counts for that path, and the points add up to the fit score, so the score can be traced back to your answers. For how you work, we show which way you lean in words instead of a score.</div>
           </div>
           <div class="card" style="position:sticky;top:76px">
@@ -115,24 +123,26 @@
             <p class="muted">${lessons.length} lessons · ${shape.perWeek} a week · done by ${PP.fmtDate(u.assessment.goals.date)}</p>
             ${shape.unrealistic ? `<div class="note warn" style="margin-bottom:10px">Your deadline needs about ${shape.needed} lessons a week from ${shape.hours} hours. You may want more time.</div>` : ""}
             ${Object.entries(byWeek).map(([w, ls]) => `<div class="plan-week"><h4>Week ${w}</h4>${ls.map(t => `<div style="font-size:.9rem;padding:2px 0">${esc(t)}</div>`).join("")}</div>`).join("")}
-            <p class="muted" style="font-size:.85rem">Courses in order: ${info.tracks.filter(t => PP.trackLessons(t).length).map(t => esc((PP.trackById(t) || {}).title)).join(", then ")}${lessons.length > PP.planLessons(selected).length ? ", plus lessons for the other skills your matched job asks for" : ""}. More ${esc(domainTitle(selected).toLowerCase())} lessons are added as new courses go live.</p>
-            ${job ? `<div class="note" style="margin:12px 0"><div class="eyebrow" style="margin:0">The job this path leads to</div><b>${esc(job.title)}</b><br><small>${esc(job.company)} · ${esc(job.city)} · ${esc(job.salary)}</small><br><small class="muted">Your plan builds the skills it asks for. Your resume will track how ready you are.</small></div>` : ""}
-            <button class="btn primary lg" id="choose" style="width:100%">Choose this path →</button>
+            <p class="muted" style="font-size:.85rem">Courses in order: ${info.tracks.filter(t => PP.trackLessons(t).length).map(t => esc((PP.trackById(t) || {}).title)).join(", then ")}${lessons.length > PP.planLessons(selected).length ? ", plus lessons for the other skills the sample job asks for" : ""}. More ${esc(domainTitle(selected).toLowerCase())} lessons are added as new courses go live.</p>
+            ${job ? `<div class="note" style="margin:12px 0"><div class="eyebrow" style="margin:0">A sample job for this target</div><b>${esc(job.title)}</b><br><small>${esc(job.company)} · ${esc(job.city)} · ${esc(job.salary)}</small><br><small class="muted">Your plan builds the skills it asks for. Your resume will track how ready you are.</small></div>` : ""}
+            <button class="btn primary lg choose" style="width:100%">${chooseLabel}</button>
           </div>
         </div>`;
       PP.$$(".path-card").forEach(c => c.onclick = () => { selected = c.dataset.id; render(); });
       PP.$$(".area-chip").forEach(b => b.onclick = () => setArea(b.dataset.area));
       PP.$$("[data-goto]").forEach(a => a.onclick = e => { e.preventDefault(); setArea(a.dataset.goto); });
       $("#all-areas").onclick = () => { area = null; history.replaceState(null, "", "fit-report.html?choose=1"); render(); };
-      $("#choose").onclick = () => {
+      PP.$$(".choose").forEach(b => b.onclick = e => {
+        e.stopPropagation();
         const x = PP.currentUser();
-        if (x.chosenPath && x.chosenPath !== selected) PP.logChange(x, `Path changed to ${info.title}.`, "You chose a different path.");
-        const prev = x.chosenPath && PP.pathById(x.chosenPath);
+        if (x.chosenPath && x.chosenPath !== selected) PP.logChange(x, `Target job changed to ${info.title}.`, "You chose a different target job.");
+        const lessonsOf = (path, jobId) => PP.planLessons(path, jobId).join();
+        const samePlan = x.chosenPath && lessonsOf(x.chosenPath, x.matchedJob) === lessonsOf(selected, job && job.id);
         x.chosenPath = selected; x.matchedJob = job ? job.id : null;
-        // A new domain gets a new plan; lessons already done stay done.
-        if (!x.plan.length || (prev && prev.track !== info.track)) PP.buildPlan(x, selected);
+        // A target job with different lessons gets a new plan; lessons already done stay done.
+        if (!x.plan.length || !samePlan) PP.buildPlan(x, selected);
         PP.saveUser(x); location.href = "dashboard.html";
-      };
+      });
     }
     if (params.get("choose")) area = null;
     if (area) setArea(area); else render();

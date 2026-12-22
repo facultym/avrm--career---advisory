@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Career-fit assessment · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221100">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221100">
-  <link rel="stylesheet" href="css/style.css?v=202612221100">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221130">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221130">
+  <link rel="stylesheet" href="css/style.css?v=202612221130">
 </head>
 <body>
   <header id="topbar"></header>
@@ -17,10 +17,10 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221100"></script>
-  <script src="js/domains.js?v=202612221100"></script>
-  <script src="js/personal.js?v=202612221100"></script>
-  <script src="js/app.js?v=202612221100"></script>
+  <script src="js/data.js?v=202612221130"></script>
+  <script src="js/domains.js?v=202612221130"></script>
+  <script src="js/personal.js?v=202612221130"></script>
+  <script src="js/app.js?v=202612221130"></script>
   <script>
   // Visitors can start straight away; signed-in creators go to the studio.
   const signedIn = PP.currentUser();
@@ -131,7 +131,8 @@
       else if (step === 6) {
         const g = A.goals; const def = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10);
         el.innerHTML = `<div class="eyebrow">Goals</div><h2>What are you aiming for?</h2>
-          <label for="g-target">The job you're aiming for</label>
+          <label for="g-target">A job you already have in mind (optional)</label>
+          <small class="muted">You choose your target job after you see your results.</small>
           <select id="g-target"><option value="">Not sure yet</option>${D.DOMAINS.map(dm => `<optgroup label="${esc(dm.title)}">${D.PATHS.filter(p => p.domain === dm.id).map(p => `<option value="${p.id}" ${g.target === p.id ? "selected" : ""}>${esc(p.title)}</option>`).join("")}</optgroup>`).join("")}</select>
           <div class="grid two">
             <div><label for="g-hours">Study hours a week</label><input id="g-hours" type="number" min="1" max="40" value="${g.hours || 4}"></div>

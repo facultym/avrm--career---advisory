@@ -105,7 +105,7 @@
 
   <section class="section">
     <div class="wrap row between">
-      <div><h2>Ready to find where you fit?</h2><p class="muted">A free 20-minute assessment compares you with every role across all nine career areas.</p></div>
+      <div><h2>Ready to find where you fit?</h2><p class="muted">A free 20-minute assessment compares you with every role across all ten career areas.</p></div>
       ${cta}
     </div>
   </section>

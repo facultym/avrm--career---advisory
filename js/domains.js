@@ -4,7 +4,8 @@
   // ---------- Domains ----------
   D.DOMAINS = [
     { id: "sales", title: "Sales", blurb: "Win and grow customers: consultative selling, distribution, enterprise and tech sales, retail, and banking and financial services sales." },
-    { id: "marketing", title: "Marketing", blurb: "Brands, digital campaigns and market research that shape what people buy." },
+    { id: "marketing", title: "Marketing", blurb: "Brands, positioning and market research that shape what people buy." },
+    { id: "digital", title: "Digital Marketing", blurb: "SEO and content, performance ads, social media and web analytics that grow brands online." },
     { id: "finance", title: "Finance", blurb: "Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting." },
     { id: "bfsi", title: "Banking and Financial Services", blurb: "Relationship banking, credit, insurance and wealth." },
     { id: "hr", title: "Human Resources", blurb: "Hiring, people development and employee relations." },
@@ -31,6 +32,10 @@
     mkt_stp: "Segmentation, targeting and positioning",
     mkt_brand: "Brand management",
     mkt_digital: "Digital marketing",
+    dm_seo: "SEO and content marketing",
+    dm_paid: "Performance marketing (search and social ads)",
+    dm_social: "Social media and community",
+    dm_analytics: "Web analytics and conversion",
     mkt_research: "Market research",
     fin_statements: "Financial statements",
     fin_valuation: "Valuation and modelling",
@@ -66,7 +71,7 @@
   SALES_SKILLS.forEach(k => D.SKILL_DOMAIN[k] = "sales");
   Object.keys(D.SKILLS).forEach(k => {
     const pre = k.split("_")[0];
-    const map = { dist: "sales", ent: "sales", ret: "sales", mbfs: "bfsi", mkt: "marketing", fin: "finance", bfsi: "bfsi", hr: "hr", ops: "operations", ana: "analytics", con: "consulting", prod: "product", ess: "essentials" };
+    const map = { dm: "digital", dist: "sales", ent: "sales", ret: "sales", mbfs: "bfsi", mkt: "marketing", fin: "finance", bfsi: "bfsi", hr: "hr", ops: "operations", ana: "analytics", con: "consulting", prod: "product", ess: "essentials" };
     if (map[pre] && k.includes("_")) D.SKILL_DOMAIN[k] = map[pre];
   });
 
@@ -78,7 +83,7 @@
     { id: "enterprise", domain: "sales", title: "Enterprise Sales", status: "live", blurb: "Technology and SaaS sales: solution selling, ICPs and pre-sales discovery, demos, technical objections and RFPs, multi-stakeholder deals and the sales tech stack." },
     { id: "retail", domain: "sales", title: "Retail Management", status: "live", blurb: "Retail formats, merchandise and category management, retail maths (GMROI, sales per sq ft), visual merchandising, shrinkage control and store team leadership." },
     { id: "mkt-found", domain: "marketing", title: "Marketing Foundations", status: "live", blurb: "STP, brand building and digital marketing basics." },
-    { id: "digital", domain: "marketing", title: "Digital Marketing in Practice", status: "soon", blurb: "Search, social, performance campaigns and marketing analytics." },
+    { id: "digital", domain: "digital", title: "Digital Marketing in Practice", status: "live", blurb: "SEO and content, performance marketing, social media and web analytics." },
     { id: "brand", domain: "marketing", title: "Brand Management", status: "soon", blurb: "Brand architecture, equity and positioning over time." },
     { id: "fin-found", domain: "finance", title: "Finance Foundations", status: "live", blurb: "Reading financial statements, valuation basics and budgeting." },
     { id: "fin-markets", domain: "finance", title: "Markets, Risk and Accounting", status: "live", blurb: "Equity research, portfolio management, risk and financial reporting." },
@@ -325,6 +330,42 @@
       { q: "In SPANCO, the 'N' stands for:", o: ["Network", "Negotiation", "Notice", "Number"], a: 1, d: "medium", e: "Suspect, Prospect, Approach, Negotiation, Closing, Order." },
       { q: "As an investor nears retirement, the allocation usually moves toward:", o: ["More equity", "More debt and capital protection", "Only gold", "Cryptocurrency"], a: 1, d: "medium", e: "Preserve capital." },
       { q: "Many DSA-sourced loan files are rejected. Best fix:", o: ["Drop all DSAs", "Train DSAs to pre-check eligibility and documents", "Approve them anyway", "Cut DSA commission to zero"], a: 1, d: "hard", e: "Fix quality at the source." }
+    ] },
+    digital: { title: "Module · Digital marketing in practice", lessons: {
+      dg1: L("SEO and content marketing", ["dm_seo"], "katya",
+        "How search engines rank pages, keyword research, and content that earns traffic.",
+        "Write for the searcher's question first; rankings follow useful content.",
+        "A Pune coaching institute grew organic enquiries by building one strong page per course, each answering the questions students actually typed.",
+        [["How search works", ["Crawl, index, rank", "Relevance and authority", "Page experience"], "Search engines crawl pages, index them and rank them by relevance to the query, authority from links, and page experience such as speed on mobile."],
+         ["Keyword research", ["Search intent", "Volume vs competition", "Long-tail phrases"], "Find what people search for and why: to learn, compare or buy. Long-tail phrases have less volume but clearer intent. A Pune institute built one page per course around the questions students typed."],
+         ["Content that ranks", ["Answer the question fully", "Clear headings and links", "Update regularly"], "Useful content answers the question completely, uses clear headings, links to related pages and is kept up to date. Measure results in impressions, clicks and enquiries."]]),
+      dg2: L("Performance marketing", ["dm_paid"], "graham",
+        "Search and social ads: targeting, bidding, creatives and cost per result.",
+        "Spend where the cost per result is lowest, and keep testing.",
+        "A D2C skincare brand in Bengaluru cut its cost per order by a third by pausing broad audiences and testing three new ad creatives a week.",
+        [["Search ads", ["Bid on keywords", "Ad relevance and quality", "Landing page match"], "Search ads appear when people search for your keywords. Relevance between keyword, ad and landing page improves quality and lowers cost."],
+         ["Social ads", ["Audiences and lookalikes", "Creative is the targeting", "Frequency and fatigue"], "Social platforms target by interests, behaviour and lookalike audiences. The creative does much of the work; refresh it before people tire of it."],
+         ["Measuring and optimising", ["CPC, CTR, CPA, ROAS", "A/B tests", "Shift budget to winners"], "Track cost per click, click-through rate, cost per acquisition and return on ad spend. A Bengaluru skincare brand cut cost per order by a third by testing new creatives weekly and pausing weak audiences."]]),
+      dg3: L("Social media and community", ["dm_social"], "katya",
+        "Choosing platforms, a content calendar, engagement and handling feedback in public.",
+        "Show up consistently, talk with people, not at them.",
+        "A Kochi restaurant doubled its Instagram reach by posting short kitchen videos three times a week and replying to every comment within a day.",
+        [["Platforms and audience", ["Where your audience is", "Format per platform", "Brand voice"], "Pick the platforms your audience uses, and adapt the format: short video, images, threads or long posts, in a consistent brand voice."],
+         ["Content calendar", ["Plan themes weekly", "Mix: educate, entertain, sell", "Consistency beats volume"], "A content calendar plans themes and posts in advance. Mix content that educates, entertains and sells. A Kochi restaurant doubled reach with three short kitchen videos a week."],
+         ["Engagement and reputation", ["Reply quickly", "Handle complaints openly", "Work with creators"], "Reply to comments and messages quickly, handle complaints politely and in the open, and work with creators whose audience matches yours."]]),
+      dg4: L("Web analytics and conversion", ["dm_analytics"], "graham",
+        "Tracking visitors with tools like Google Analytics, funnels, and improving conversion.",
+        "If you can't measure where people drop off, you can't fix it.",
+        "An ed-tech site in Hyderabad found 60% of visitors left at a long sign-up form; cutting it to three fields lifted sign-ups by 40%.",
+        [["Tracking", ["Tags and events", "UTM links for campaigns", "Consent and privacy"], "Analytics tools like Google Analytics record visits and events through tags. UTM links show which campaign brought each visitor. Always respect consent and privacy law."],
+         ["Funnels", ["Visit → interest → sign-up → purchase", "Find the biggest drop", "Segment by source and device"], "A funnel shows how many people reach each step. Find the biggest drop and compare by traffic source and device."],
+         ["Improving conversion", ["Fewer steps and fields", "Clear call to action", "Test one change at a time"], "Remove friction: fewer steps, shorter forms, a clear call to action. An ed-tech site in Hyderabad cut its sign-up form to three fields and sign-ups rose 40%."]])
+    }, quiz: [
+      { q: "Search intent means:", o: ["The ad budget", "Why someone is searching: to learn, compare or buy", "The number of keywords", "The page colour"], a: 1, d: "easy", e: "Match content to the reason for the search." },
+      { q: "ROAS stands for:", o: ["Return on ad spend", "Rate of active subscribers", "Reach of all social", "Revenue over annual sales"], a: 0, d: "easy", e: "Revenue per rupee of ads." },
+      { q: "A UTM link helps you:", o: ["Speed up the site", "See which campaign brought a visitor", "Write blog posts", "Block bots"], a: 1, d: "medium", e: "Campaign tracking." },
+      { q: "An ad's results drop after weeks of strong performance. Likely cause:", o: ["Creative fatigue", "Too many sales", "The logo", "Low prices"], a: 0, d: "medium", e: "Refresh the creative." },
+      { q: "Most visitors leave at a long sign-up form. Best first step:", o: ["Buy more traffic", "Shorten the form and test", "Add more fields", "Change the brand name"], a: 1, d: "hard", e: "Fix the biggest drop first." }
     ] },
     "fin-found": { title: "Module · Finance basics", lessons: {
       f1: L("Reading financial statements", ["fin_statements"], "graham",
@@ -622,11 +663,24 @@
     P("channel", "sales", "Channel Sales Executive", "Appoint and manage dealers and distributors for durables, IT, apparel or banking products, and grow sales through them.", { persuading: .20, numerical: .15, organised: .20, judgement: .15, outgoing: .15, systems: .15 }, ["selling", "distribution", "essentials"], "Distribution and channel sales"),
     P("presales", "sales", "Solution Consultant / Pre-Sales Specialist", "Run discovery and demos with technical teams, map solutions to client needs and support complex deals.", { logic: .20, verbal: .20, persuading: .15, strategy: .15, things: .15, calm: .15 }, ["selling", "enterprise", "essentials"], "Enterprise and technology sales"),
     P("kam", "sales", "Key Account Manager", "Own and grow a set of large business customers through account plans and long-term relationships.", { persuading: .20, helping: .20, judgement: .15, strategy: .15, organised: .15, calm: .15 }, ["selling", "enterprise", "essentials"], "Enterprise and technology sales"),
-    P("category", "sales", "Category and Merchandising Executive", "Plan assortments, pricing and promotions for a category, work with vendors and track store performance.", { data: .20, numerical: .20, creative: .15, strategy: .15, organised: .15, persuading: .15 }, ["selling", "retail", "essentials"], "Retail management"),
     P("fss", "sales", "Financial Products Sales Officer", "Sell loans, cards, insurance and investments to customers directly and through DSAs and agents.", { persuading: .20, helping: .20, money: .15, outgoing: .15, calm: .15, organised: .15 }, ["bfsi", "selling", "essentials"], "Banking and financial services sales"),
-    P("brand", "marketing", "Brand / Product Marketing Executive", "Shape how a brand is seen: positioning, campaigns and launches.", { creative: .25, persuading: .15, strategy: .15, verbal: .15, open: .15, outgoing: .15 }, ["mkt-found", "essentials"]),
-    P("digital", "marketing", "Digital Marketing Executive", "Plan and run online campaigns, and measure what works.", { creative: .20, data: .20, logic: .15, open: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
-    P("mr", "marketing", "Market Research Analyst", "Find out what customers think and want, and turn it into insight.", { data: .25, strategy: .15, numerical: .15, logic: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
+    P("pmm", "marketing", "Product Marketing Manager", "Own positioning, messaging, the pricing story and go-to-market launches, bridging product and customer teams.", { strategy: .20, verbal: .20, creative: .15, data: .15, persuading: .15, open: .15 }, ["mkt-found", "essentials"]),
+    P("brand", "marketing", "Brand Manager", "Shape brand equity, identity and multi-channel campaigns across a portfolio.", { creative: .25, persuading: .15, strategy: .15, verbal: .15, open: .15, outgoing: .15 }, ["mkt-found", "essentials"]),
+    P("category", "marketing", "Category Manager", "Run a mini P&L for a category: assortment, pricing, promotions and margins, common in retail and FMCG.", { data: .20, numerical: .20, creative: .15, strategy: .15, organised: .15, persuading: .15 }, ["mkt-found", "retail", "essentials"]),
+    P("mstrat", "marketing", "Marketing Strategy Manager", "Set long-term marketing plans, budget allocation and alignment across channels.", { strategy: .30, data: .15, logic: .15, numerical: .15, verbal: .10, open: .15 }, ["mkt-found", "essentials"]),
+    P("mr", "marketing", "Market Research / Consumer Insights Manager", "Design studies, track trends and turn qualitative and quantitative data into decisions.", { data: .25, strategy: .15, numerical: .15, logic: .15, verbal: .15, organised: .15 }, ["mkt-found", "essentials"]),
+    P("mktana", "marketing", "Marketing Analytics Manager", "Measure what marketing spend achieves: attribution and funnel economics, using SQL and BI tools.", { data: .30, numerical: .20, logic: .20, strategy: .15, organised: .15 }, ["mkt-found", "ana-found", "essentials"]),
+    P("adv", "marketing", "Advertising / Media Manager", "Write creative briefs, coordinate agencies and plan broad-reach campaigns across TV, print and outdoor.", { creative: .30, verbal: .15, persuading: .15, outgoing: .15, organised: .15, open: .10 }, ["mkt-found", "essentials"]),
+    P("pr", "marketing", "PR / Corporate Communications Manager", "Manage media relations, reputation and the stories leaders tell about the company.", { verbal: .25, outgoing: .20, persuading: .15, calm: .15, agreeable: .15, creative: .10 }, ["mkt-found", "essentials"]),
+    P("trade", "marketing", "Retail / Trade Marketing Manager", "Drive in-store visibility, merchandising and shopper activations, without a field sales quota.", { persuading: .15, creative: .15, organised: .20, outgoing: .15, numerical: .15, judgement: .20 }, ["mkt-found", "distribution", "essentials"]),
+    P("digital", "digital", "Digital Marketing Manager", "Coordinate online channels end to end, with their budgets and KPIs.", { creative: .20, data: .20, logic: .15, open: .15, verbal: .15, organised: .15 }, ["digital", "essentials"]),
+    P("perf", "digital", "Performance Marketing Manager", "Run paid search and social ads on Google and Meta, focused on CAC, ROAS and A/B testing.", { data: .25, numerical: .20, logic: .15, creative: .15, calm: .10, organised: .15 }, ["digital", "essentials"]),
+    P("growth", "digital", "Growth Marketing Manager", "Run experiments across acquisition, activation and retention to grow users and revenue.", { data: .25, creative: .15, strategy: .20, logic: .15, open: .15, numerical: .10 }, ["digital", "essentials"]),
+    P("content", "digital", "Content Marketing Manager / Strategist", "Plan editorial calendars, SEO content, video and thought leadership.", { creative: .30, verbal: .25, open: .15, organised: .15, data: .15 }, ["digital", "essentials"]),
+    P("crm", "digital", "CRM and Lifecycle / Marketing Automation Manager", "Build retention journeys and email or push flows, with HubSpot or Salesforce workflows.", { data: .20, systems: .20, organised: .20, logic: .15, creative: .10, helping: .15 }, ["digital", "essentials"]),
+    P("ecom", "digital", "E-Commerce / Marketplace Marketing Manager", "Improve listings, retail media ads and conversion on Amazon, Flipkart, quick-commerce or D2C storefronts.", { data: .20, numerical: .20, persuading: .10, creative: .15, organised: .20, strategy: .15 }, ["digital", "essentials"]),
+    P("social", "digital", "Social Media and Creator / Affiliate Marketing Manager", "Lead community strategy, influencer partnerships and affiliate programmes.", { creative: .25, outgoing: .20, verbal: .15, open: .15, helping: .10, organised: .15 }, ["digital", "essentials"]),
+    P("seo", "digital", "SEO / SEM Specialist", "Build organic search architecture, technical optimisation and search ads that capture intent.", { data: .20, logic: .20, verbal: .15, creative: .10, organised: .20, open: .15 }, ["digital", "essentials"]),
     P("fa", "finance", "Financial Analyst", "Analyse performance, build forecasts and support business decisions with numbers.", { money: .25, numerical: .25, data: .15, logic: .15, organised: .20 }, ["fin-found", "essentials"], "Corporate finance and FP&A"),
     P("cf", "finance", "Corporate Finance / IB Analyst", "Work on valuations, fundraising and deals.", { money: .25, numerical: .20, strategy: .15, logic: .15, calm: .10, organised: .15 }, ["fin-found", "essentials"], "Corporate finance and FP&A"),
     P("er", "finance", "Equity Research Analyst", "Study listed companies and sectors, build forecasts and write buy or sell recommendations.", { money: .25, data: .15, numerical: .20, logic: .15, verbal: .10, open: .15 }, ["fin-markets", "fin-found", "essentials"], "Equity and portfolio markets"),
@@ -655,7 +709,7 @@
   D.JOBS.find(j => j.id === "j4").path = "bank";
   D.JOBS.push(
     J("j9", "Brand Executive", "Saffron Foods (fictional)", "Mumbai", "brand", true, "₹6.0–8.0 LPA", ["mkt_stp", "mkt_brand", "mkt_research", "ess_comm", "presentations"], "Support brand managers on launches, consumer research and campaign tracking for packaged foods."),
-    J("j10", "Digital Marketing Executive", "PixelKart (fictional)", "Bengaluru", "digital", true, "₹4.5–6.0 LPA", ["mkt_digital", "mkt_stp", "ana_data", "ana_viz", "ess_comm"], "Run search and social campaigns for an e-commerce brand and report weekly on cost per sale."),
+    J("j10", "Digital Marketing Executive", "PixelKart (fictional)", "Bengaluru", "digital", true, "₹4.5–6.0 LPA", ["dm_paid", "dm_social", "dm_analytics", "mkt_digital", "ess_comm"], "Run search and social campaigns for an e-commerce brand and report weekly on cost per sale."),
     J("j11", "Market Research Analyst", "InsightBridge Research (fictional)", "Pune", "mr", true, "₹5.0–6.5 LPA", ["mkt_research", "ana_stats", "ana_data", "con_present", "ess_comm"], "Design surveys, analyse results and present insights to FMCG clients."),
     J("j12", "Financial Analyst", "Kaveri Industries (fictional)", "Bengaluru", "fa", true, "₹6.0–8.5 LPA", ["fin_statements", "fin_budget", "fin_valuation", "ana_data", "ess_comm"], "Monthly MIS, budgeting and variance analysis for a manufacturing group."),
     J("j13", "Corporate Finance Analyst", "Meridian Capital Advisors (fictional)", "Mumbai", "cf", true, "₹8.0–12.0 LPA", ["fin_valuation", "fin_statements", "con_present", "ana_data", "ess_interview"], "Valuation models and pitch materials for mid-market deals."),
@@ -678,8 +732,16 @@
     J("j31", "Channel Sales Executive – Consumer Durables", "Kaveri Home Appliances (fictional)", "Coimbatore", "channel", true, "₹4.0–5.5 LPA + incentives", ["dist_channels", "dist_norms", "dist_eval", "approach", "objections", "ess_comm"], "Appoint and grow dealers across three districts; run schemes and track secondary sales."),
     J("j32", "Pre-Sales Consultant", "Ledgerly SaaS (fictional)", "Hyderabad", "presales", true, "₹7.0–10.0 LPA", ["ent_solution", "ent_presales", "ent_deals", "qualifying", "presentations", "ess_comm"], "Run discovery calls and product demos for mid-market finance teams with the AE."),
     J("j33", "Key Account Manager", "Saffron Foods (fictional)", "Mumbai", "kam", true, "₹7.5–10.0 LPA", ["ent_solution", "ent_deals", "dist_channels", "buyer", "closing", "ess_comm"], "Manage two national modern-trade accounts: joint business plans, promotions and negotiations."),
-    J("j34", "Category Executive", "UrbanCart Retail (fictional)", "Bengaluru", "category", true, "₹5.0–6.5 LPA", ["ret_merch", "ret_vm", "ret_ops", "ana_data", "objections", "ess_comm"], "Assortment, pricing and promotions for the home category; vendor negotiations and weekly reviews."),
+    J("j34", "Category Manager (trainee)", "UrbanCart Retail (fictional)", "Bengaluru", "category", true, "₹5.0–6.5 LPA", ["ret_merch", "ret_vm", "ret_ops", "ana_data", "objections", "ess_comm"], "Assortment, pricing and promotions for the home category; vendor negotiations and weekly reviews."),
     J("j35", "Sales Officer – Loans and Cards", "Sahyadri Bank (fictional)", "Pune", "fss", true, "₹3.8–5.0 LPA + incentives", ["mbfs_products", "mbfs_selling", "mbfs_planning", "prospecting", "closing", "ess_comm"], "Source home loans, personal loans and cards through branch walk-ins, DSAs and referrals."),
+    J("j36", "SEO Executive", "Nimbus Edutech (fictional)", "Bengaluru", "seo", true, "₹4.0–5.5 LPA", ["dm_seo", "dm_analytics", "mkt_stp", "ess_comm"], "Keyword research, course pages and blog content to grow organic enquiries."),
+    J("j37", "Performance Marketing Executive", "Glow Botanicals (fictional)", "Bengaluru", "perf", true, "₹5.0–7.0 LPA", ["dm_paid", "dm_analytics", "ana_data", "ess_comm"], "Manage search and social ad budgets for a D2C skincare brand and report on ROAS."),
+    J("j38", "Social Media Executive", "Saffron Foods (fictional)", "Mumbai", "social", true, "₹3.6–5.0 LPA", ["dm_social", "mkt_brand", "dm_analytics", "ess_comm"], "Content calendar, community replies and creator collaborations for a snacks brand."),
+    J("j39", "Growth Marketing Associate", "PixelKart (fictional)", "Bengaluru", "growth", false, "₹6.0–8.0 LPA", ["dm_analytics", "dm_paid", "ana_data", "ana_stats", "ess_comm"], "Run acquisition and retention experiments and analyse the checkout funnel."),
+    J("j40", "Product Marketing Associate", "Ledgerly SaaS (fictional)", "Hyderabad", "pmm", true, "₹8.0–11.0 LPA", ["mkt_stp", "mkt_research", "presentations", "mkt_digital", "ess_comm"], "Positioning, launch plans and sales enablement for an accounting product."),
+    J("j41", "Trade Marketing Executive", "Annapurna Foods (fictional)", "Pune", "trade", true, "₹5.0–6.5 LPA", ["mkt_brand", "ret_vm", "dist_norms", "mkt_research", "ess_comm"], "Plan in-store visibility, shopper activations and scheme communication across modern and general trade."),
+    J("j42", "CRM and Lifecycle Executive", "Glow Botanicals (fictional)", "Bengaluru", "crm", true, "₹5.0–6.5 LPA", ["dm_analytics", "dm_social", "mkt_stp", "ana_data", "ess_comm"], "Build email and WhatsApp journeys for repeat purchase and win-back."),
+    J("j43", "Marketplace Marketing Executive", "UrbanCart Retail (fictional)", "Bengaluru", "ecom", true, "₹5.0–7.0 LPA", ["dm_paid", "dm_analytics", "ret_merch", "ana_data", "ess_comm"], "Manage listings and retail media ads on Amazon, Flipkart and quick-commerce apps."),
     J("j24", "Associate Product Manager", "Ledgerly SaaS (fictional)", "Hyderabad", "apm", true, "₹10.0–14.0 LPA", ["prod_discovery", "prod_roadmap", "prod_metrics", "ana_data", "ess_comm"], "Own a feature area for small-business accounting software.")
   );
   // Sales jobs from the base data also need the skills of their vertical course.
@@ -690,5 +752,5 @@
 
   D.CATCHUP_QUIZ = D.CATCHUP_QUIZ || {};
   D.TOUR[0].text = "We take you from 'which career is right for me?' to 'I've applied for it, with proof of skill', across sales, marketing, finance, HR, operations, analytics, consulting and product.";
-  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across nine MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
+  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across ten MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
 })(window.PP_DATA);

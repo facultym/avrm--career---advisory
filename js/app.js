@@ -199,7 +199,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612220830" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612220930" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -218,12 +218,15 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612220830" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612220830" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612220930" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612220930" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 
   // ---------- assessment scoring ----------
+  // Factor order of the 20 statements used until December 2026; "-" marks a reversed one.
+  const OLD_STYLE = "outgoing agreeable organised calm- open outgoing- agreeable- organised- calm open- outgoing agreeable organised calm- open- outgoing- agreeable- organised- calm open-"
+    .split(" ").map(x => ({ f: x.replace("-", ""), r: x.endsWith("-") }));
   function computeFactors(a) {
     const f = {};
     for (const area of ["numerical", "verbal", "logic"]) {
@@ -235,7 +238,9 @@
       items.forEach((it, i) => { const v = answers[i] || 3; const s = it.r ? 6 - v : v; (groups[it.f] = groups[it.f] || []).push((s - 1) / 4 * 100); });
       for (const k in groups) f[k] = Math.round(groups[k].reduce((x, y) => x + y, 0) / groups[k].length);
     };
-    avg(D.STYLE, a.style); avg(D.INTERESTS, a.interests);
+    if (a.pairs) Object.assign(f, window.PP_PERSONAL.factors(a.pairs));
+    else if (a.style) avg(OLD_STYLE, a.style); // finished before the new questions, claimed after
+    avg(D.INTERESTS, a.interests);
     const sit = D.SITUATIONS.map((s, i) => {
       const ranks = a.situations[i] || [1, 2, 3, 4];
       const dist = ranks.reduce((t, r, j) => t + Math.abs(r - s.ideal[j]), 0);
@@ -435,7 +440,8 @@
   }
   const DEMO_ANSWERS = {
     aptitude: [0, 1, 1, 1, 2, 0],
-    style: [5, 4, 3, 2, 4, 1, 2, 3, 4, 2, 5, 4, 3, 2, 2, 1, 1, 2, 4, 2],
+    pairs: [0, 3, 3, 1, 1, 4, 1, 1, 3, 2, 0, 3, 3, 2, 1, 4, 1, 1, 3, 3, 0, 3, 3, 1, 2, 4, 1, 1, 3, 2, 0, 3, 3, 1, 1, 4, 1, 1, 3, 3],
+    sets: [[1, 0, 2], [2, 0, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [2, 1, 0], [0, 1, 2], [0, 2, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [2, 1, 0], [0, 1, 2]],
     interests: [5, 1, 5, 3, 3, 2, 5, 2, 4, 3, 2, 2, 5, 2, 2, 4, 3, 1],
     situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
     baseline: [1, 1, 0, 1, 0, 0]

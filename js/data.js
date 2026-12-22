@@ -301,29 +301,6 @@ window.PP_DATA = (function () {
     { area: "logic", q: "Every kirana store on the list stocks Brand A. Ravi's shop does not stock Brand A. Which must be true?", o: ["Ravi's shop is on the list", "Ravi's shop is not on the list", "Ravi's shop stocks Brand B", "It cannot be known"], a: 1 }
   ];
   // Mini-IPIP (public domain, International Personality Item Pool). r = reverse-keyed.
-  const STYLE = [
-    { t: "I am the life of the party.", f: "outgoing" },
-    { t: "I sympathise with others' feelings.", f: "agreeable" },
-    { t: "I get chores done right away.", f: "organised" },
-    { t: "I have frequent mood swings.", f: "calm", r: true },
-    { t: "I have a vivid imagination.", f: "open" },
-    { t: "I don't talk a lot.", f: "outgoing", r: true },
-    { t: "I am not interested in other people's problems.", f: "agreeable", r: true },
-    { t: "I often forget to put things back in their proper place.", f: "organised", r: true },
-    { t: "I am relaxed most of the time.", f: "calm" },
-    { t: "I am not interested in abstract ideas.", f: "open", r: true },
-    { t: "I talk to a lot of different people at parties.", f: "outgoing" },
-    { t: "I feel others' emotions.", f: "agreeable" },
-    { t: "I like order.", f: "organised" },
-    { t: "I get upset easily.", f: "calm", r: true },
-    { t: "I have difficulty understanding abstract ideas.", f: "open", r: true },
-    { t: "I keep in the background.", f: "outgoing", r: true },
-    { t: "I am not really interested in others.", f: "agreeable", r: true },
-    { t: "I make a mess of things.", f: "organised", r: true },
-    { t: "I seldom feel blue.", f: "calm" },
-    { t: "I do not have a good imagination.", f: "open", r: true }
-  ];
-  const STYLE_SCALE = ["Very inaccurate", "Moderately inaccurate", "Neither", "Moderately accurate", "Very accurate"];
   const INTERESTS = [
     { t: "Convince a group to back your idea", f: "persuading" },
     { t: "Fix a bike or a broken gadget", f: "things" },
@@ -362,11 +339,11 @@ window.PP_DATA = (function () {
     helping: "Helping people · interests",
     things: "Working with things · interests",
     data: "Working with data · interests",
-    outgoing: "Outgoing · working style",
-    agreeable: "Caring about others · working style",
-    organised: "Organised · working style",
-    calm: "Calm under pressure · working style",
-    open: "Open to ideas · working style",
+    outgoing: "Talking things through · how you work",
+    agreeable: "Effect on people · how you work",
+    organised: "A settled plan · how you work",
+    calm: "Steady under pressure · how you work",
+    open: "Wider possibilities · how you work",
     verbal: "Words · aptitude",
     numerical: "Numbers · aptitude",
     logic: "Logic · aptitude",
@@ -389,11 +366,11 @@ window.PP_DATA = (function () {
     helping: "You enjoy helping and guiding people",
     things: "You like working hands-on with things",
     data: "You like working carefully with data",
-    outgoing: "You get energy from meeting new people",
-    agreeable: "You tune in to how other people feel",
-    organised: "You like order and finishing tasks",
-    calm: "You stay calm under pressure",
-    open: "You are curious about new ideas",
+    outgoing: "You think well in conversation with other people",
+    agreeable: "You notice how decisions affect people",
+    organised: "You like a settled plan and finishing what you start",
+    calm: "You stay steady under pressure",
+    open: "You look for new possibilities",
     verbal: "You work well with words",
     numerical: "You are quick with numbers",
     logic: "You reason clearly through problems",
@@ -426,7 +403,7 @@ window.PP_DATA = (function () {
 
   const TOUR = [
     { icon: "🧭", title: "Welcome to ProvenPath", text: "We take you from 'which sales job is right for me?' to 'I've applied for it, with proof of skill'." },
-    { icon: "🎯", title: "Know where you fit", text: "A 10-minute career-fit assessment recommends a sales path, shows exactly why, and suggests the job it leads to. Any path can still be chosen." },
+    { icon: "🎯", title: "Know where you fit", text: "A 20-minute career-fit assessment recommends a sales path, shows exactly why, and suggests the job it leads to. Any path can still be chosen." },
     { icon: "🗓️", title: "Learn only what you need", text: "Your week-by-week plan is built from your skills, goal date and study time. Strong results let you skip ahead; weak ones add a short catch-up." },
     { icon: "🎥", title: "Practise with an AI coach", text: "Short video lessons with captions and a transcript. Pause any lesson to ask a doubt, by text or face to face with the presenter." },
     { icon: "📈", title: "Watch your readiness grow", text: "A live job-readiness score tracks the job you were matched to, and shows exactly how it is made." },
@@ -434,6 +411,6 @@ window.PP_DATA = (function () {
   ];
 
   return { SKILLS, TRACKS, PRESENTERS, MODULES, LESSONS, CATCHUP_FOR, PRACTICE, CAPSTONE, QUIZ, CATCHUP_QUIZ,
-    APTITUDE, STYLE, STYLE_SCALE, INTERESTS, INTEREST_SCALE, SITUATIONS, BASELINE,
+    APTITUDE, INTERESTS, INTEREST_SCALE, SITUATIONS, BASELINE,
     FACTOR_LABELS, PATHS, STRENGTH_TEXT, JOBS, TOUR, TESTIMONIALS };
 })();

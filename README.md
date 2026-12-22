@@ -24,7 +24,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 0 | `index.html` | Public home page: the problems, the journey, the nine career domains, who it's for |
 | 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
 | 2 | `tour.html` | Six-slide welcome tour on the first visit |
-| 3 | `assessment.html` | Consent, then aptitude (6 timed), how you work (40 paired situations and 16 ranking sets, in `js/personal.js`), interests (12), sales situations (5 ranked), what you know (5), goals |
+| 3 | `assessment.html` | Consent, then interests (18), aptitude (6 timed), how you work (40 paired situations) and other people (16 ranking sets, both in `js/personal.js`), work situations (5 ranked), what you know (6), goals |
 | 4 | `fit-report.html` | Strengths, a fit score for each of 5 paths with the full breakdown, a plan preview and the job the path leads to. **Make this my target job** builds the plan |
 | 5 | `dashboard.html` | Live job readiness (50% job skills, 30% progress, 20% certificate), next lesson, week-by-week plan, skill scores and a "What changed" feed |
 | 6 | `catalogue.html` | Courses grouped by career domain: Selling Skills (12 lessons), a 3-lesson foundation course for each other domain, Career Essentials, and "coming soon" courses for the studio |

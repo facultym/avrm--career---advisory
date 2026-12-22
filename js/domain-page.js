@@ -54,8 +54,8 @@
       <h2>${roles.length} role${roles.length === 1 ? "" : "s"} you can aim for</h2>
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
-        ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
-          ${n ? `<button class="btn small ghost" type="button" data-role-jobs="${esc(r.id)}" style="margin-top:6px">View sample job${n === 1 ? "" : "s"} →</button>` : ""}</div>`; }).join("")}
+        ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
+          ${n ? `<button class="btn primary job-btn" type="button" data-role-jobs="${esc(r.id)}">View sample job${n === 1 ? "" : "s"} →</button>` : ""}</div>`; }).join("")}
       </div>`; }).join("")}
     </div>
   </section>

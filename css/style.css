@@ -439,7 +439,9 @@ body[data-domain] main { padding: 0; margin: 0; }
 
 /* Role cards on career pages: the sample-job button sits at the bottom of every card. */
 .role-card { display: flex; flex-direction: column; }
-.role-card .job-btn { margin-top: auto; align-self: flex-start; min-height: 44px; padding: 10px 18px; }
+.role-card .job-btn { margin-top: auto; align-self: flex-start; padding: 5px 12px; font-size: .82rem; border-radius: 7px; position: relative; }
+/* Looks small, but the tap area stays comfortable on phones. */
+.role-card .job-btn::after { content: ""; position: absolute; inset: -8px -6px; }
 .role-card p { margin-bottom: 14px; }
 /* Same gold as the "Take the free career-fit assessment" button. */
 .role-card .job-btn { background: var(--accent); border-color: var(--accent); color: #fff; }

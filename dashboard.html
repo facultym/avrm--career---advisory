@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221100">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221100">
-  <link rel="stylesheet" href="css/style.css?v=202612221100">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221130">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221130">
+  <link rel="stylesheet" href="css/style.css?v=202612221130">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221100"></script>
-  <script src="js/domains.js?v=202612221100"></script>
-  <script src="js/app.js?v=202612221100"></script>
+  <script src="js/data.js?v=202612221130"></script>
+  <script src="js/domains.js?v=202612221130"></script>
+  <script src="js/app.js?v=202612221130"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -35,7 +35,7 @@
     const check = ok => `<span style="color:${ok ? "var(--green)" : "var(--muted)"}">${ok ? "✓" : "○"}</span>`;
     PP.$("#app").innerHTML = `
       <div class="row between"><div><h1 style="margin:0">${Object.keys(u.done).length ? "Welcome back" : "Welcome"}, ${esc(u.name.split(" ")[0])}</h1>
-        <p class="muted">${esc(path.title)} · ${coreDone} of ${planIds.length} lessons done · target ${PP.fmtDate(goalDate)}</p></div>
+        <p class="muted">Target job: <b>${esc(path.title)}</b> (<a href="fit-report.html?choose=1">change</a>) · ${coreDone} of ${planIds.length} lessons done · finish by ${PP.fmtDate(goalDate)}</p></div>
         <a href="fit-report.html">View fit report</a></div>
       ${!u.profile.degree || !u.profile.institute ? `<div class="note" style="margin-top:12px">Add your degree, institute and experience in <a href="account.html">your account</a> so your resume and job applications are complete.</div>` : ""}
 
@@ -44,7 +44,7 @@
           <div class="score-box"><div><b>${R.score}</b><small class="muted">of 100</small></div></div>
           <div style="flex:1;min-width:240px">
             <div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
-            <div><b>For ${esc(R.job.title)} at ${esc(R.job.company)}</b>, the job your path was matched to at the start.</div>
+            <div><b>For ${esc(R.job.title)} at ${esc(R.job.company)}</b>, a sample job for your target.</div>
             <small class="muted">Your plan: ${coreDone} of ${planIds.length} lessons done</small>
             <div class="bar green" style="margin-top:6px;max-width:420px"><span style="width:${R.score}%"></span></div>
           </div>

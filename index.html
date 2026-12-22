@@ -10,84 +10,74 @@
   <meta property="og:title" content="ProvenPath · Find your MBA career, learn what you need, apply with proof">
   <meta property="og:description" content="A free career-fit assessment for MBA students, free courses across seven career areas, and sample jobs for 57 roles. A programme by AVRM Career Advisory, Bengaluru.">
   <meta property="og:url" content="https://provenpath.co.in/">
-  <meta name="claude:search" content="ProvenPath is a multi-page website for MBA and early-career learners across seven career domains (sales, marketing, digital marketing, finance, HR, operations, analytics, consulting, product): a career-fit assessment, a fit report, a personal lesson plan, avatar-style lessons with quizzes, certificates, a self-updating resume and a jobs board with an application tracker. Course creators get a studio that turns a syllabus into lessons. Navy and white, clean product look.">
+  <meta name="claude:search" content="ProvenPath is a multi-page website for MBA and early-career learners across seven career areas: a free career-fit assessment, a fit report, a personal plan, short lessons with quizzes, certificates, a resume and sample jobs. The home page opens on a sunrise trail with a welcome from the mentor, a short letter, five steps and the career areas. Forest green, gold and warm white.">
   <meta name="description" content="ProvenPath by AVRM Career Advisory, Bengaluru: a free career-fit assessment for MBA students, free courses in sales, marketing, finance, HR, operations and analytics, and sample jobs for 57 roles.">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612222200">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612222200">
   <link rel="stylesheet" href="css/style.css?v=202612222200">
+  <link rel="stylesheet" href="css/home.css?v=202612222330">
 </head>
 <body>
   <header id="topbar"></header>
 
-  <section class="hero hero-v2">
-    <div class="wrap about-grid">
-      <div>
-        <div class="eyebrow" style="color:var(--gold-light)">Your steps. Your future.</div>
-        <h1>Find your MBA career.<br>Prove you're ready.</h1>
-        <p class="lead">A free career-fit assessment, a plan built around you, and proof of skill employers can check. Free during beta.</p>
+  <section class="welcome">
+    <canvas id="trail" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hello">
+        <h1>Not sure which MBA career is yours? Let's find out together.</h1>
+        <p>Answer some honest questions about yourself. In about 20 minutes you'll see which roles suit you, why they do, and what to learn next.</p>
         <div class="row">
           <a class="btn accent lg" href="assessment.html">Start free assessment</a>
-          <a class="btn lg" href="#how">How it works</a>
+          <a class="more" href="#how">How it works</a>
         </div>
-        <div class="hero-stats">
-          <div><b id="n-areas">10</b><span>career areas</span></div>
-          <div><b id="n-roles">57</b><span>roles</span></div>
-          <div><b>20</b><span>minutes to your fit report</span></div>
-        </div>
+        <p class="ease">No sign-up needed to start. Free during beta.</p>
       </div>
-      <figure class="portrait">
-        <img src="assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612211340" alt="Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner" width="720" height="960">
-        <figcaption><b>Dr. AVR Mahadev</b> · Founder, AVRM Career Advisory</figcaption>
+      <figure>
+        <img src="assets/dr-avr-mahadev-welcome.jpg?v=202612222330" alt="Dr. AVR Mahadev smiling, in a checked shirt" width="526" height="642">
+        <figcaption><b>Dr. AVR Mahadev</b>Your mentor at ProvenPath</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="letter">
+    <div class="wrap">
+      <h2>If you don't know yet, that's a good place to start.</h2>
+      <div>
+        <p>I spent twelve years in sales, and then sixteen years teaching and helping students prepare for their first jobs. I have guided more than 800 of them, one by one, on their resumes, their interviews and their confidence.</p>
+        <p>The ones who do well aren't always the ones who found the job they loved. They are the ones who learned to love the work they were doing.</p>
+        <p>So begin with yourself, and take it one step at a time. If you get stuck, write to us at <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a>. I mentor in English, Hindi, Kannada, Tamil and Telugu.</p>
+        <p class="from"><b>Dr. AVR Mahadev</b><a href="about.html">Read my story</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="how">
     <div class="wrap center">
-      <div class="eyebrow">How it works</div>
-      <h2>Five steps to your first job</h2>
+      <h2>From "I don't know" to your first job</h2>
       <div class="steps" id="steps"></div>
     </div>
   </section>
 
-  <section class="section alt" id="tracks">
-    <div class="wrap center">
-      <div class="eyebrow">Career areas</div>
-      <h2>Pick your path</h2>
+  <section class="section" id="tracks">
+    <div class="wrap">
+      <h2>Which of these sounds like you?</h2>
+      <p class="sub"><span id="n-areas">7</span> career areas and <span id="n-roles">57</span> roles to explore.</p>
       <div class="domain-tiles" id="track-list"></div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap founder founder-v2">
-      <img class="photo" src="assets/dr-avr-mahadev-closeup.jpg?v=202612211340" alt="Dr. AVR Mahadev, close-up">
-      <div>
-        <div class="eyebrow">Your mentor</div>
-        <h2>Dr. AVR Mahadev</h2>
-        <p class="big-quote">Learn to love the work you're doing. That's how you succeed in the seat, not just land it.</p>
-        <div class="mini-stats">
-          <div><b>28</b><span>years in industry and teaching</span></div>
-          <div><b>800+</b><span>students mentored</span></div>
-          <div><b>10</b><span>trimesters as Best Faculty</span></div>
-        </div>
-        <a class="btn" href="about.html">Read our story</a>
-      </div>
     </div>
   </section>
 
   <section class="section alt" id="testimonials">
     <div class="wrap">
-      <div class="eyebrow">In their words</div>
       <h2>What students say</h2>
       <div id="testimonial-list"></div>
     </div>
   </section>
 
-  <section class="cta-band">
+  <section class="send-off">
     <div class="wrap center">
-      <h2>Ready to find where you fit?</h2>
+      <h2>You don't have to work it out alone.</h2>
+      <p>Start with 20 minutes about you. We'll take the next step from there.</p>
       <a class="btn accent lg" href="assessment.html">Start free assessment</a>
-      <p class="cta-links">No sign-up needed to start. Free during beta.</p>
     </div>
   </section>
 
@@ -95,16 +85,23 @@
   <script src="js/data.js?v=202612222200"></script>
   <script src="js/domains.js?v=202612222200"></script>
   <script src="js/app.js?v=202612222200"></script>
+  <script src="js/scene.js?v=202612222200"></script>
   <script>
     PP.renderChrome("index");
     PP.renderTestimonials(PP.$("#testimonial-list"));
     const svg = PP.icon;
-    const STEPS = [["assess", "Discover yourself", "Free 20-minute fit assessment"], ["target", "Choose your target job", "Everything after this builds towards it"], ["plan", "Plan", "A week-by-week plan for that job"], ["learn", "Learn", "Short avatar lessons and quizzes"], ["hired", "Get hired", "Certificate, resume and job matches"]];
+    const STEPS = [["assess", "Discover yourself", "See what you're good at and what you enjoy"], ["target", "Choose your target job", "Pick one job to aim for. You can change your mind"], ["plan", "Plan", "A week-by-week plan that fits the time you have"], ["learn", "Learn", "Short lessons, with a quiz to check yourself"], ["hired", "Get hired", "Apply with a certificate and a resume that show your work"]];
+    const SOUNDS = { sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy", digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say", hr: "People come to you to talk things through", operations: "You like making things run smoothly and on time", analytics: "You look for the pattern behind a problem" };
     PP.$("#steps").innerHTML = STEPS.map(([k, t, d], i) => `<div class="step"><div class="step-icon">${svg(k)}<span>${i + 1}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
     PP.$("#n-areas").textContent = PP.D.DOMAINS.length; PP.$("#n-roles").textContent = PP.D.PATHS.length;
     PP.$("#track-list").innerHTML = PP.D.DOMAINS.map(dm => {
-      return `<a class="domain-tile" href="career-${dm.id}.html"><div class="tile-icon">${svg(dm.id)}</div><div><b>${PP.esc(dm.title)}</b><small>Explore roles →</small></div></a>`;
-    }).join("");
+      return `<a class="domain-tile" href="career-${dm.id}.html"><div class="tile-icon">${svg(dm.id)}</div><div><b>${PP.esc(dm.title)}</b><small>${PP.esc(SOUNDS[dm.id] || "Explore roles")}</small></div></a>`;
+    }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>A bit of everything? Or none of them?</b><small>That's fine. The free assessment will help you see where you fit.</small></div></a>`;
+    const trail = PP.$("#trail"), wide = matchMedia("(min-width: 801px)");
+    const spot = () => wide.matches ? { x: .1, y: .87 } : { x: .2, y: .94 };
+    const scene = PPScene(trail, { p: .93, ...spot(), lamps: [1], lit: 1 });
+    wide.addEventListener("change", () => scene.to(spot(), 200));
+    scene.to({ p: 1 }, 4000);
   </script>
 </body>
 </html>

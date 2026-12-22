@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your fit report · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220830">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220830">
-  <link rel="stylesheet" href="css/style.css?v=202612220830">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220915">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220915">
+  <link rel="stylesheet" href="css/style.css?v=202612220915">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220830"></script>
-  <script src="js/domains.js?v=202612220830"></script>
-  <script src="js/app.js?v=202612220830"></script>
+  <script src="js/data.js?v=202612220915"></script>
+  <script src="js/domains.js?v=202612220915"></script>
+  <script src="js/personal.js?v=202612220915"></script>
+  <script src="js/app.js?v=202612220915"></script>
   <script>
   const u = PP.guard("assessed");
   if (u) {
@@ -26,6 +27,14 @@
     const chosenDomain = u.chosenPath && pathInfo(u.chosenPath) ? pathInfo(u.chosenPath).domain : null;
     let area = D.DOMAINS.some(d => d.id === params.get("area")) ? params.get("area") : chosenDomain;
     let selected = null;
+    // Personality is described in words, never as a score. Reports made before these questions have no description.
+    const HOW = window.PP_PERSONAL, about = u.assessment.pairs ? HOW.describe(u.assessment.pairs, u.assessment.sets) : null;
+    const paras = list => list.map(t => `<p>${esc(t)}</p>`).join("");
+    const aboutBody = about ? `<h4>How you prefer to work</h4>${paras(about.work)}<h4 style="margin-top:16px">How you work with people</h4>${paras(about.people)}
+      <small class="muted">This describes how you answered on ${PP.fmtDate(u.assessment.at)}. It may change with your role, your experience and the people around you. It does not measure ability.</small>` : "";
+    const aboutCard = open => about ? (open ? `<div class="card"><h3>Your personality and behaviour</h3>${aboutBody}</div>`
+      : `<details class="card"><summary><b>Your personality and behaviour</b></summary><div style="margin-top:12px">${aboutBody}</div></details>`)
+      : `<div class="note" style="margin-top:12px">The assessment can now describe your personality and behaviour too. To get your description, retake it from <a href="account.html">your account</a>.</div>`;
     const bestIn = a => fit.paths.find(p => pathInfo(p.id).domain === a);
     function pickSelected() { selected = u.chosenPath && pathInfo(u.chosenPath).domain === area ? u.chosenPath : bestIn(area).id; }
     function setArea(a) {
@@ -41,6 +50,7 @@
         <h1>${esc(u.name.split(" ")[0])}, your assessment is done</h1>
         <p class="muted">Choose a career area to see your fit report for every role in it. You can come back and choose another area as often as you like.</p>
         <div class="card" style="margin-top:16px"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        ${aboutCard(true)}
         <h2 style="margin-top:24px">Choose a career area</h2>
         <div class="area-pick">
           ${D.DOMAINS.map(dm => { const n = D.PATHS.filter(x => x.domain === dm.id).length; return `<button class="area-option" data-area="${dm.id}">
@@ -58,8 +68,8 @@
     const jobFor = id => { const js = D.JOBS.filter(j => j.path === id); return js.find(j => j.city.toLowerCase() === (u.profile.city || "").toLowerCase() && j.partner) || js.find(j => j.partner) || js[0]; };
 
     function breakdown(p) {
-      return `<table style="margin-top:12px"><thead><tr><th>Factor</th><th class="num">Your score</th><th class="num">Counts for</th><th class="num">Points</th></tr></thead><tbody>
-        ${p.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.score}</td><td class="num">${Math.round(r.weight * 100)}%</td><td class="num">${r.points}</td></tr>`).join("")}
+      return `<table style="margin-top:12px"><thead><tr><th>Factor</th><th class="num">Your result</th><th class="num">Counts for</th><th class="num">Points</th></tr></thead><tbody>
+        ${p.rows.map(r => about && HOW.FACTORS.includes(r.factor) ? `<tr><td>${esc(r.label)}</td><td class="num">${HOW.inWords(r.score)}</td><td class="num">${Math.round(r.weight * 100)}%</td><td class="num">included</td></tr>` : `<tr><td>${esc(r.label)}</td><td class="num">${r.score}</td><td class="num">${Math.round(r.weight * 100)}%</td><td class="num">${r.points}</td></tr>`).join("")}
         <tr><td><b>Fit score</b></td><td></td><td></td><td class="num"><b>${p.score}</b></td></tr></tbody></table>`;
     }
     function render() {
@@ -84,6 +94,7 @@
         <div class="grid side" style="margin-top:18px">
           <div class="stack">
             <div class="card"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
+            ${aboutCard(false)}
             <h3 style="margin:8px 0 0">${shown.length} role${shown.length === 1 ? "" : "s"} in ${esc(areaTitle.toLowerCase())}</h3>
             ${shown.map(p => { const i = ranks[p.id]; return `<div class="path-card ${p.id === selected ? "selected" : ""}" data-id="${p.id}">
               <div class="row between"><div>${i === 0 ? `<span class="pill orange">Best fit in this area</span>` : ""}${target && target.id === p.id ? ` <span class="pill">Your target role</span>` : ""}
@@ -93,7 +104,7 @@
               ${p.id === selected ? `<div style="margin-top:10px"><b style="font-size:.9rem">How the ${p.score} adds up</b>${breakdown(p)}</div>` : ""}
             </div>`; }).join("")}
             ${target && pathInfo(target.id).domain !== area ? `<div class="note">You said you're aiming for <b>${esc(pathInfo(target.id).title)}</b>, which is in ${esc(domainTitle(target.id).toLowerCase())}. <a href="#" data-goto="${pathInfo(target.id).domain}">See that area's report</a>.</div>` : ""}
-            <div class="note"><b>How the fit score works.</b> Each career path weights your answers differently. Each factor's score is multiplied by how much it counts for that path, and the points add up to the fit score, so every number can be traced back to your answers.</div>
+            <div class="note"><b>How the fit score works.</b> Each career path weights your answers differently. Each factor's score is multiplied by how much it counts for that path, and the points add up to the fit score, so the score can be traced back to your answers. For how you work, we show which way you lean in words instead of a score.</div>
           </div>
           <div class="card" style="position:sticky;top:76px">
             <div class="eyebrow">Plan preview</div>

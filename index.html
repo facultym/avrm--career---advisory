@@ -6,9 +6,9 @@
   <title>ProvenPath · Find your MBA career, learn what you need, apply with proof</title>
   <meta name="claude:search" content="ProvenPath is a multi-page website for MBA and early-career learners across nine career domains (sales, marketing, finance, banking, HR, operations, analytics, consulting, product): a career-fit assessment, a fit report, a personal lesson plan, avatar-style lessons with quizzes, certificates, a self-updating resume and a jobs board with an application tracker. Course creators get a studio that turns a syllabus into lessons. Navy and white, clean product look.">
   <meta name="description" content="ProvenPath takes you from 'which career is right for me?' to 'I've applied for it, with proof of skill'.">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220830">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220830">
-  <link rel="stylesheet" href="css/style.css?v=202612220830">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220915">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220915">
+  <link rel="stylesheet" href="css/style.css?v=202612220915">
 </head>
 <body>
   <header id="topbar"></header>
@@ -26,7 +26,7 @@
         <div class="hero-stats">
           <div><b>9</b><span>career areas</span></div>
           <div><b>32</b><span>roles</span></div>
-          <div><b>10</b><span>minutes to your fit report</span></div>
+          <div><b>20</b><span>minutes to your fit report</span></div>
         </div>
       </div>
       <figure class="portrait">
@@ -86,9 +86,9 @@
   </section>
 
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220830"></script>
-  <script src="js/domains.js?v=202612220830"></script>
-  <script src="js/app.js?v=202612220830"></script>
+  <script src="js/data.js?v=202612220915"></script>
+  <script src="js/domains.js?v=202612220915"></script>
+  <script src="js/app.js?v=202612220915"></script>
   <script>
     PP.renderChrome("index");
     PP.renderTestimonials(PP.$("#testimonial-list"));
@@ -108,7 +108,7 @@
       hired: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'
     };
     const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ""}</svg>`;
-    const STEPS = [["assess", "Discover", "Free 10-minute fit assessment"], ["plan", "Plan", "A week-by-week plan for you"], ["learn", "Learn", "Short avatar lessons and quizzes"], ["hired", "Get hired", "Certificate, resume and job matches"]];
+    const STEPS = [["assess", "Discover", "Free 20-minute fit assessment"], ["plan", "Plan", "A week-by-week plan for you"], ["learn", "Learn", "Short avatar lessons and quizzes"], ["hired", "Get hired", "Certificate, resume and job matches"]];
     PP.$("#steps").innerHTML = STEPS.map(([k, t, d], i) => `<div class="step"><div class="step-icon">${svg(k)}<span>${i + 1}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
     PP.$("#track-list").innerHTML = PP.D.DOMAINS.map(dm => {
       return `<a class="domain-tile" href="career-${dm.id}.html"><div class="tile-icon">${svg(dm.id)}</div><div><b>${PP.esc(dm.title)}</b><small>Explore roles →</small></div></a>`;

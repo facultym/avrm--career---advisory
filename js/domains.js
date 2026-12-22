@@ -690,5 +690,5 @@
 
   D.CATCHUP_QUIZ = D.CATCHUP_QUIZ || {};
   D.TOUR[0].text = "We take you from 'which career is right for me?' to 'I've applied for it, with proof of skill', across sales, marketing, finance, HR, operations, analytics, consulting and product.";
-  D.TOUR[1].text = "A 10-minute career-fit assessment recommends a role across nine MBA career domains, shows exactly why, and suggests the job it leads to. Any path can still be chosen.";
+  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across nine MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
 })(window.PP_DATA);

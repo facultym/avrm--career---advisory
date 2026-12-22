@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalogue · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220930">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220930">
-  <link rel="stylesheet" href="css/style.css?v=202612220930">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221000">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221000">
+  <link rel="stylesheet" href="css/style.css?v=202612221000">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220930"></script>
-  <script src="js/domains.js?v=202612220930"></script>
-  <script src="js/config.js?v=202612220930"></script>
-  <script src="js/app.js?v=202612220930"></script>
-  <script src="js/cloud.js?v=202612220930"></script>
+  <script src="js/data.js?v=202612221000"></script>
+  <script src="js/domains.js?v=202612221000"></script>
+  <script src="js/config.js?v=202612221000"></script>
+  <script src="js/app.js?v=202612221000"></script>
+  <script src="js/cloud.js?v=202612221000"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -29,7 +29,7 @@
         <div><a href="lesson.html?id=${id}"><b>${esc(L.title)}</b></a> ${learner && u.done[id] ? `<span class="pill green">done</span>` : ""}<div style="margin-top:4px">${tags(L)}</div></div>
         ${learner && !inPlan(id) ? `<button class="btn small" data-add="${id}">Add to my plan</button>` : learner ? `<small class="muted">In your plan</small>` : ""}</div>`;
 
-    let filter = PP.params().get("area") || (learner && u.chosenPath ? (PP.pathById(u.chosenPath) || {}).domain || "all-areas" : "all-areas");
+    const askedArea = PP.params().get("area"); let filter = (askedArea && ((D.AREA_ALIAS || {})[askedArea] || askedArea)) || (learner && u.chosenPath ? (PP.pathById(u.chosenPath) || {}).domain || "all-areas" : "all-areas");
     let openId = null;
     const areas = [{ id: "all-areas", title: "All" }, { id: "all", title: "Career Essentials" }, ...D.DOMAINS];
     const areaTitle = id => id === "all" ? "Every role" : ((D.DOMAINS.find(d => d.id === id) || {}).title || "");

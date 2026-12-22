@@ -31,7 +31,7 @@
 
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
-    ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
+    ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html?area=${id}">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
     : `<a class="btn accent lg" href="assessment.html">Take the free career-fit assessment</a>`;
 
   $("#app").innerHTML = `

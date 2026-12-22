@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your fit report · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220930">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220930">
-  <link rel="stylesheet" href="css/style.css?v=202612220930">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221000">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221000">
+  <link rel="stylesheet" href="css/style.css?v=202612221000">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220930"></script>
-  <script src="js/domains.js?v=202612220930"></script>
-  <script src="js/personal.js?v=202612220930"></script>
-  <script src="js/app.js?v=202612220930"></script>
+  <script src="js/data.js?v=202612221000"></script>
+  <script src="js/domains.js?v=202612221000"></script>
+  <script src="js/personal.js?v=202612221000"></script>
+  <script src="js/app.js?v=202612221000"></script>
   <script>
   const u = PP.guard("assessed");
   if (u) {
@@ -25,7 +25,10 @@
     // The report is shown one career area at a time. With no area chosen yet, the learner picks one first.
     const params = PP.params();
     const chosenDomain = u.chosenPath && pathInfo(u.chosenPath) ? pathInfo(u.chosenPath).domain : null;
-    let area = D.DOMAINS.some(d => d.id === params.get("area")) ? params.get("area") : chosenDomain;
+    const alias = a => (D.AREA_ALIAS || {})[a] || a;
+    u.exploredAreas = [...new Set((u.exploredAreas || []).map(alias))];
+    const asked = alias(params.get("area"));
+    let area = D.DOMAINS.some(d => d.id === asked) ? asked : chosenDomain;
     let selected = null;
     // Personality is described in words, never as a score. Reports made before these questions have no description.
     const HOW = window.PP_PERSONAL, about = u.assessment.pairs ? HOW.describe(u.assessment.pairs, u.assessment.sets) : null;
@@ -39,7 +42,7 @@
     function pickSelected() { selected = u.chosenPath && pathInfo(u.chosenPath).domain === area ? u.chosenPath : bestIn(area).id; }
     function setArea(a) {
       area = a; pickSelected();
-      const x = PP.currentUser(); x.exploredAreas = [...new Set([...(x.exploredAreas || []), a])]; PP.saveUser(x); u.exploredAreas = x.exploredAreas;
+      const x = PP.currentUser(); x.exploredAreas = [...new Set([...(x.exploredAreas || []), a].map(alias))]; PP.saveUser(x); u.exploredAreas = x.exploredAreas;
       history.replaceState(null, "", a ? "fit-report.html?area=" + a : "fit-report.html");
       PP.track("fit_report_area", { area: a });
       render();

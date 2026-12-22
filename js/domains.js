@@ -4,16 +4,16 @@
   // ---------- Domains ----------
   D.DOMAINS = [
     { id: "sales", title: "Sales", blurb: "Win and grow customers: consultative selling, distribution, enterprise and tech sales, retail, and banking and financial services sales." },
-    { id: "marketing", title: "Marketing", blurb: "Brands, positioning and market research that shape what people buy." },
+    { id: "marketing", title: "Marketing", blurb: "Brands, positioning, market research and product management that shape what people buy." },
     { id: "digital", title: "Digital Marketing", blurb: "SEO and content, performance ads, social media and web analytics that grow brands online." },
     { id: "finance", title: "Finance", blurb: "Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting." },
-    { id: "bfsi", title: "Banking and Financial Services", blurb: "Relationship banking, credit, insurance and wealth." },
     { id: "hr", title: "Human Resources", blurb: "Hiring, people development and employee relations." },
     { id: "operations", title: "Operations and Supply Chain", blurb: "Processes, supply chains, inventory and quality." },
-    { id: "analytics", title: "Business Analytics", blurb: "Turning data into decisions with Excel, SQL, statistics and dashboards." },
-    { id: "consulting", title: "Consulting and Strategy", blurb: "Structured problem solving and advice for business leaders." },
-    { id: "product", title: "Product Management", blurb: "Deciding what to build, for whom and why, in tech and digital businesses." }
+    { id: "analytics", title: "Business Analytics", blurb: "Turning data into decisions with Excel, SQL, statistics and dashboards, and consulting and strategy roles that advise leaders." },
   ];
+
+  // Areas merged into others in December 2026: old links and saved choices map here.
+  D.AREA_ALIAS = { bfsi: "sales", consulting: "analytics", product: "marketing" };
 
   // ---------- Skills ----------
   Object.assign(D.SKILLS, {
@@ -71,7 +71,7 @@
   SALES_SKILLS.forEach(k => D.SKILL_DOMAIN[k] = "sales");
   Object.keys(D.SKILLS).forEach(k => {
     const pre = k.split("_")[0];
-    const map = { dm: "digital", dist: "sales", ent: "sales", ret: "sales", mbfs: "bfsi", mkt: "marketing", fin: "finance", bfsi: "bfsi", hr: "hr", ops: "operations", ana: "analytics", con: "consulting", prod: "product", ess: "essentials" };
+    const map = { dm: "digital", dist: "sales", ent: "sales", ret: "sales", mbfs: "sales", mkt: "marketing", fin: "finance", bfsi: "sales", hr: "hr", ops: "operations", ana: "analytics", con: "analytics", prod: "marketing", ess: "essentials" };
     if (map[pre] && k.includes("_")) D.SKILL_DOMAIN[k] = map[pre];
   });
 
@@ -88,18 +88,18 @@
     { id: "fin-found", domain: "finance", title: "Finance Foundations", status: "live", blurb: "Reading financial statements, valuation basics and budgeting." },
     { id: "fin-markets", domain: "finance", title: "Markets, Risk and Accounting", status: "live", blurb: "Equity research, portfolio management, risk and financial reporting." },
     { id: "fin-model", domain: "finance", title: "Financial Modelling and Valuation", status: "soon", blurb: "Three-statement models, DCF and comparables in Excel." },
-    { id: "bfsi-found", domain: "bfsi", title: "Banking Foundations", status: "live", blurb: "Banking products, credit appraisal and compliance." },
-    { id: "bfsi", domain: "bfsi", title: "Marketing of Banking and Financial Services", status: "live", blurb: "Retail banking products and processes, financial planning and asset allocation, SPANCO selling, and managing DSA and agent channels." },
+    { id: "bfsi-found", domain: "sales", title: "Banking Foundations", status: "live", blurb: "Banking products, credit appraisal and compliance." },
+    { id: "bfsi", domain: "sales", title: "Marketing of Banking and Financial Services", status: "live", blurb: "Retail banking products and processes, financial planning and asset allocation, SPANCO selling, and managing DSA and agent channels." },
     { id: "hr-found", domain: "hr", title: "HR Foundations", status: "live", blurb: "Hiring, learning and development, and employee relations." },
     { id: "hr-analytics", domain: "hr", title: "HR Analytics and Compensation", status: "soon", blurb: "People data, pay structures and performance systems." },
     { id: "ops-found", domain: "operations", title: "Operations Foundations", status: "live", blurb: "Process improvement, supply chain planning and inventory." },
     { id: "scm", domain: "operations", title: "Supply Chain and Logistics", status: "soon", blurb: "Network design, logistics, procurement and S&OP." },
     { id: "ana-found", domain: "analytics", title: "Analytics Foundations", status: "live", blurb: "Data handling, business statistics and dashboards." },
     { id: "ana-ml", domain: "analytics", title: "Business Analytics and AI/ML", status: "soon", blurb: "Predictive models and AI tools for business decisions." },
-    { id: "con-found", domain: "consulting", title: "Consulting Foundations", status: "live", blurb: "Structured problem solving, research and executive communication." },
-    { id: "case", domain: "consulting", title: "Case Interview Bootcamp", status: "soon", blurb: "Guesstimates, frameworks and mock cases." },
-    { id: "prod-found", domain: "product", title: "Product Management Foundations", status: "live", blurb: "Discovery, prioritisation and product metrics." },
-    { id: "prod-growth", domain: "product", title: "Growth and Product Analytics", status: "soon", blurb: "Funnels, experiments and retention." }
+    { id: "con-found", domain: "analytics", title: "Consulting Foundations", status: "live", blurb: "Structured problem solving, research and executive communication." },
+    { id: "case", domain: "analytics", title: "Case Interview Bootcamp", status: "soon", blurb: "Guesstimates, frameworks and mock cases." },
+    { id: "prod-found", domain: "marketing", title: "Product Management Foundations", status: "live", blurb: "Discovery, prioritisation and product metrics." },
+    { id: "prod-growth", domain: "marketing", title: "Growth and Product Analytics", status: "soon", blurb: "Funnels, experiments and retention." }
   ];
 
   // Existing Selling Skills modules belong to the selling track.
@@ -689,8 +689,8 @@
     P("ca", "finance", "Credit Appraisal / Rating Analyst", "Assess the creditworthiness of companies for banks, NBFCs and rating agencies.", { money: .20, numerical: .20, logic: .20, organised: .15, judgement: .15, calm: .10 }, ["fin-markets", "bfsi-found", "essentials"], "Credit appraisal"),
     P("acct", "finance", "Accounts and Reporting Executive", "Run month-end close, prepare financial statements and keep GST and TDS compliance on track.", { organised: .30, numerical: .25, logic: .15, calm: .15, money: .15 }, ["fin-markets", "fin-found", "essentials"], "Accounting and audit"),
     P("audit", "finance", "Audit and Assurance Associate", "Check that companies' accounts and controls are true and fair, as part of an audit team.", { organised: .25, logic: .20, numerical: .20, judgement: .15, calm: .10, agreeable: .10 }, ["fin-markets", "fin-found", "essentials"], "Accounting and audit"),
-    P("bank", "bfsi", "Bank Relationship Manager", "Look after a book of bank customers, understand their goals and grow their portfolio.", { helping: .20, numerical: .20, agreeable: .15, organised: .15, judgement: .15, calm: .15 }, ["bfsi-found", "essentials"]),
-    P("credit", "bfsi", "Credit Analyst", "Assess whether borrowers can repay, and recommend lending decisions.", { money: .20, numerical: .20, logic: .20, organised: .20, calm: .10, judgement: .10 }, ["bfsi-found", "essentials"]),
+    P("bank", "sales", "Bank Relationship Manager", "Look after a book of bank customers, understand their goals and grow their portfolio.", { helping: .20, numerical: .20, agreeable: .15, organised: .15, judgement: .15, calm: .15 }, ["bfsi-found", "essentials"], "Banking and financial services sales"),
+    P("credit", "finance", "Credit Analyst", "Assess whether borrowers can repay, and recommend lending decisions.", { money: .20, numerical: .20, logic: .20, organised: .20, calm: .10, judgement: .10 }, ["bfsi-found", "essentials"], "Credit appraisal"),
     P("hrbp", "hr", "HR Generalist / HRBP Trainee", "Partner with managers on people issues, policies and engagement.", { helping: .25, agreeable: .20, judgement: .20, calm: .15, verbal: .10, organised: .10 }, ["hr-found", "essentials"]),
     P("ta", "hr", "Talent Acquisition Specialist", "Find, assess and hire the right people.", { persuading: .20, helping: .20, outgoing: .20, judgement: .15, organised: .15, verbal: .10 }, ["hr-found", "essentials"]),
     P("ld", "hr", "Learning and Development Executive", "Design and run programmes that build people's skills.", { helping: .25, creative: .15, verbal: .15, open: .15, outgoing: .15, organised: .15 }, ["hr-found", "essentials"]),
@@ -698,9 +698,9 @@
     P("ops", "operations", "Operations Executive", "Keep day-to-day operations running smoothly and improve them.", { systems: .25, organised: .20, things: .15, calm: .15, judgement: .15, numerical: .10 }, ["ops-found", "essentials"]),
     P("ba", "analytics", "Business Analyst", "Turn business questions into data analysis and recommendations.", { data: .25, strategy: .15, logic: .20, numerical: .15, verbal: .15, organised: .10 }, ["ana-found", "essentials"]),
     P("da", "analytics", "Data Analyst", "Clean, analyse and visualise data to answer questions.", { data: .30, numerical: .20, logic: .20, organised: .20, calm: .10 }, ["ana-found", "essentials"]),
-    P("mc", "consulting", "Management Consulting Associate", "Help clients solve business problems with structured analysis.", { strategy: .25, logic: .20, verbal: .15, numerical: .15, calm: .10, outgoing: .15 }, ["con-found", "essentials"]),
-    P("strat", "consulting", "Strategy Analyst", "Support leaders on growth, market entry and planning.", { strategy: .30, data: .15, logic: .20, verbal: .15, open: .20 }, ["con-found", "essentials"]),
-    P("apm", "product", "Associate Product Manager", "Decide what to build next, with users, designers and engineers.", { strategy: .20, creative: .15, data: .15, logic: .15, helping: .15, open: .20 }, ["prod-found", "essentials"])
+    P("mc", "analytics", "Management Consulting Associate", "Help clients solve business problems with structured analysis.", { strategy: .25, logic: .20, verbal: .15, numerical: .15, calm: .10, outgoing: .15 }, ["con-found", "essentials"]),
+    P("strat", "analytics", "Strategy Analyst", "Support leaders on growth, market entry and planning.", { strategy: .30, data: .15, logic: .20, verbal: .15, open: .20 }, ["con-found", "essentials"]),
+    P("apm", "marketing", "Associate Product Manager", "Decide what to build next, with users, designers and engineers.", { strategy: .20, creative: .15, data: .15, logic: .15, helping: .15, open: .20 }, ["prod-found", "essentials"])
   ];
   D.PATHS.forEach(p => { p.track = p.tracks[0]; });
 
@@ -752,5 +752,5 @@
 
   D.CATCHUP_QUIZ = D.CATCHUP_QUIZ || {};
   D.TOUR[0].text = "We take you from 'which career is right for me?' to 'I've applied for it, with proof of skill', across sales, marketing, finance, HR, operations, analytics, consulting and product.";
-  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across ten MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
+  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across seven MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
 })(window.PP_DATA);

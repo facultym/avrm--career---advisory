@@ -6,12 +6,12 @@
     { id: "sales", title: "Sales", blurb: "Win and grow customers: consultative selling, distribution, enterprise and tech sales, retail, and banking and financial services sales." },
     { id: "marketing", title: "Marketing", blurb: "Brands, digital campaigns and market research that shape what people buy." },
     { id: "finance", title: "Finance", blurb: "Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting." },
-    { id: "bfsi", title: "Banking and financial services", blurb: "Relationship banking, credit, insurance and wealth." },
-    { id: "hr", title: "Human resources", blurb: "Hiring, people development and employee relations." },
-    { id: "operations", title: "Operations and supply chain", blurb: "Processes, supply chains, inventory and quality." },
-    { id: "analytics", title: "Business analytics", blurb: "Turning data into decisions with Excel, SQL, statistics and dashboards." },
-    { id: "consulting", title: "Consulting and strategy", blurb: "Structured problem solving and advice for business leaders." },
-    { id: "product", title: "Product management", blurb: "Deciding what to build, for whom and why, in tech and digital businesses." }
+    { id: "bfsi", title: "Banking and Financial Services", blurb: "Relationship banking, credit, insurance and wealth." },
+    { id: "hr", title: "Human Resources", blurb: "Hiring, people development and employee relations." },
+    { id: "operations", title: "Operations and Supply Chain", blurb: "Processes, supply chains, inventory and quality." },
+    { id: "analytics", title: "Business Analytics", blurb: "Turning data into decisions with Excel, SQL, statistics and dashboards." },
+    { id: "consulting", title: "Consulting and Strategy", blurb: "Structured problem solving and advice for business leaders." },
+    { id: "product", title: "Product Management", blurb: "Deciding what to build, for whom and why, in tech and digital businesses." }
   ];
 
   // ---------- Skills ----------

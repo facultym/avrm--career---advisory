@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · ProvenPath</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221630">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221630">
-  <link rel="stylesheet" href="css/style.css?v=202612221630">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612222200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612222200">
+  <link rel="stylesheet" href="css/style.css?v=202612222200">
+  <link rel="stylesheet" href="css/trail.css?v=202612222200">
 </head>
 <body>
   <header id="topbar"></header>
@@ -54,10 +55,11 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221630"></script>
-  <script src="js/domains.js?v=202612221630"></script>
-  <script src="js/personal.js?v=202612221630"></script>
-  <script src="js/app.js?v=202612221630"></script>
+  <script src="js/data.js?v=202612222200"></script>
+  <script src="js/domains.js?v=202612222200"></script>
+  <script src="js/personal.js?v=202612222200"></script>
+  <script src="js/app.js?v=202612222200"></script>
+  <script src="js/scene.js?v=202612222200"></script>
   <script>
     PP.renderChrome("");
     const p = PP.params();
@@ -75,8 +77,11 @@
     if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
     if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");
     if (p.get("unlock") && PP.hasPending()) {
-      PP.$("#signup h2").textContent = "Your fit report is ready";
-      PP.$("#signup h2").nextElementSibling.textContent = "Create a free account to see it. Your plan, progress and certificates are saved to your account.";
+      // They have just finished the assessment: keep the sunrise behind the form.
+      const sky = document.createElement("canvas"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");
+      document.body.prepend(sky); document.body.classList.add("sunrise"); PPScene(sky, { p: 1, x: .2, y: .4, lamps: [1], lit: 1 });
+      PP.$("#signup h2").textContent = "Your report is ready to open";
+      PP.$("#signup h2").nextElementSibling.textContent = "Create a free account to see your three strengths and how you fit each job. Your plan, progress and certificates are saved there too.";
     }
 
     PP.$("#signup").onsubmit = async e => {

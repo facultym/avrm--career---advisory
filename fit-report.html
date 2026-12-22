@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your fit report · ProvenPath</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221630">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221630">
-  <link rel="stylesheet" href="css/style.css?v=202612221630">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612222200">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612222200">
+  <link rel="stylesheet" href="css/style.css?v=202612222200">
+  <link rel="stylesheet" href="css/trail.css?v=202612222200">
 </head>
-<body>
+<body class="report">
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221630"></script>
-  <script src="js/domains.js?v=202612221630"></script>
-  <script src="js/personal.js?v=202612221630"></script>
-  <script src="js/app.js?v=202612221630"></script>
+  <script src="js/data.js?v=202612222200"></script>
+  <script src="js/domains.js?v=202612222200"></script>
+  <script src="js/personal.js?v=202612222200"></script>
+  <script src="js/app.js?v=202612222200"></script>
+  <script src="js/scene.js?v=202612222200"></script>
   <script>
   const u = PP.guard("assessed");
   if (u) {
@@ -50,24 +52,49 @@
     }
     // Where the learner is on the journey. Choosing the target job is what starts the learning plan.
     const journey = `<div class="stepper" aria-label="Your journey"><span class="done">1. Discover yourself</span><span class="${u.chosenPath ? "done" : "on"}">2. Choose your target job</span><span>3. Plan</span><span>4. Learn</span><span>5. Get hired</span></div>`;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
+    // The description as cards to move through: the first sentence large, the rest below it.
+    const WORK = ["Talking and thinking", "Detail and possibility", "Reasoning and people", "Plans and change", "Under pressure"], PEOPLE = ["In a group", "What you welcome from others", "Give and take"];
+    const traits = () => [...about.work.map((t, i) => [WORK[i], t]), ...about.people.map((t, i) => [PEOPLE[i], t])].map(([name, t]) => {
+      const cut = t.search(/[.?!] /) + 1; return `<article class="trait" tabindex="-1"><h3>${name}</h3><p class="lead">${esc(cut ? t.slice(0, cut) : t)}</p>${cut ? `<p>${esc(t.slice(cut + 1))}</p>` : ""}</article>`; }).join("");
     function chooser() {
-      const explored = u.exploredAreas || [];
+      const explored = u.exploredAreas || [], first = u.name.split(" ")[0], ORDER = ["first", "second", "third"];
+      const lit = new Set(u.strengthsLit === u.assessment.at ? [0, 1, 2] : []);
       $("#app").innerHTML = `
-        ${journey}
-        <h1>${esc(u.name.split(" ")[0])}, your assessment is done</h1>
-        <p class="muted">Read about yourself below, then choose your target job. Your learning plan, resume and job matches are built around it.</p>
-        <button class="btn accent" id="to-target">Choose your target job ↓</button>
-        <div class="card" style="margin-top:16px"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        ${aboutCard(true)}
-        <h2 style="margin-top:24px;scroll-margin-top:80px" id="target" tabindex="-1">Now choose your target job</h2>
-        <p class="muted">Start with a specialisation. You will see how you fit each job in it, and can then make one your target. You can look at as many specialisations as you like.</p>
+        <section class="summit"><canvas id="sky" aria-hidden="true"></canvas><div class="wrap"><h1>${esc(first)}, the view is yours.</h1><p>Three strengths are waiting below. Light each lantern to see what it shows.</p></div></section>
+        <section class="lanterns" aria-label="Your strengths">${fit.strengths.map((x, i) => `<button class="lantern ${lit.has(i) ? "lit" : ""}" data-i="${i}"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M13 13a7 7 0 0 1 14 0"/><rect x="8" y="14" width="24" height="31" rx="6"/><path class="flame" d="M20 21c5 6 6 9 6 12a6 6 0 0 1-12 0c0-3 1-6 6-12z"/></svg><span aria-live="polite">${lit.has(i) ? esc(x) : `<small>Your ${ORDER[i]} strength</small>Tap to light`}</span></button>`).join("")}</section>
+        ${about ? `<section class="about-you"><div class="row between"><h2>How you work, and how you are with people</h2><div class="steps-nav"><button class="btn" id="t-prev" aria-label="Previous card">←</button><button class="btn" id="t-next" aria-label="Next card">→</button></div></div>
+          <div class="traits" id="traits" tabindex="0" aria-label="Your personality and behaviour">${traits()}</div>
+          <p class="muted">This describes how you answered on ${PP.fmtDate(u.assessment.at)}. It may change with your role, your experience and the people around you. It does not measure ability.</p></section>` : aboutCard(true)}
+        <section class="next-target"><h2 id="target" tabindex="-1">What's next? Your target job.</h2>
+        <p>Pick a specialisation to see which jobs in it fit you best. Then make one your target: your learning plan, resume and job matches are built around it. Look at as many as you like.</p>
         <div class="area-pick">
           ${D.DOMAINS.map(dm => { const n = D.PATHS.filter(x => x.domain === dm.id).length; return `<button class="area-option" data-area="${dm.id}">
-            <b>${esc(dm.title)}</b><small class="muted">${esc(dm.blurb)}</small>
-            <span class="row" style="gap:6px;margin-top:8px">${explored.includes(dm.id) ? `<span class="pill green">Report seen</span>` : ""}${dm.id === chosenDomain ? `<span class="pill">Your current path</span>` : ""}</span></button>`; }).join("")}
-        </div>`;
-      $("#to-target").onclick = () => { $("#target").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("#target").focus({ preventScroll: true }); };
+            <span class="tile-icon">${PP.icon(dm.id)}</span><span><b>${esc(dm.title)}</b><small>${dm.id === chosenDomain ? "Your current path" : explored.includes(dm.id) ? "Opened. Look again" : `See your best fit among ${n} jobs`}</small></span></button>`; }).join("")}
+        </div></section>`;
+      const scene = PPScene($("#sky"), { p: still ? 1 : .86, x: innerWidth > 800 ? .55 : .34, y: .8, lamps: [1], lit: 1 }); scene.to({ p: 1 }, 3200);
+      PP.$$(".lantern").forEach(b => b.onclick = () => {
+        const i = +b.dataset.i; if (lit.has(i)) return;
+        lit.add(i); b.classList.add("lit"); $("span", b).textContent = fit.strengths[i];
+        if (lit.size === fit.strengths.length) { const x = PP.currentUser(); x.strengthsLit = u.strengthsLit = x.assessment.at; PP.saveUser(x); }
+      });
+      if (about) {
+        const box = $("#traits"), go = by => box.scrollBy({ left: by * (box.firstElementChild.offsetWidth + 14), behavior: still ? "auto" : "smooth" });
+        const ends = () => { $("#t-prev").disabled = box.scrollLeft < 8; $("#t-next").disabled = box.scrollLeft + box.clientWidth > box.scrollWidth - 8; };
+        $("#t-prev").onclick = () => go(-1); $("#t-next").onclick = () => go(1); box.onscroll = ends; ends();
+      }
       PP.$$(".area-option").forEach(b => b.onclick = () => { setArea(b.dataset.area); window.scrollTo(0, 0); });
+    }
+    // The moment a target job is chosen.
+    function celebrate(lessons) {
+      const el = document.createElement("div"); el.id = "stage"; el.dataset.mode = "top"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "aim");
+      const title = pathInfo(selected).title;
+      el.innerHTML = `<canvas id="scene" aria-hidden="true"></canvas><div id="view"><div class="say"><p class="kicker" style="--i:3">Your target job</p><h1 id="aim" tabindex="-1" style="--i:4">${esc(title)}</h1></div>
+        <div class="onward"><p><b>You know where you're going.</b>${lessons} short lessons are lined up to get you ready for it. The first one is waiting.</p><button class="go" id="on">Show me my plan</button></div></div>`;
+      PP.$$("body > *").forEach(x => x.inert = true); document.body.append(el); document.body.style.overflow = "hidden";
+      const s = PPScene($("#scene"), { p: still ? 1 : .93, x: innerWidth > 800 ? .5 : .34, y: innerWidth > 800 ? .58 : .52, lamps: [1] });
+      s.to({ p: 1 }, 1500).then(() => s.light(1)); $("#aim").focus(); $("#on").onclick = () => location.href = "dashboard.html";
     }
     function areaBar() {
       const explored = u.exploredAreas || [];
@@ -100,7 +127,9 @@
       $("#app").innerHTML = `
         ${journey}
         ${areaBar()}
-        <h1>Your fit report: ${esc(areaTitle)}</h1>
+        <section class="best"><p>Your strongest fit in ${esc(areaTitle)}</p><h1>${esc(pathInfo(top.id).title)}</h1><p>${esc(pathInfo(top.id).blurb)}</p>
+          <p class="why">What lifts it most: <b>${[...top.rows].sort((a, b) => b.points - a.points).slice(0, 2).map(r => esc(lower(r.label.split(" · ")[0]))).join("</b> and <b>")}</b></p>
+          ${selected === top.id ? "" : `<button class="btn" id="see-top">Look at this job</button>`}</section>
         <p class="muted">How you fit each ${esc(areaTitle.toLowerCase())} role, based on your assessment. This guides your choice; it doesn't make it for you. <b>Select a job, then make it your target.</b></p>
         <div class="grid side" style="margin-top:18px">
           <div class="stack">
@@ -130,6 +159,7 @@
           </div>
         </div>`;
       PP.$$(".path-card").forEach(c => c.onclick = () => { selected = c.dataset.id; render(); });
+      if ($("#see-top")) $("#see-top").onclick = () => { selected = top.id; render(); };
       PP.$$(".area-chip").forEach(b => b.onclick = () => setArea(b.dataset.area));
       PP.$$("[data-goto]").forEach(a => a.onclick = e => { e.preventDefault(); setArea(a.dataset.goto); });
       $("#all-areas").onclick = () => { area = null; history.replaceState(null, "", "fit-report.html?choose=1"); render(); };
@@ -142,7 +172,8 @@
         x.chosenPath = selected; x.matchedJob = job ? job.id : null;
         // A target job with different lessons gets a new plan; lessons already done stay done.
         if (!x.plan.length || !samePlan) PP.buildPlan(x, selected);
-        PP.saveUser(x); location.href = "dashboard.html";
+        PP.saveUser(x);
+        if (samePlan) location.href = "dashboard.html"; else celebrate(lessons.length);
       });
     }
     if (params.get("choose")) area = null;

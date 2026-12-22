@@ -178,9 +178,26 @@
     if (!u.chosenPath) return "fit-report.html";
     return "dashboard.html";
   }
+  // Keep saved learners in step with role changes: merged roles map to their new id,
+  // and a saved fit is recalculated from the saved answers when roles were added.
+  function migrateUser(u) {
+    let changed = false;
+    const alias = D.PATH_ALIAS || {};
+    if (u.chosenPath && alias[u.chosenPath]) { u.chosenPath = alias[u.chosenPath]; changed = true; }
+    if (u.fit && u.fit.paths) {
+      const missing = D.PATHS.some(p => !u.fit.paths.some(f => f.id === p.id));
+      const stale = u.fit.paths.some(f => !pathById(f.id));
+      if ((missing || stale) && u.assessment && window.PP_PERSONAL && window.PP_PERSONAL.factors) {
+        try { u.fit = computeFit(u.assessment); changed = true; } catch (e) { /* keep the saved fit */ }
+      }
+      if (u.fit.paths.some(f => !pathById(f.id))) { u.fit.paths = u.fit.paths.filter(f => pathById(f.id)); changed = true; }
+    }
+    if (changed) saveUser(u);
+  }
   // Guard a page. need: "any" | "assessed" | "planned" | "creator"
   function guard(need = "any") {
     const u = currentUser();
+    if (u) migrateUser(u);
     if (!u) { location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); return null; }
     if (need === "creator" && u.role !== "creator") { location.replace(nextStep(u)); return null; }
     if (need === "assessed" && u.role === "learner" && !u.assessment) { location.replace(nextStep(u)); return null; }
@@ -199,7 +216,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612221030" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612221100" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -218,7 +235,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612221030" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612221030" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612221100" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612221100" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }

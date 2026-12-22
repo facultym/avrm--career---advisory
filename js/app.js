@@ -216,7 +216,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612221100" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612221200" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -235,7 +235,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612221100" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612221100" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612221200" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612221200" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
@@ -308,7 +308,7 @@
     });
     reweek(u);
     const path = pathById(pathId);
-    logChange(u, `Plan built for ${path.title}: ${lessons.length} lessons over ${shape.weeks} week${shape.weeks > 1 ? "s" : ""}, ${shape.perWeek} a week from your ${shape.hours} hours.`, "You chose this path");
+    logChange(u, `Plan built for ${path.title}: ${lessons.length} lessons over ${shape.weeks} week${shape.weeks > 1 ? "s" : ""}, ${shape.perWeek} a week from your ${shape.hours} hours.`, "You chose your target job");
   }
   function reweek(u) { u.plan.forEach((p, i) => p.week = Math.floor(i / u.perWeek) + 1); }
   function nextLesson(u) { return u.plan.find(p => !u.done[p.id]); }
@@ -411,7 +411,7 @@
       const loc = j.city.toLowerCase() === city ? 1 : j.city === "Remote" ? 0.8 : 0.3;
       const fit = Math.round(60 * skills + 25 * pathFit + 15 * loc);
       const matched = j.skills.filter(k => (u.skills[k] || 0) >= STRONG).length;
-      const reason = `${j.path === path ? "On your chosen path" : sameDomain ? "Same career domain" : "Another domain"}, matches ${matched} of ${j.skills.length} skills${loc === 1 ? ", in your city" : j.city === "Remote" ? ", remote" : ""}.`;
+      const reason = `${j.path === path ? "For your target job" : sameDomain ? "Same career domain" : "Another domain"}, matches ${matched} of ${j.skills.length} skills${loc === 1 ? ", in your city" : j.city === "Remote" ? ", remote" : ""}.`;
       return { job: j, fit, reason, matched, pinned: j.id === u.matchedJob };
     }).sort((a, b) => (b.pinned - a.pinned) || (b.fit - a.fit));
   }

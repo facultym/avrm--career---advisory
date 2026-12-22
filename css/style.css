@@ -408,3 +408,14 @@ body[data-domain] main { padding: 0; margin: 0; }
   .topbar .userbox .btn:not(.primary) { display: none; }
   .topbar .nav .nav-mobile-only { display: block; }
 }
+
+/* Fit report: choose a career area */
+.area-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.area-option { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; }
+.area-option:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.area-option b { color: var(--navy); }
+.area-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 18px; }
+.area-chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+.area-chip.seen { border-color: var(--accent); }
+.area-chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+@media (max-width: 760px) { .area-pick { grid-template-columns: 1fr; } }

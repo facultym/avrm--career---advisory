@@ -4,26 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your fit report · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612211700">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612211700">
-  <link rel="stylesheet" href="css/style.css?v=202612211700">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220700">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220700">
+  <link rel="stylesheet" href="css/style.css?v=202612220700">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612211700"></script>
-  <script src="js/domains.js?v=202612211700"></script>
-  <script src="js/config.js?v=202612211700"></script>
-  <script src="js/app.js?v=202612211700"></script>
-  <script src="js/cloud.js?v=202612211700"></script>
+  <script src="js/data.js?v=202612220700"></script>
+  <script src="js/domains.js?v=202612220700"></script>
+  <script src="js/config.js?v=202612220700"></script>
+  <script src="js/app.js?v=202612220700"></script>
+  <script src="js/cloud.js?v=202612220700"></script>
   <script>
   const u = PP.guard("assessed");
   if (u) {
     PP.renderChrome("");
     const D = PP.D, $ = PP.$, esc = PP.esc, fit = u.fit;
-    let selected = u.chosenPath || fit.paths[0].id;
     const pathInfo = id => D.PATHS.find(p => p.id === id);
+    // The report is shown one career area at a time. With no area chosen yet, the learner picks one first.
+    const params = PP.params();
+    const chosenDomain = u.chosenPath && pathInfo(u.chosenPath) ? pathInfo(u.chosenPath).domain : null;
+    let area = D.DOMAINS.some(d => d.id === params.get("area")) ? params.get("area") : chosenDomain;
+    let selected = null;
+    const bestIn = a => fit.paths.find(p => pathInfo(p.id).domain === a);
+    function pickSelected() { selected = u.chosenPath && pathInfo(u.chosenPath).domain === area ? u.chosenPath : bestIn(area).id; }
+    function setArea(a) {
+      area = a; pickSelected();
+      const x = PP.currentUser(); x.exploredAreas = [...new Set([...(x.exploredAreas || []), a])]; PP.saveUser(x); u.exploredAreas = x.exploredAreas;
+      history.replaceState(null, "", a ? "fit-report.html?area=" + a : "fit-report.html");
+      PP.track("fit_report_area", { area: a });
+      render();
+    }
+    function chooser() {
+      const explored = u.exploredAreas || [];
+      $("#app").innerHTML = `
+        <h1>${esc(u.name.split(" ")[0])}, your assessment is done</h1>
+        <p class="muted">Choose a career area to see your fit report for every role in it. You can come back and choose another area as often as you like.</p>
+        <div class="card" style="margin-top:16px"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <h2 style="margin-top:24px">Choose a career area</h2>
+        <div class="area-pick">
+          ${D.DOMAINS.map(dm => { const n = D.PATHS.filter(x => x.domain === dm.id).length; return `<button class="area-option" data-area="${dm.id}">
+            <b>${esc(dm.title)}</b><small class="muted">${esc(dm.blurb)}</small>
+            <span class="row" style="gap:6px;margin-top:8px">${explored.includes(dm.id) ? `<span class="pill green">Report seen</span>` : ""}${dm.id === chosenDomain ? `<span class="pill">Your current path</span>` : ""}</span></button>`; }).join("")}
+        </div>`;
+      PP.$$(".area-option").forEach(b => b.onclick = () => setArea(b.dataset.area));
+    }
+    function areaBar() {
+      const explored = u.exploredAreas || [];
+      return `<div class="area-bar"><span class="muted" style="font-size:.88rem">Career area:</span>
+        ${D.DOMAINS.map(dm => `<button class="area-chip ${dm.id === area ? "on" : ""} ${explored.includes(dm.id) ? "seen" : ""}" data-area="${dm.id}">${esc(dm.title)}</button>`).join("")}
+        <button class="btn small ghost" id="all-areas">Back to all areas</button></div>`;
+    }
     const jobFor = id => { const js = D.JOBS.filter(j => j.path === id); return js.find(j => j.city.toLowerCase() === (u.profile.city || "").toLowerCase() && j.partner) || js.find(j => j.partner) || js[0]; };
 
     function breakdown(p) {
@@ -32,7 +65,10 @@
         <tr><td><b>Fit score</b></td><td></td><td></td><td class="num"><b>${p.score}</b></td></tr></tbody></table>`;
     }
     function render() {
-      const top = fit.paths[0], sel = fit.paths.find(p => p.id === selected), info = pathInfo(selected);
+      if (!area) { chooser(); return; }
+      const areaTitle = (PP.domainById(area) || {}).title || "";
+      const areaPaths = fit.paths.filter(p => pathInfo(p.id).domain === area);
+      const top = areaPaths[0], sel = fit.paths.find(p => p.id === selected), info = pathInfo(selected);
       const job = jobFor(selected);
       const lessons = PP.planLessons(selected, job && job.id);
       const shape = PP.planShape(u.assessment.goals, lessons.length);
@@ -40,29 +76,25 @@
       const track = D.TRACKS.find(t => t.id === info.track);
       const byWeek = {}; lessons.forEach((id, i) => (byWeek[Math.floor(i / shape.perWeek) + 1] ||= []).push(D.LESSONS[id].title));
       const domainTitle = id => (PP.domainById(pathInfo(id).domain) || {}).title || "";
-      // Show the five best fits as cards (plus your target and current choice); the rest are listed by domain.
-      const shown = fit.paths.filter((p, i) => i < 5 || p.id === selected || (target && p.id === target.id));
-      const rest = fit.paths.filter(p => !shown.includes(p));
-      const ranks = Object.fromEntries(fit.paths.map((p, i) => [p.id, i]));
+      // Every role in the chosen area, best fit first.
+      const shown = areaPaths;
+      const ranks = Object.fromEntries(areaPaths.map((p, i) => [p.id, i]));
       $("#app").innerHTML = `
-        <h1>${esc(u.name.split(" ")[0])}, here's where you fit</h1>
-        <p class="muted">Based on your assessment. This guides your choice; it doesn't make it for you. Any path can be chosen.</p>
+        ${areaBar()}
+        <h1>Your fit report: ${esc(areaTitle)}</h1>
+        <p class="muted">How you fit each ${esc(areaTitle.toLowerCase())} role, based on your assessment. This guides your choice; it doesn't make it for you.</p>
         <div class="grid side" style="margin-top:18px">
           <div class="stack">
             <div class="card"><h3>Your strengths</h3><ul style="margin:0;padding-left:18px">${fit.strengths.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
-            <h3 style="margin:8px 0 0">Your best-fitting roles</h3>
+            <h3 style="margin:8px 0 0">${shown.length} role${shown.length === 1 ? "" : "s"} in ${esc(areaTitle.toLowerCase())}</h3>
             ${shown.map(p => { const i = ranks[p.id]; return `<div class="path-card ${p.id === selected ? "selected" : ""}" data-id="${p.id}">
-              <div class="row between"><div>${i === 0 ? `<span class="pill orange">Recommended for you</span>` : ""}${target && target.id === p.id ? ` <span class="pill">Your target role</span>` : ""}
-                <span class="pill">${esc(domainTitle(p.id))}</span>
+              <div class="row between"><div>${i === 0 ? `<span class="pill orange">Best fit in this area</span>` : ""}${target && target.id === p.id ? ` <span class="pill">Your target role</span>` : ""}
                 <h3 style="margin:6px 0 2px">${esc(pathInfo(p.id).title)}</h3><small class="muted">${esc(pathInfo(p.id).blurb)}</small></div>
                 <div class="score">${p.score}<small class="muted" style="font-size:.7rem;font-weight:400"> fit</small></div></div>
               <div class="bar" style="margin-top:10px"><span style="width:${p.score}%"></span></div>
               ${p.id === selected ? `<div style="margin-top:10px"><b style="font-size:.9rem">How the ${p.score} adds up</b>${breakdown(p)}</div>` : ""}
             </div>`; }).join("")}
-            ${rest.length ? `<div class="card"><h3>All other roles, by career domain</h3><p class="muted" style="font-size:.88rem">Tap any role to see its fit and plan.</p>
-              ${D.DOMAINS.map(dm => { const ps = rest.filter(p => pathInfo(p.id).domain === dm.id); return ps.length ? `<div style="margin-top:10px"><b style="font-size:.9rem">${esc(dm.title)}</b>
-                ${ps.map(p => `<div class="path-card" data-id="${p.id}" style="padding:8px 12px;margin-top:6px"><div class="row between"><span>${esc(pathInfo(p.id).title)}</span><b>${p.score}</b></div></div>`).join("")}</div>` : ""; }).join("")}</div>` : ""}
-            ${target && target.id !== top.id ? `<div class="note">You said you're aiming for <b>${esc(pathInfo(target.id).title)}</b>. It scores ${target.score}. You can still choose it: select it above and press Choose this path.</div>` : ""}
+            ${target && pathInfo(target.id).domain !== area ? `<div class="note">You said you're aiming for <b>${esc(pathInfo(target.id).title)}</b>, which is in ${esc(domainTitle(target.id).toLowerCase())}. <a href="#" data-goto="${pathInfo(target.id).domain}">See that area's report</a>.</div>` : ""}
             <div class="note"><b>How the fit score works.</b> Each career path weights your answers differently. Each factor's score is multiplied by how much it counts for that path, and the points add up to the fit score, so every number can be traced back to your answers.</div>
           </div>
           <div class="card" style="position:sticky;top:76px">
@@ -71,12 +103,15 @@
             <p class="muted">${lessons.length} lessons · ${shape.perWeek} a week · done by ${PP.fmtDate(u.assessment.goals.date)}</p>
             ${shape.unrealistic ? `<div class="note warn" style="margin-bottom:10px">Your deadline needs about ${shape.needed} lessons a week from ${shape.hours} hours. You may want more time.</div>` : ""}
             ${Object.entries(byWeek).map(([w, ls]) => `<div class="plan-week"><h4>Week ${w}</h4>${ls.map(t => `<div style="font-size:.9rem;padding:2px 0">${esc(t)}</div>`).join("")}</div>`).join("")}
-            <p class="muted" style="font-size:.85rem">Starts with ${esc(track.title)}, then Career Essentials (resume, interviews and business communication)${lessons.length > PP.planLessons(selected).length ? ", plus lessons for the other skills your matched job asks for" : ""}. More ${esc(domainTitle(selected).toLowerCase())} lessons are added as new courses go live.</p>
+            <p class="muted" style="font-size:.85rem">Courses in order: ${info.tracks.filter(t => PP.trackLessons(t).length).map(t => esc((PP.trackById(t) || {}).title)).join(", then ")}${lessons.length > PP.planLessons(selected).length ? ", plus lessons for the other skills your matched job asks for" : ""}. More ${esc(domainTitle(selected).toLowerCase())} lessons are added as new courses go live.</p>
             ${job ? `<div class="note" style="margin:12px 0"><div class="eyebrow" style="margin:0">The job this path leads to</div><b>${esc(job.title)}</b><br><small>${esc(job.company)} · ${esc(job.city)} · ${esc(job.salary)}</small><br><small class="muted">Your plan builds the skills it asks for. Your resume will track how ready you are.</small></div>` : ""}
             <button class="btn primary lg" id="choose" style="width:100%">Choose this path →</button>
           </div>
         </div>`;
       PP.$$(".path-card").forEach(c => c.onclick = () => { selected = c.dataset.id; render(); });
+      PP.$$(".area-chip").forEach(b => b.onclick = () => setArea(b.dataset.area));
+      PP.$$("[data-goto]").forEach(a => a.onclick = e => { e.preventDefault(); setArea(a.dataset.goto); });
+      $("#all-areas").onclick = () => { area = null; history.replaceState(null, "", "fit-report.html?choose=1"); render(); };
       $("#choose").onclick = () => {
         const x = PP.currentUser();
         if (x.chosenPath && x.chosenPath !== selected) PP.logChange(x, `Path changed to ${info.title}.`, "You chose a different path.");
@@ -87,7 +122,8 @@
         PP.saveUser(x); location.href = "dashboard.html";
       };
     }
-    render();
+    if (params.get("choose")) area = null;
+    if (area) setArea(area); else render();
   }
   </script>
 </body>

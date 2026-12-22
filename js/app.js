@@ -144,13 +144,13 @@
     const email = data.email.trim().toLowerCase();
     if (allUsers()[email]) throw new Error("An account with this email already exists. Sign in instead.");
     const u = newUser({ ...data, email, passHash: await hash(data.password) });
-    saveUser(u); setSession(email); return u;
+    saveUser(u); claimPersonal(u); setSession(email); return u;
   }
   async function signIn(email, password) {
     email = email.trim().toLowerCase();
     const u = allUsers()[email];
     if (!u || u.passHash !== await hash(password)) throw new Error("Email or password is not right.");
-    setSession(email); return u;
+    claimPersonal(u); setSession(email); return u;
   }
   function signOut() { setSession(null); location.href = "index.html"; }
   function deleteAccount(u) {
@@ -168,6 +168,17 @@
     if (p.A.goals && p.A.goals.city) u.profile.city = p.A.goals.city;
     logChange(u, "Career-fit assessment completed.", "Your fit report is ready.");
     saveUser(u); localStorage.removeItem(PENDING_KEY); return u;
+  }
+  // The personal assessment can also be finished before signing in. It moves into the account at the next sign-up or sign-in.
+  const PERSONAL_KEY = "pp.personal";
+  function guestPersonal() { return read(PERSONAL_KEY, null); }
+  function saveGuestPersonal(p) { if (p) write(PERSONAL_KEY, p); else store.removeItem(PERSONAL_KEY); }
+  function claimPersonal(u) {
+    const p = guestPersonal();
+    if (!p || !p.at || u.role !== "learner" || (u.personal && u.personal.at)) return;
+    u.personal = p; if (!u.consent) u.consent = p.consentAt;
+    logChange(u, "Personal assessment completed.", "Your description is ready.");
+    saveUser(u); saveGuestPersonal(null);
   }
   // Where should this subscriber be right now?
   function nextStep(u) {
@@ -199,7 +210,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612220830" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612220845" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -218,8 +229,8 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612220830" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612220830" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612220845" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612220845" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="personal-assessment.html">Personal assessment</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 
@@ -445,7 +456,7 @@
     D, $, $$, esc, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
-    track, savePending, hasPending, claimPending, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    track, guestPersonal, saveGuestPersonal, savePending, hasPending, claimPending, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS
   };
 })();

@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your account · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220830">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220830">
-  <link rel="stylesheet" href="css/style.css?v=202612220830">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220845">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220845">
+  <link rel="stylesheet" href="css/style.css?v=202612220845">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" style="max-width:720px" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220830"></script>
-  <script src="js/domains.js?v=202612220830"></script>
-  <script src="js/app.js?v=202612220830"></script>
+  <script src="js/data.js?v=202612220845"></script>
+  <script src="js/domains.js?v=202612220845"></script>
+  <script src="js/app.js?v=202612220845"></script>
   <script>
   const u = PP.guard();
   if (u) {
@@ -31,6 +31,7 @@
         <button class="btn primary" style="margin-top:14px">Save</button> <span id="saved" class="muted"></span></form>
       ${u.role === "learner" ? `<div class="card"><h3>Your journey</h3>
         <p>Assessment: ${u.assessment ? "done " + PP.fmtDate(u.assessment.at) : "not yet"} · Path: ${u.chosenPath ? esc(PP.D.PATHS.find(p => p.id === u.chosenPath).title) : "not chosen"}</p>
+        <p>Personal assessment: ${u.personal && u.personal.at ? "done " + PP.fmtDate(u.personal.at) : "not yet"} · <a href="personal-assessment.html">${u.personal && u.personal.at ? "Read my description" : "Take it"}</a></p>
         <div class="row"><a class="btn" href="fit-report.html">View fit report</a><button class="btn" id="retake">Retake the assessment</button><button class="btn ghost" id="tour">Replay the welcome tour</button></div></div>` : ""}
       <div class="card"><h3>Your data</h3>
         <p>Consent given: ${u.consent ? PP.fmtDate(u.consent) : "not yet"}. Your full profile is never shared without your consent. <a href="privacy.html">How your data is used</a>.</p>

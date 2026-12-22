@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220830">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220830">
-  <link rel="stylesheet" href="css/style.css?v=202612220830">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220845">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220845">
+  <link rel="stylesheet" href="css/style.css?v=202612220845">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220830"></script>
-  <script src="js/domains.js?v=202612220830"></script>
-  <script src="js/app.js?v=202612220830"></script>
+  <script src="js/data.js?v=202612220845"></script>
+  <script src="js/domains.js?v=202612220845"></script>
+  <script src="js/app.js?v=202612220845"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -91,6 +91,9 @@
               <div class="bar ${u.skills[k] >= PP.STRONG ? "green" : ""}"><span style="width:${u.skills[k] || 0}%"></span></div></div>`).join("")}
             <small class="muted">Starting scores come from your baseline quiz. Every quiz updates them.</small>
           </div>
+          <div class="card"><h3>Personal assessment</h3>
+            <p class="muted">${u.personal && u.personal.at ? "Your description of how you work, and work with people." : "Find out how you work, and work with people. About 15 minutes, with no scores."}</p>
+            <a class="btn small" href="personal-assessment.html">${u.personal && u.personal.at ? "Read my description" : "Take it"}</a></div>
           <div class="card"><h3>What changed</h3>
             ${u.changes.slice(0, 8).map(c => `<div class="feed-item"><b>${esc(c.text)}</b><div class="muted">${esc(c.reason || "")}</div><small class="muted">${PP.fmtDateTime(c.at)}</small></div>`).join("") || `<p class="muted">Nothing yet.</p>`}
             <a href="catalogue.html">Browse the catalogue →</a>

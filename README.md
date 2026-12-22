@@ -32,6 +32,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 8 | `certificate.html?id=…` | Module and course certificates, checked against the learner's course records; anyone can verify by ID |
 | 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
 | 10 | `jobs.html` | Jobs ranked 60% skills, 25% path, 15% location, with the matched job pinned; **Close a skill gap**; resume tailoring with before and after for each change; apply; tracker (Saved, Applied, Interview, Offer) |
+| — | `personal-assessment.html` | Optional personal assessment, open to visitors and learners: 32 paired situations and 16 ranking sets, answered with buttons, then a written description of personality and behaviour. No score is shown or stored. Questions, descriptions and logic are in `js/personal.js` |
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
 | — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |

@@ -408,9 +408,7 @@ body[data-domain] main { padding: 0; margin: 0; }
 .area-chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 @media (max-width: 760px) { .area-pick { grid-template-columns: 1fr; } }
 
-/* Personal assessment */
-.pa h1, .pa h2 { text-wrap: balance; outline: 0; }
-.pa .bar { margin: 8px 0 24px; }
+/* Assessment: how you work */
 .pa-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
 .pa-two div { background: var(--navy-soft); border-radius: var(--radius); padding: 16px; font-size: 1.1rem; }
 .pa-two b { display: block; font-size: .9rem; color: var(--muted); }
@@ -423,7 +421,5 @@ body[data-domain] main { padding: 0; margin: 0; }
 .pa-rank .pa-pick.p1 { background: var(--navy-soft); color: var(--ink); }
 .pa-rank .pa-pick.p2 { background: #fff; color: var(--ink); border-color: #cfd6d0; font-weight: 400; }
 .pa-rank em { font-style: normal; font-size: .88rem; font-weight: 600; flex: none; }
-.pa-report p { font-size: 1.05rem; line-height: 1.65; }
-.pa-report h2 { margin-top: 28px; }
 @media (hover: hover) { .pa-pick:hover { border-color: var(--navy); } }
 @media (max-width: 620px) { .pa-two, .pa-five { grid-template-columns: 1fr; } .pa-two { gap: 8px; } .pa-two div { padding: 12px 14px; font-size: 1.02rem; } .pa-five .pa-pick { min-height: 46px; } }

@@ -1,5 +1,5 @@
-/* ProvenPath — personal assessment: questions, descriptions and the logic that turns answers into a description.
-   Learners only ever see the written description. No score is shown or stored. */
+/* ProvenPath — "How you work" section of the career-fit assessment: questions, descriptions and the logic behind them.
+   Learners read a written description of their personality and behaviour, never a score for it. */
 (function () {
 // Pairs: situation, response A, response B. Themes repeat in the order of THEMES.
 // In questions 1-4, 9-12, 17-20, 25-28 response A is the theme's first side; in the others it is the second.
@@ -71,12 +71,12 @@ const THEMES=[
 {first:"You lean ~ more towards a settled plan than room to adapt. You like to know what is happening and when, and to finish what you start. Teams value your reliability. A sudden change may unsettle you, so leave some slack in your plans.",
  even:"You like some structure and some freedom. You can work to a plan and change it without much fuss. It helps to tell your team which parts you see as fixed and which are open.",
  second:"You lean ~ more towards room to adapt than a settled plan. You stay open to new information and tend to be at ease when things change. You are useful when a situation is still unclear. Others may want firmer dates from you than you would choose yourself."}];
-const DO={lead:"More than anything else here, you ",
+const DO={join:"and",lead:"More than anything else here, you ",
  T:["join in","You like to be where things are happening, and you bring others along with you. Groups often feel more complete with you in them.","Joining a group for its own sake matters less to you than taking the lead or building close bonds."],
  L:["take the lead","You suggest a way forward, divide the work and push for a decision. Groups tend to move faster with you in them.","You are less likely to take charge than to join in or build close bonds."],
  C:["build personal bonds","You notice how people are and make time for them one to one. A few people probably know you very well.","You may take longer to open up to people than to join in or take the lead."],
  all:"You join in, take the lead and build bonds in about equal measure, and probably adjust to what the group needs."};
-const LIKE={lead:"What you welcome most from others is ",
+const LIKE={join:"as well as",lead:"What you welcome most from others is ",
  T:["being included","An invitation or a “what do you think?” means a good deal to you. You may notice quickly when you are left out.","Being invited to everything matters less to you than guidance or warmth."],
  L:["a clear lead","You tend to do well when someone experienced sets the priorities and tells you what is expected. Vague instructions may frustrate you.","You would rather be included and trusted than told what to do."],
  C:["warmth and trust","You tend to do well with people who take a personal interest in you. A purely formal workplace may feel cold to you.","You look for personal warmth from others less than for inclusion or guidance."],
@@ -86,19 +86,30 @@ const DIFF={
  L:["You are more comfortable giving a lead than following one. A manager who gives you some freedom may suit you better than one who checks every step.","You value a clear lead more than you look to take the lead yourself. Leading one small piece of work could be a gentle stretch."],
  C:["You offer warmth more readily than you ask for it. Let people support you as well.","You value warmth more than you show it. A small first step from you may bring out what you hope for from others."]};
 
-// pairs: 0-4 (index in SCALE) or null. sets: statement indexes in the order chosen.
+// pairs: 0-4 (index in SCALE). Leaning per theme, from -16 (all second side) to 16 (all first side).
+function leanings(pairs){
+  return THEMES.map((_,k)=>pairs.reduce((sum,v,i)=>i%4===k?sum+(2-v)*(Math.floor(i/4)%2?-1:1):sum,0));
+}
+// The four leanings as 0-100 factors for the fit calculation. Internal: show inWords(), not the number.
+function factors(pairs){
+  const [talk,detail,reason,plan]=leanings(pairs),pct=x=>Math.round((x+16)/32*100);
+  return{outgoing:pct(talk),open:pct(-detail),agreeable:pct(-reason),organised:pct(plan)};
+}
+function inWords(factor){
+  const x=factor/100*32-16,gap=Math.round(Math.abs(x));
+  return gap<=3?"About equal":`${gap>=10?"Clearly":"A little"} ${x>0?"this way":"the other way"}`;
+}
+// sets: statement indexes in the order chosen, first choice first.
 function describe(pairs,sets){
-  const work=THEMES.map((t,k)=>{
-    let lean=0;
-    pairs.forEach((v,i)=>{if(i%4===k)lean+=(2-v)*(Math.floor(i/4)%2?-1:1)});
-    const gap=Math.abs(lean);
+  const leans=leanings(pairs),work=THEMES.map((t,k)=>{
+    const lean=leans[k],gap=Math.abs(lean);
     return gap<=3?t.even:(lean>0?t.first:t.second).replace("~",gap>=10?"clearly":"a little")});
   const total=from=>{const s={T:0,L:0,C:0};
     for(let i=from;i<from+8;i++)sets[i].forEach((st,place)=>s[SETS[i][0][st]]+=3-place);return s};
   const say=(s,W)=>{
     const [a,b,c]=["T","L","C"].sort((x,y)=>s[y]-s[x]);
     if(s[a]-s[c]<=2)return W.all;
-    const level=s[a]-s[b]<=2, out=[level?`${W.lead}${W[a][0]} and ${W[b][0]}, in about equal measure.`:`${W.lead}${W[a][0]}.`,W[a][1]];
+    const level=s[a]-s[b]<=2, out=[level?`${W.lead}${W[a][0]} ${W.join} ${W[b][0]}, in about equal measure.`:`${W.lead}${W[a][0]}.`,W[a][1]];
     if(level)out.push(W[b][1]);
     if(s[b]-s[c]>=3)out.push(W[c][2]);
     return out.join(" ")};
@@ -108,5 +119,5 @@ function describe(pairs,sets){
   return{work,people};
 }
 
-window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, describe };
+window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, FACTORS: ["outgoing", "open", "agreeable", "organised"], factors, inWords, describe };
 })();

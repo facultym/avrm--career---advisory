@@ -648,7 +648,12 @@
     P("strat", "consulting", "Strategy Analyst", "Support leaders on growth, market entry and planning.", { strategy: .30, data: .15, logic: .20, verbal: .15, open: .20 }, ["con-found", "essentials"]),
     P("apm", "product", "Associate Product Manager", "Decide what to build next, with users, designers and engineers.", { strategy: .20, creative: .15, data: .15, logic: .15, helping: .15, open: .20 }, ["prod-found", "essentials"])
   ];
-  D.PATHS.forEach(p => { p.track = p.tracks[0]; });
+  D.PATHS.forEach(p => {
+    p.track = p.tracks[0];
+    // The assessment no longer measures calm under pressure, so its share is spread over the role's other factors in proportion.
+    const { calm = 0, ...rest } = p.weights;
+    p.weights = Object.fromEntries(Object.entries(rest).map(([k, w]) => [k, w / (1 - calm)]));
+  });
 
   // ---------- Jobs across domains (seeded, fictional company names) ----------
   const J = (id, title, company, city, path, partner, salary, skills, desc) => ({ id, title, company, city, path, partner, salary, skills, desc });
@@ -690,5 +695,5 @@
 
   D.CATCHUP_QUIZ = D.CATCHUP_QUIZ || {};
   D.TOUR[0].text = "We take you from 'which career is right for me?' to 'I've applied for it, with proof of skill', across sales, marketing, finance, HR, operations, analytics, consulting and product.";
-  D.TOUR[1].text = "A 10-minute career-fit assessment recommends a role across nine MBA career domains, shows exactly why, and suggests the job it leads to. Any path can still be chosen.";
+  D.TOUR[1].text = "A 20-minute career-fit assessment describes how you work, recommends a role across nine MBA career domains, shows why, and suggests the job it leads to. Any path can still be chosen.";
 })(window.PP_DATA);

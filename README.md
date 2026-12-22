@@ -24,7 +24,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 0 | `index.html` | Public home page: the problems, the journey, the nine career domains, who it's for |
 | 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
 | 2 | `tour.html` | Six-slide welcome tour on the first visit |
-| 3 | `assessment.html` | Consent, then aptitude (6 timed), working style (20), interests (12), sales situations (5 ranked), what you know (5), goals |
+| 3 | `assessment.html` | Consent, then aptitude (6 timed), how you work (32 paired situations and 16 ranking sets, in `js/personal.js`), interests (12), sales situations (5 ranked), what you know (5), goals |
 | 4 | `fit-report.html` | Strengths, a fit score for each of 5 paths with the full breakdown, a plan preview and the job the path leads to. **Choose this path** builds the plan |
 | 5 | `dashboard.html` | Live job readiness (50% job skills, 30% progress, 20% certificate), next lesson, week-by-week plan, skill scores and a "What changed" feed |
 | 6 | `catalogue.html` | Courses grouped by career domain: Selling Skills (12 lessons), a 3-lesson foundation course for each other domain, Career Essentials, and "coming soon" courses for the studio |
@@ -32,7 +32,6 @@ Each subscriber has their own account. The site sends them to the next step they
 | 8 | `certificate.html?id=…` | Module and course certificates, checked against the learner's course records; anyone can verify by ID |
 | 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
 | 10 | `jobs.html` | Jobs ranked 60% skills, 25% path, 15% location, with the matched job pinned; **Close a skill gap**; resume tailoring with before and after for each change; apply; tracker (Saved, Applied, Interview, Offer) |
-| — | `personal-assessment.html` | Optional personal assessment, open to visitors and learners: 32 paired situations and 16 ranking sets, answered with buttons, then a written description of personality and behaviour. No score is shown or stored. Questions, descriptions and logic are in `js/personal.js` |
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
 | — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
@@ -49,7 +48,7 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 - **Lesson doubts** answer by quoting the most relevant parts of the lesson. Connect an AI tutor to answer in full sentences.
 - **Avatar video and live avatar** are shown as presenter + slide with the browser's voice. Connect the avatar video service to render real presenter video and live sessions.
 - **Jobs** are seeded listings with fictional company names. Plug in a live job feed with an API key.
-- **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The working-style items are the public-domain Mini-IPIP.
+- **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The "How you work" questions and descriptions are original and not yet validated with learners. The 32 pairs count towards the fit score; the 16 ranking sets only shape the written description. Personality is shown in words, never as a score.
 
 ## Adding student testimonials
 

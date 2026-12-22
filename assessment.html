@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Career-fit assessment · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220845">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220845">
-  <link rel="stylesheet" href="css/style.css?v=202612220845">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612220900">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612220900">
+  <link rel="stylesheet" href="css/style.css?v=202612220900">
 </head>
 <body>
   <header id="topbar"></header>
@@ -17,9 +17,10 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612220845"></script>
-  <script src="js/domains.js?v=202612220845"></script>
-  <script src="js/app.js?v=202612220845"></script>
+  <script src="js/data.js?v=202612220900"></script>
+  <script src="js/domains.js?v=202612220900"></script>
+  <script src="js/personal.js?v=202612220900"></script>
+  <script src="js/app.js?v=202612220900"></script>
   <script>
   // Visitors can start straight away; signed-in creators go to the studio.
   const signedIn = PP.currentUser();
@@ -28,11 +29,24 @@
   if (!signedIn || signedIn.role === "learner") {
     PP.renderChrome("");
     const D = PP.D, $ = PP.$, esc = PP.esc;
-    const SECTIONS = ["Consent", "Aptitude", "Working style", "Interests", "Work situations", "What you know", "Goals"];
+    const { PAIRS, SCALE, SETS, RANKS, LIKES } = window.PP_PERSONAL, HOW_N = PAIRS.length + SETS.length;
+    const SECTIONS = ["Consent", "Aptitude", "How you work", "Interests", "Work situations", "What you know", "Goals"];
     const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
-    const A = { aptitude: Array(6).fill(null), style: Array(20).fill(null), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
-    let step = 0, aptIndex = 0, timer = null;
+    const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null), sets: SETS.map(() => []), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
+    let step = 0, aptIndex = 0, howIndex = 0, timer = null, resumed = false;
     const isDemo = u.email === "priya.demo@provenpath.example";
+
+    // Unfinished answers are kept in this browser, so a refresh or a closed tab doesn't lose them.
+    const DRAFT_KEY = "pp.assessmentDraft", who = u.email || "guest";
+    const saveDraft = () => PP.write(DRAFT_KEY, { who, A, late, step, aptIndex, howIndex });
+    const clearDraft = () => PP.write(DRAFT_KEY, null);
+    const draft = PP.read(DRAFT_KEY, null);
+    if (draft && draft.who === who && draft.step > 0 && draft.A.pairs && draft.A.pairs.length === PAIRS.length && draft.A.interests.length === D.INTERESTS.length) {
+      Object.assign(A, draft.A); late.splice(0, late.length, ...draft.late); ({ step, aptIndex, howIndex } = draft); resumed = true;
+      if (u.guest) u.consent = A.consentAt;
+    }
+
+    $("#section").addEventListener("change", () => { if (step > 2) setTimeout(saveDraft); });
 
     function stepper() {
       $("#stepper").innerHTML = SECTIONS.map((s, i) => `<span class="${i === step ? "on" : i < step ? "done" : ""}">${i + 1}. ${s}</span>`).join("");
@@ -52,17 +66,19 @@
     }
     function fillDemo() {
       const d = PP.DEMO_ANSWERS;
-      ({ 1: () => { A.aptitude = [...d.aptitude]; aptIndex = 5; }, 2: () => A.style = [...d.style], 3: () => A.interests = [...d.interests],
+      ({ 1: () => { A.aptitude = [...d.aptitude]; aptIndex = 5; }, 2: () => { A.pairs = [...d.pairs]; A.sets = d.sets.map(s => [...s]); howIndex = HOW_N - 1; }, 3: () => A.interests = [...d.interests],
          4: () => A.situations = d.situations.map(r => [...r]), 5: () => A.baseline = [...d.baseline] }[step] || (() => {}))();
     }
 
     function render() {
       stepper(); window.scrollTo(0, 0);
+      if (step > 0) saveDraft();
+      if (resumed === "shown" && $("#resume-note")) $("#resume-note").remove();
       const el = $("#section");
       if (step === 0) {
         el.innerHTML = `<div class="eyebrow">Before you start</div><h1>Career-fit assessment</h1>
-          <p>About 10 minutes in six short sections. It helps you find the MBA career, from sales and marketing to finance, HR, operations, analytics, consulting and product, that suits you. It guides you; it never blocks you, and any path can still be chosen.</p>
-          <div class="note"><b>How your answers are used.</b> Aptitude, working style, interests and work situations are combined into a fit score for ${D.PATHS.length} roles across ${D.DOMAINS.length} career domains. The knowledge questions set your starting skill levels so you can skip what you already know. Nothing labels you: your report describes strengths in plain language.</div>
+          <p>About 20 minutes in six sections. It helps you find the MBA career, from sales and marketing to finance, HR, operations, analytics, consulting and product, that suits you. It guides you; it never blocks you, and any path can still be chosen.</p>
+          <div class="note"><b>How your answers are used.</b> Aptitude, how you work, interests and work situations are combined into a fit score for ${D.PATHS.length} roles across ${D.DOMAINS.length} career domains. The knowledge questions set your starting skill levels so you can skip what you already know. Nothing labels you: your report describes your strengths, personality and behaviour in plain language, without scoring your personality.</div>
           <div class="note" style="margin-top:10px"><b>Your data.</b> Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</div>
           <label class="check" style="margin-top:16px"><input type="checkbox" id="consent" ${u.consent ? "checked" : ""}> I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</label>
           ${nav("Start")}`;
@@ -82,15 +98,15 @@
         bindNav(() => document.querySelector("input[name=apt]:checked") || A.aptitude[aptIndex] != null ? "" : "Please choose an answer to continue.", advance);
         $("#prev").onclick = () => { clearInterval(timer); save(); if (aptIndex > 0) aptIndex--; else step--; render(); };
       }
-      else if (step === 2 || step === 3) {
-        const items = step === 2 ? D.STYLE : D.INTERESTS, key = step === 2 ? "style" : "interests", scale = step === 2 ? D.STYLE_SCALE : D.INTEREST_SCALE;
-        el.innerHTML = `<div class="eyebrow">${step === 2 ? "Working style · 20 statements" : `Interests · ${D.INTERESTS.length} activities`}</div>
-          <h2>${step === 2 ? "How accurately does each statement describe you?" : "How much would you like doing each of these?"}</h2>
-          <p class="muted">${step === 2 ? "Describe yourself as you generally are now, not as you wish to be." : "There are no right answers. Go with your first reaction."}</p>
-          ${items.map((it, i) => `<div class="q"><div class="q-title">${i + 1}. ${esc(it.t)}</div>${radio(key + i, scale, A[key][i] ? A[key][i] - 1 : null, "scale")}</div>`).join("")}
+      else if (step === 2) renderHow(el);
+      else if (step === 3) {
+        el.innerHTML = `<div class="eyebrow">Interests · ${D.INTERESTS.length} activities</div>
+          <h2>How much would you like doing each of these?</h2>
+          <p class="muted">There are no right answers. Go with your first reaction.</p>
+          ${D.INTERESTS.map((it, i) => `<div class="q"><div class="q-title">${i + 1}. ${esc(it.t)}</div>${radio("interests" + i, D.INTEREST_SCALE, A.interests[i] ? A.interests[i] - 1 : null, "scale")}</div>`).join("")}
           ${nav()}`;
-        el.addEventListener("change", e => { const m = e.target.name.match(/^(style|interests)(\d+)$/); if (m) A[m[1]][+m[2]] = Number(e.target.value) + 1; });
-        bindNav(() => A[key].some(v => v == null) ? `Please answer all ${items.length} items (${A[key].filter(v => v == null).length} left).` : "");
+        el.addEventListener("change", e => { const m = e.target.name.match(/^interests(\d+)$/); if (m) A.interests[+m[1]] = Number(e.target.value) + 1; });
+        bindNav(() => A.interests.some(v => v == null) ? `Please answer all ${D.INTERESTS.length} items (${A.interests.filter(v => v == null).length} left).` : "");
       }
       else if (step === 4) {
         el.innerHTML = `<div class="eyebrow">Work situations · ${D.SITUATIONS.length} scenarios</div><h2>Rank the responses from best (1) to worst (4)</h2>
@@ -137,6 +153,7 @@
         bindNav(() => $("#g-date").value ? "" : "Please pick a date.", () => {
           A.aptitudeLate = [...late];
           A.goals = { target: $("#g-target").value, hours: Number($("#g-hours").value) || 4, date: $("#g-date").value, lang: $("#g-lang").value, city: $("#g-city").value.trim() };
+          clearDraft();
           if (u.guest) { PP.savePending(A); PP.track("assessment_complete"); location.href = "login.html?mode=signup&unlock=1"; return; }
           const x = PP.currentUser();
           x.assessment = { ...A, at: new Date().toISOString() };
@@ -149,7 +166,48 @@
         });
       }
     }
+    // How you work: one situation at a time. First the A/B pairs, then sets of three statements to put in order.
+    function renderHow(el) {
+      const i = howIndex, pair = i < PAIRS.length, j = i - PAIRS.length;
+      const move = by => {
+        clearTimeout(timer);
+        if (i + by < 0) { step--; aptIndex = 5; } else if (i + by >= HOW_N) step++; else howIndex += by;
+        render();
+      };
+      const head = `<div class="eyebrow">How you work · question ${i + 1} of ${HOW_N}</div><div class="bar accent" style="margin:0 0 18px" aria-hidden="true"><span style="width:${i / HOW_N * 100}%"></span></div>`;
+      if (pair) {
+        const [situation, a, b] = PAIRS[i];
+        el.innerHTML = `${head}<h2>${esc(situation)}</h2><p class="muted">Which is closer to what you usually do? Answer for how you are now, not how you would like to be.</p>
+          <div class="pa-two"><div><b>A</b>${esc(a)}</div><div><b>B</b>${esc(b)}</div></div>
+          <div class="pa-five" role="group" aria-label="Your answer">${SCALE.map((t, k) => `<button class="pa-pick" id="s${k}" aria-pressed="${A.pairs[i] === k}">${t}</button>`).join("")}</div>${nav("Next")}`;
+        SCALE.forEach((_, k) => $("#s" + k).onclick = () => {
+          clearTimeout(timer); A.pairs[i] = k; saveDraft();
+          SCALE.forEach((_, n) => $("#s" + n).setAttribute("aria-pressed", n === k));
+          timer = setTimeout(() => move(1), 350);
+        });
+      } else {
+        const q = SETS[j], order = A.sets[j], words = j < 8 ? RANKS : LIKES;
+        const hint = order.length === 3 ? "Press any statement to change your order." : order.length ? "Now press the one that comes next." : j < 8 ? "Press the statement that is most like you." : "What would you like most from other people? Press it first.";
+        el.innerHTML = `${head}<h2>${esc(q[1])}</h2><p class="muted" aria-live="polite">${hint}</p>
+          <div class="pa-rank">${[0, 1, 2].map(k => { const p = order.indexOf(k); return `<button class="pa-pick p${p}" id="r${k}" aria-pressed="${p >= 0}"><span>${esc(q[k + 2])}</span><em>${p < 0 ? "" : words[p]}</em></button>`; }).join("")}</div>${nav(i === HOW_N - 1 ? "Continue" : "Next")}`;
+        // First press is the top choice, second the next one; the third statement then takes the last place.
+        [0, 1, 2].forEach(k => $("#r" + k).onclick = () => {
+          let o = order;
+          if (o.length === 3) o = [k]; else if (o.includes(k)) o = [];
+          else { o = [...o, k]; if (o.length === 2) o.push([0, 1, 2].find(x => !o.includes(x))); }
+          A.sets[j] = o; saveDraft(); renderHow(el); $("#r" + k).focus();
+        });
+      }
+      bindNav(() => (pair ? A.pairs[i] != null : A.sets[j].length === 3) ? "" : pair ? "Please choose an answer to continue." : "Please choose your first and second statements to continue.", () => move(1));
+      $("#prev").onclick = () => move(-1);
+    }
+    if (resumed) {
+      const note = document.createElement("div"); note.className = "note"; note.id = "resume-note"; note.style.marginBottom = "14px";
+      note.innerHTML = `We kept your earlier answers, so you can carry on. <button class="btn small" id="restart">Start again</button>`;
+      $("#section").before(note); $("#restart").onclick = () => { clearDraft(); location.reload(); };
+    }
     render();
+    if (resumed) resumed = "shown"; // the note goes away once they move on
   }
   </script>
 </body>

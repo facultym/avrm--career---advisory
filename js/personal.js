@@ -1,41 +1,49 @@
 /* ProvenPath — "How you work" section of the career-fit assessment: questions, descriptions and the logic behind them.
    Learners read a written description of their personality and behaviour, never a score for it. */
 (function () {
-// Pairs: situation, response A, response B. Themes repeat in the order of THEMES.
-// In questions 1-4, 9-12, 17-20, 25-28 response A is the theme's first side; in the others it is the second.
+// Pairs: situation, response A, response B. The five themes repeat in the order of THEMES.
+// Response A is the theme's first side in every other group of five (questions 1-5, 11-15, ...) and the second side in the rest.
 const PAIRS=[
 ["A case discussion has just opened.","I start talking, and my view takes shape as I go.","I work out my view, then speak."],
 ["I pick up a company's annual report.","I look at what the figures say about this year.","I look for hints of where the company is heading."],
 ["A teammate's section of our report is weak.","I point out what needs fixing and why.","I first find out how they are placed, then raise it."],
 ["A group assignment is due in three weeks.","I suggest fixing dates and tasks at the first meeting.","I start exploring, and fix dates as the work becomes clearer."],
+["A client criticises my work in front of others.","I stay even and deal with the points.","I feel it sharply and need a little time before I respond."],
 ["A full day of placement talks has ended.","I want an hour by myself before anything else.","I look for classmates to go over the day with."],
 ["I am learning a new tool or method.","I want the big idea before the steps.","I want to try the steps and let the idea follow."],
 ["Two candidates are close for a club post.","I think about how each would affect the team.","I rate both against the same criteria."],
 ["A meeting is ending without a decision.","I am comfortable leaving it open while more information comes in.","I want a decision, or a date for one."],
+["My exam results are due tomorrow.","They stay on my mind all evening.","I get on with my evening as usual."],
 ["I am stuck on an assignment.","I call someone and talk it through.","I stay with it on my own a while longer."],
 ["A classmate explains a business plan.","I first ask, “What have you tested so far?”","I first ask, “What could this grow into?”"],
 ["A friend wants advice on a job offer.","I begin with the pros and cons.","I begin with how they feel about it."],
 ["Exams are a week away.","I work to a timetable.","I go by what most needs attention that day."],
+["Three urgent requests arrive at once.","I take them one at a time without much fuss.","I feel the rush, and it pushes me to move fast."],
 ["A new project team meets for the first time.","I listen, and join in once I have a sense of the group.","I get the conversation moving."],
 ["I am back from a market visit.","I bring a hunch that connects the things I saw.","I bring careful notes of what I saw and heard."],
 ["My team is split on a choice.","I look for the option most people can live with.","I look for the option with the strongest case."],
 ["The project brief changes halfway through.","I enjoy reworking things as I go.","I want to re-plan properly before going on."],
+["My presentation goes wrong halfway through.","My heart races and I have to gather myself.","I pause, adjust and carry on."],
 ["A two-hour gap opens up between classes.","I head for wherever people are sitting together.","I find a quiet corner."],
 ["I am choosing a summer project.","I am drawn to a clear problem with data available.","I am drawn to an open question nobody has framed yet."],
 ["A rule works out harshly for one person.","I lean towards keeping the rule the same for everyone.","I lean towards making room for that person's situation."],
 ["Someone looks at my files and notes.","They find them sorted as I went along.","They find them waiting to be sorted when I need them."],
+["A customer raises their voice at me.","My own mood stays much the same.","Their mood gets to me, even if I don't show it."],
 ["I am preparing a presentation.","My best ideas come when I work alone.","My best ideas come when I bounce thoughts off others."],
 ["I have just heard a good guest lecture.","I value the new way of looking at the subject.","I value the examples I can use next week."],
 ["Someone gives me feedback.","I first notice how it was said and what it means between us.","I first notice whether the points hold up."],
 ["A client asks, “When will it be ready?”","I give a range and firm it up as work progresses.","I give a date and work back from it."],
+["An interview has gone badly.","I go over it in my mind for days.","I note what to change and let it go by evening."],
 ["I am at an industry networking evening.","I move around and have many short conversations.","I settle into one or two longer ones."],
 ["I am describing a customer to my team.","I report what they bought, said and did.","I explain what I think drives them."],
 ["A customer's complaint is only partly justified.","I first sort out which facts are right.","I first attend to the customer's frustration."],
 ["I have three tasks open at once.","I close one before opening the next.","I move between them as ideas come."],
+["A deadline is suddenly moved up by two days.","I settle quickly into the new timing.","I worry first, then get going."],
 ["My manager asks for views on a new process.","I send a written note after thinking it over.","I share my reactions in the meeting."],
 ["A process at work has run the same way for years.","I wonder what might replace it.","I look at which steps work and repair the rest."],
 ["I look back on a decision I am proud of.","It matters more that people felt respected.","It matters more that the reasoning was sound."],
-["I think about my first five years at work.","I want to keep several routes open.","I want one route with milestones."]];
+["I think about my first five years at work.","I want to keep several routes open.","I want one route with milestones."],
+["I am waiting for news I cannot influence.","I find it hard to think about anything else.","I put it aside until the news comes."]];
 const SCALE=["Much closer to\u00a0A","A little closer to\u00a0A","About equal","A little closer to\u00a0B","Much closer to\u00a0B"];
 // Ranking sets: theme order of the three statements (T taking part, L direction, C closeness), situation, statements.
 // The first eight are "what I tend to do", the last eight "what I like from other people".
@@ -70,7 +78,10 @@ const THEMES=[
  second:"You lean ~ more towards the effect on people than impartial reasoning. You notice how a decision will be felt, and you try to keep relationships whole. People tend to feel heard by you. Hard messages may be difficult to give, so plan the words beforehand."},
 {first:"You lean ~ more towards a settled plan than room to adapt. You like to know what is happening and when, and to finish what you start. Teams value your reliability. A sudden change may unsettle you, so leave some slack in your plans.",
  even:"You like some structure and some freedom. You can work to a plan and change it without much fuss. It helps to tell your team which parts you see as fixed and which are open.",
- second:"You lean ~ more towards room to adapt than a settled plan. You stay open to new information and tend to be at ease when things change. You are useful when a situation is still unclear. Others may want firmer dates from you than you would choose yourself."}];
+ second:"You lean ~ more towards room to adapt than a settled plan. You stay open to new information and tend to be at ease when things change. You are useful when a situation is still unclear. Others may want firmer dates from you than you would choose yourself."},
+{first:"You lean ~ more towards staying steady under pressure than feeling it strongly. Setbacks and sudden demands tend to pass without disturbing you much. People may look to you when things go wrong. Tell others when something matters to you, because calm can look like a lack of concern.",
+ even:"You stay steady in some pressured moments and feel others strongly. What is at stake probably makes the difference. Notice which situations unsettle you, so that you can prepare for them.",
+ second:"You lean ~ more towards feeling pressure strongly than staying steady under it. You care about how things turn out, and that can make you prepare well. A setback may stay with you for a while. A short pause, or a talk with someone you trust, can help before you respond."}];
 const DO={join:"and",lead:"More than anything else here, you ",
  T:["join in","You like to be where things are happening, and you bring others along with you. Groups often feel more complete with you in them.","Joining a group for its own sake matters less to you than taking the lead or building close bonds."],
  L:["take the lead","You suggest a way forward, divide the work and push for a decision. Groups tend to move faster with you in them.","You are less likely to take charge than to join in or build close bonds."],
@@ -88,12 +99,12 @@ const DIFF={
 
 // pairs: 0-4 (index in SCALE). Leaning per theme, from -16 (all second side) to 16 (all first side).
 function leanings(pairs){
-  return THEMES.map((_,k)=>pairs.reduce((sum,v,i)=>i%4===k?sum+(2-v)*(Math.floor(i/4)%2?-1:1):sum,0));
+  return THEMES.map((_,k)=>pairs.reduce((sum,v,i)=>i%THEMES.length===k?sum+(2-v)*(Math.floor(i/THEMES.length)%2?-1:1):sum,0));
 }
-// The four leanings as 0-100 factors for the fit calculation. Internal: show inWords(), not the number.
+// The leanings as 0-100 factors for the fit calculation. Internal: show inWords(), not the number.
 function factors(pairs){
-  const [talk,detail,reason,plan]=leanings(pairs),pct=x=>Math.round((x+16)/32*100);
-  return{outgoing:pct(talk),open:pct(-detail),agreeable:pct(-reason),organised:pct(plan)};
+  const [talk,detail,reason,plan,steady]=leanings(pairs),pct=x=>Math.round((x+16)/32*100);
+  return{outgoing:pct(talk),open:pct(-detail),agreeable:pct(-reason),organised:pct(plan),calm:pct(steady)};
 }
 function inWords(factor){
   const x=factor/100*32-16,gap=Math.round(Math.abs(x));
@@ -119,5 +130,5 @@ function describe(pairs,sets){
   return{work,people};
 }
 
-window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, FACTORS: ["outgoing", "open", "agreeable", "organised"], factors, inWords, describe };
+window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, FACTORS: ["outgoing", "open", "agreeable", "organised", "calm"], factors, inWords, describe };
 })();

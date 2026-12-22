@@ -648,12 +648,7 @@
     P("strat", "consulting", "Strategy Analyst", "Support leaders on growth, market entry and planning.", { strategy: .30, data: .15, logic: .20, verbal: .15, open: .20 }, ["con-found", "essentials"]),
     P("apm", "product", "Associate Product Manager", "Decide what to build next, with users, designers and engineers.", { strategy: .20, creative: .15, data: .15, logic: .15, helping: .15, open: .20 }, ["prod-found", "essentials"])
   ];
-  D.PATHS.forEach(p => {
-    p.track = p.tracks[0];
-    // The assessment no longer measures calm under pressure, so its share is spread over the role's other factors in proportion.
-    const { calm = 0, ...rest } = p.weights;
-    p.weights = Object.fromEntries(Object.entries(rest).map(([k, w]) => [k, w / (1 - calm)]));
-  });
+  D.PATHS.forEach(p => { p.track = p.tracks[0]; });
 
   // ---------- Jobs across domains (seeded, fictional company names) ----------
   const J = (id, title, company, city, path, partner, salary, skills, desc) => ({ id, title, company, city, path, partner, salary, skills, desc });

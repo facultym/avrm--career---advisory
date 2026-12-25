@@ -182,7 +182,7 @@ window.PP_HELP = (function () {
     x_abtest: T("An A/B test shows two versions to similar groups at the same time and compares results. It tells you whether a change caused the difference.",
       [["Control and variant", "The current version and the new one."], ["Statistical significance", "How unlikely a result this large would be if the change had no effect."], ["Sample size", "How many people you need before the result can be trusted."]],
       "Version B wins after one day with 40 visitors. Would you switch?",
-      read("A refresher on A/B testing", "Harvard Business Review", "https://hbr.org/2017/06/a-refresher-on-ab-testing"), watch("What is Statistical Significance in an A/B Experiment?", "cpCTxxPFBZI"), listen("The Experimentation Edge", "The Experimentation Edge", 1879839422), "A/B testing and growth experiments"),
+      read("How to do A/B testing: 15 steps", "HubSpot", "https://blog.hubspot.com/marketing/how-to-do-a-b-testing"), watch("What is Statistical Significance in an A/B Experiment?", "cpCTxxPFBZI"), listen("The Experimentation Edge", "The Experimentation Edge", 1879839422), "A/B testing and growth experiments"),
 
     // ---------- Finance ----------
     fin_statements: T("Three statements tell a company's story: profit over a period, what it owns and owes on a date, and where cash came from and went.",
@@ -224,7 +224,7 @@ window.PP_HELP = (function () {
     bfsi_compliance: T("Compliance keeps the institution within the law. Knowing the customer, and noticing unusual money movement, is everyone's job in a bank.",
       [["KYC", "Know your customer: confirming identity and address."], ["AML", "Anti-money laundering: spotting and reporting suspicious money."], ["Enhanced due diligence", "Extra checks for higher-risk customers."]],
       "A new account receives many small deposits, then one large withdrawal. What do you do?",
-      read("Questions and answers on KYC", "Reserve Bank of India", "https://www.rbi.org.in/commonman/English/Scripts/FAQs.aspx?Id=3782"), watch("Know Your Customer (KYC): AML Explained", "hqbEkNOhgjM"), listen("AML Conversations", "AML Conversations", 1333577622)),
+      read("What is KYC and how to do KYC verification", "ClearTax", "https://cleartax.in/s/what-is-kyc"), watch("Know Your Customer (KYC): AML Explained", "hqbEkNOhgjM"), listen("AML Conversations", "AML Conversations", 1333577622)),
     x_ma: T("Investment bankers help companies raise money, buy others or sell themselves. The analyst builds the numbers and the documents behind each step.",
       [["Due diligence", "Checking a company's finances, law and business before a deal."], ["Synergy", "Extra value two companies create together."], ["LBO", "Leveraged buyout: buying a company mostly with borrowed money."]],
       "Can you list the steps from first contact to closing a sale of a company?",
@@ -232,7 +232,7 @@ window.PP_HELP = (function () {
     x_audit: T("An auditor gathers evidence to say whether accounts give a true and fair view. Effort goes where a mistake would matter most.",
       [["Materiality", "How large an error must be to change a reader's decision."], ["Internal control", "A check inside the company, such as two people approving payments."], ["Audit evidence", "Documents, confirmations and counts that support a conclusion."]],
       "How would you check that the stock in the balance sheet really exists?",
-      read("Risk assessment and internal control", "ICAI", "https://resource.cdn.icai.org/81601bos65800-cp3.pdf"), watch("The Audit Process", "cODdJvE1RCE"), listen("All Things Internal Audit", "All Things Internal Audit", 1649563473), "Audit process and internal control"),
+      read("Internal controls: overview, components and limitations", "Corporate Finance Institute", "https://corporatefinanceinstitute.com/resources/accounting/internal-controls/"), watch("The Audit Process", "cODdJvE1RCE"), listen("All Things Internal Audit", "All Things Internal Audit", 1649563473), "Audit process and internal control"),
 
     // ---------- Human resources ----------
     hr_talent: T("Hiring well starts with knowing exactly what the job needs. Then you attract, screen, interview fairly and close quickly.",
@@ -348,7 +348,7 @@ window.PP_HELP = (function () {
     ess_comm: T("Clear communication means knowing your listener, making one point at a time and checking you were understood.",
       [["Structure", "What, so what, now what: a simple order for any answer."], ["Active listening", "Repeating back what you heard before you reply."], ["Tone", "How the message feels, which people notice before the words."]],
       "Can you explain your specialisation to a school student in 30 seconds?",
-      read("Effective business communication", "University of Minnesota", "https://open.lib.umn.edu/businesscommunication/part/chapter-1-effective-business-communication/"), watch("Think Fast, Talk Smart: Communication Techniques", "HAnw168huqA"), listen("Think Fast Talk Smart", "Think Fast Talk Smart", 1494989268))
+      read("Effective business communication", "Business Communication for Success", "https://saylordotorg.github.io/text_business-communication-for-success/s05-effective-business-communicati.html"), watch("Think Fast, Talk Smart: Communication Techniques", "HAnw168huqA"), listen("Think Fast Talk Smart", "Think Fast Talk Smart", 1494989268))
   };
 
   // Everyday words students use for a topic that its own text doesn't contain. Matched as whole phrases.

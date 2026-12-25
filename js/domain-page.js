@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260550", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260615", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
 

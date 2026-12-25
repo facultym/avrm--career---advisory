@@ -36,6 +36,10 @@
 }
 @media print {
   @page { size: A4; margin: 12mm; }
-  .inv { border: 0; padding: 0; max-width: none; }
+  .inv { border: 0; padding: 0; max-width: none; font-size: 13px; line-height: 1.4; }
+  .inv h3 { margin: 12px 0 4px; }
+  .inv-top { padding-bottom: 12px; }
+  .inv th, .inv td { padding: 5px 10px; font-size: 13px; }
+  .inv tr, .inv-sign { break-inside: avoid; }
   .wrap { max-width: none; padding: 0; }
 }

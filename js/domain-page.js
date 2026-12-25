@@ -42,7 +42,7 @@
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow" style="color:#e9b949"><a href="index.html#tracks" style="color:inherit">Career areas</a> · ${esc(dm.title)}</div>
-      <h1>Careers in ${esc(dm.title.toLowerCase())}</h1>
+      <h1>Careers in ${esc(dm.title)}</h1>
       <p class="lead">${esc(dm.blurb)} Find out whether it suits you, learn what employers ask for, and apply with proof of skill.</p>
       <div class="row">${cta}<a class="btn" href="#roles">See the roles</a></div>
     </div>
@@ -97,7 +97,7 @@
   ${jobs.length ? `<section class="section alt">
     <div class="wrap">
       <div class="eyebrow">Where it leads</div>
-      <h2>Sample jobs in ${esc(dm.title.toLowerCase())}</h2>
+      <h2>Sample jobs in ${esc(dm.title)}</h2>
       <p class="muted">Examples of the jobs ProvenPath prepares you for. Company names are illustrative: we're onboarding hiring partners now.</p>
       <div class="grid three" style="margin-top:16px">
         ${jobs.map(j => jobCard(j, true)).join("")}
@@ -120,6 +120,24 @@
   </section>
   <div id="role-jobs"></div>`;
 
+  // Headings in title case (Dr's request): each main word starts with a capital; other letters are left as written.
+  const SMALL = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"]);
+  function titleCase(root) {
+    root.querySelectorAll("h1, h2, h3, .course-meta > b").forEach(h => {
+      const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let first = true, n, last = null;
+      while ((n = walker.nextNode())) {
+        n.nodeValue = n.nodeValue.replace(/[A-Za-z\u00C0-\u024F][\w'’\u00C0-\u024F]*/g, w => {
+          const out = (first || !SMALL.has(w.toLowerCase())) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+          first = false; return out;
+        });
+        last = n;
+      }
+      // The last word is always capitalised ("Roles You Can Aim For").
+      if (last) last.nodeValue = last.nodeValue.replace(/\b([a-z])([a-z]*)(\W*)$/, (m, a, b, c) => SMALL.has(a + b) ? a.toUpperCase() + b + c : m);
+    });
+  }
+  titleCase($("#app"));
+
   // Each role opens its own sample jobs in a pop-up, so learners don't lose track of the role.
   const box = $("#role-jobs");
   let lastButton = null;
@@ -133,6 +151,7 @@
       <h3 style="margin-top:14px">Sample job${js.length === 1 ? "" : "s"} for this role</h3>
       <div class="grid" style="gap:12px">${js.map(j => jobCard(j, false)).join("")}</div>
       <p class="muted" style="margin-top:12px"><small>Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
+    titleCase(box);
     box.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeJobs(); }));
     history.replaceState(null, "", "#jobs-" + id);
     const btn = box.querySelector("button[data-close]"); if (btn) btn.focus();

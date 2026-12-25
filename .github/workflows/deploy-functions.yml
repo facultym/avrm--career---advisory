@@ -36,3 +36,4 @@ jobs:
           supabase secrets set --remote="$PROJECT_REF" --yes "$@"
       - name: Deploy every function
         run: supabase functions deploy --remote="$PROJECT_REF" --use-api --no-verify-jwt --yes
+# Settings reloaded 2026-12-25T12:02:30Z

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · ProvenPath</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251600">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251600">
-  <link rel="stylesheet" href="css/style.css?v=202612251600">
-  <link rel="stylesheet" href="css/trail.css?v=202612251600">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251545">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251545">
+  <link rel="stylesheet" href="css/style.css?v=202612251545">
+  <link rel="stylesheet" href="css/trail.css?v=202612251545">
 </head>
 <body>
   <header id="topbar"></header>
@@ -41,6 +41,17 @@
           <label for="si-pass">Password</label><input id="si-pass" type="password" required autocomplete="current-password">
           <div class="error" id="si-err"></div>
           <button class="btn primary lg" style="width:100%;margin-top:16px">Sign in</button>
+          <p class="hidden" id="forgot-link" style="margin-top:12px;text-align:center"><button type="button" class="btn small ghost" id="forgot-open">Forgot password?</button></p>
+        </form>
+
+        <form id="forgot" class="hidden">
+          <h2>Reset your password</h2>
+          <p class="muted">Enter the email you signed up with. We'll send you a link to set a new password.</p>
+          <label for="fp-email">Email</label><input id="fp-email" type="email" required autocomplete="email">
+          <div class="error" id="fp-err"></div>
+          <div class="note hidden" id="fp-ok" style="margin-top:12px">If an account uses that email, a reset link is on its way. It can take a few minutes; check your spam folder too.</div>
+          <button class="btn primary lg" style="width:100%;margin-top:16px" id="fp-send">Send reset link</button>
+          <p style="margin-top:12px;text-align:center"><button type="button" class="btn small ghost" id="forgot-back">Back to sign in</button></p>
         </form>
 
         <div id="demo-box" class="hidden">
@@ -55,26 +66,47 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612251600"></script>
-  <script src="js/domains.js?v=202612251600"></script>
-  <script src="js/personal.js?v=202612251600"></script>
-  <script src="js/app.js?v=202612252100"></script>
-  <script src="js/scene.js?v=202612251600"></script>
+  <script src="js/data.js?v=202612251545"></script>
+  <script src="js/domains.js?v=202612251545"></script>
+  <script src="js/personal.js?v=202612251545"></script>
+  <script src="js/config.js?v=202612251545"></script>
+  <script src="js/app.js?v=202612251545"></script>
+  <script src="js/cloud.js?v=202612251545"></script>
+  <script src="js/scene.js?v=202612251545"></script>
   <script>
     PP.renderChrome("");
     const p = PP.params();
-    const nextUrl = u => p.get("next") && u.role === "learner" && PP.nextStep(u) === "dashboard.html" ? p.get("next") : PP.nextStep(u);
+    // Only pages of this site may be named in ?next=.
+    const next = /^[a-z0-9-]+\.html([?#][^:]*)?$/i.test(p.get("next") || "") ? p.get("next") : null;
+    // Someone who chose a plan goes straight back to pay; otherwise "next" waits until onboarding is done.
+    const nextUrl = u => next && u.role === "learner" && (next.startsWith("pricing.html") || PP.nextStep(u) === "dashboard.html") ? next : PP.nextStep(u);
     const existing = PP.currentUser();
-    if (existing) location.replace(PP.nextStep(existing));
+    // With online accounts on, a browser-only account can still open sign-up, to move itself online.
+    const moving = existing && PP.resetPassword && p.get("mode") === "signup";
+    if (existing && !moving) location.replace(nextUrl(existing));
 
     function setMode(m) {
       PP.$$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
       PP.$("#signup").classList.toggle("hidden", m !== "signup");
       PP.$("#signin").classList.toggle("hidden", m !== "signin");
+      PP.$("#forgot").classList.toggle("hidden", m !== "forgot");
     }
+    // "Forgot password?" works only with online accounts; browser-only accounts have no email to reset through.
+    if (PP.resetPassword && window.PP_CONFIG.emailReady) PP.$("#forgot-link").classList.remove("hidden");
+    PP.$("#forgot-open").onclick = () => { PP.$("#fp-email").value = PP.$("#si-email").value; setMode("forgot"); PP.$("#fp-email").focus(); };
+    PP.$("#forgot-back").onclick = () => setMode("signin");
+    PP.$("#forgot").onsubmit = async e => {
+      e.preventDefault(); PP.$("#fp-err").textContent = "";
+      const btn = PP.$("#fp-send"); btn.disabled = true;
+      try { await PP.resetPassword(PP.$("#fp-email").value); PP.$("#fp-ok").classList.remove("hidden"); }
+      catch (err) { PP.$("#fp-err").textContent = err.message; }
+      finally { setTimeout(() => { btn.disabled = false; }, 30000); }
+    };
     PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
     setMode(p.get("mode") === "signup" ? "signup" : "signin");
+    if (moving) { PP.$("#su-name").value = existing.name || ""; PP.$("#su-email").value = existing.email; PP.$("#su-pass").focus(); }
     if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
+    if (p.get("reset") === "1") PP.$("#si-err").innerHTML = '<span style="color:var(--green, #1d7a4f)">Password changed. Sign in with your new password.</span>';
     if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");
     if (p.get("unlock") && PP.hasPending()) {
       // They have just finished the assessment: keep the sunrise behind the form.
@@ -89,11 +121,18 @@
       try {
         const u = await PP.signUp({
           role: PP.$('input[name=role]:checked').value, name: PP.$("#su-name").value.trim(), email: PP.$("#su-email").value,
-          password: PP.$("#su-pass").value
+          password: PP.$("#su-pass").value,
+          // The confirmation email brings them back to sign in here, and on to where they were going.
+          redirectTo: new URL("login.html?mode=signin" + (next ? "&next=" + encodeURIComponent(next) : ""), location.href).href
         });
         PP.track("sign_up", { method: "email" });
-        location.href = PP.nextStep(PP.claimPending(u));
-      } catch (err) { PP.$("#su-err").textContent = err.message; }
+        location.href = nextUrl(PP.claimPending(u));
+      } catch (err) {
+        if (/^Almost there/.test(err.message)) { // not an error: the account is made and waits for the email link
+          PP.$("#si-email").value = PP.$("#su-email").value; setMode("signin");
+          PP.$("#si-err").innerHTML = `<span style="color:var(--green, #1d7a4f)">${PP.esc(err.message)}</span>`;
+        } else PP.$("#su-err").textContent = err.message;
+      }
     };
     PP.$("#signin").onsubmit = async e => {
       e.preventDefault();

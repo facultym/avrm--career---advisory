@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set a new password · ProvenPath</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251545">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251545">
+  <link rel="stylesheet" href="css/style.css?v=202612251545">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main>
+    <div class="wrap">
+      <div class="card auth">
+        <form id="reset" class="hidden">
+          <h2>Set a new password</h2>
+          <label for="np-pass">New password</label><input id="np-pass" type="password" required minlength="8" autocomplete="new-password">
+          <label for="np-pass2">Type it again</label><input id="np-pass2" type="password" required minlength="8" autocomplete="new-password">
+          <div class="error" id="np-err"></div>
+          <button class="btn primary lg" style="width:100%;margin-top:16px">Save new password</button>
+        </form>
+        <div id="np-wait"><h2>Checking your link…</h2></div>
+        <div id="np-bad" class="hidden">
+          <h2>This link has expired</h2>
+          <p class="muted">Reset links work once and only for a short time. Ask for a new one from the sign-in page.</p>
+          <a class="btn primary" href="login.html">Go to sign in</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251545"></script>
+  <script src="js/domains.js?v=202612251545"></script>
+  <script src="js/config.js?v=202612251545"></script>
+  <script src="js/app.js?v=202612251545"></script>
+  <script src="js/cloud.js?v=202612251545"></script>
+  <script>
+    PP.renderChrome("");
+    (async () => {
+      const show = id => ["reset", "np-wait", "np-bad"].forEach(x => PP.$("#" + x).classList.toggle("hidden", x !== id));
+      if (!PP.recoverySession) { show("np-bad"); return; }
+      const session = await PP.recoverySession();
+      if (!session) { show("np-bad"); return; }
+      show("reset");
+      PP.$("#reset").onsubmit = async e => {
+        e.preventDefault();
+        const a = PP.$("#np-pass").value, b = PP.$("#np-pass2").value;
+        if (a !== b) { PP.$("#np-err").textContent = "The two passwords don't match."; return; }
+        try {
+          await PP.updatePassword(a);
+          await PP.signOut();
+          location.replace("login.html?reset=1");
+        } catch (err) { PP.$("#np-err").textContent = err.message; }
+      };
+    })();
+  </script>
+</body>
+</html>

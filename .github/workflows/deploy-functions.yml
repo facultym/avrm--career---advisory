@@ -1,0 +1,45 @@
+# Deploys the Supabase Edge Functions whenever they change (or this file changes), so nobody needs the Supabase CLI.
+# Needs, in GitHub → Settings → Secrets and variables → Actions:
+#   secret   SUPABASE_ACCESS_TOKEN  (a personal access token from supabase.com → Account → Access tokens)
+#   variable SUPABASE_PROJECT_REF   (the id in the project URL, https://<ref>.supabase.co)
+# Optional variables, copied into the functions' settings: RAZORPAY_KEY_ID, RAZORPAY_PLAN_MONTHLY,
+# RAZORPAY_PLAN_ANNUAL. The Razorpay Key Secret and webhook secret are never stored here: the owner
+# enters them in Supabase → Edge Functions → Secrets.
+name: Deploy Supabase functions
+
+on:
+  push:
+    branches: [main, claude/subscription-payments-1797841362, claude/payments-test]
+    paths: ["supabase/functions/**", "supabase/config.toml", ".github/workflows/deploy-functions.yml"]
+  workflow_dispatch:
+
+concurrency: deploy-functions
+
+jobs:
+  deploy:
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Settings that are not secret
+        # Values come in through env so the log never shows them.
+        env:
+          KEY_ID: ${{ vars.RAZORPAY_KEY_ID }}
+          # Public Key Id of the Razorpay test account (company KYC account). Used unless the variable above holds a live Key Id.
+          DEFAULT_KEY_ID: rzp_test_UGIyWAaGMnQloK
+          PLAN_MONTHLY: ${{ vars.RAZORPAY_PLAN_MONTHLY }}
+          PLAN_ANNUAL: ${{ vars.RAZORPAY_PLAN_ANNUAL }}
+        run: |
+          set -- SITE_ORIGINS=https://provenpath.co.in,https://www.provenpath.co.in
+          case "$KEY_ID" in rzp_live_*) set -- "$@" "RAZORPAY_KEY_ID=$KEY_ID" ;; *) set -- "$@" "RAZORPAY_KEY_ID=$DEFAULT_KEY_ID" ;; esac
+          [ -n "$PLAN_MONTHLY" ] && set -- "$@" "RAZORPAY_PLAN_MONTHLY=$PLAN_MONTHLY"
+          [ -n "$PLAN_ANNUAL" ] && set -- "$@" "RAZORPAY_PLAN_ANNUAL=$PLAN_ANNUAL"
+          supabase secrets set --remote="$PROJECT_REF" --yes "$@" > /dev/null
+      - name: Deploy every function
+        run: supabase functions deploy --remote="$PROJECT_REF" --use-api --no-verify-jwt --yes

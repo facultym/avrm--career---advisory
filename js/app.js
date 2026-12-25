@@ -216,7 +216,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612251545" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612251600" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -235,7 +235,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612251545" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612251545" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612251600" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612251600" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
@@ -483,6 +483,44 @@
     situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
     baseline: [1, 1, 0, 1, 0, 0]
   };
+
+  // ---------- headings in title case (Dr's request, 2026-12-25) ----------
+  // Each main word of a heading starts with a capital; small words stay lower case unless first or last.
+  // Other letters are left as written, so "HRBP" or "L&D" are untouched. The assessment walk (#stage) keeps its sentences.
+  const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "per", "the", "to", "vs", "via", "with"]);
+  function titleText(str) {
+    const words = []; str.replace(/[A-Za-z\u00C0-\u024F][\w'’\u00C0-\u024F]*/g, (w, i) => words.push(i));
+    let k = 0;
+    return str.replace(/[A-Za-z\u00C0-\u024F][\w'’\u00C0-\u024F]*/g, w => {
+      const edge = k === 0 || k === words.length - 1; k++;
+      return edge || !SMALL_WORDS.has(w.toLowerCase()) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    });
+  }
+  const HEADINGS = "h1, h2, h3, h4, .course-meta > b";
+  function titleCaseEl(h) {
+    if (h.closest("#stage, [data-plain]")) return;
+    const nodes = []; const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walker.nextNode())) if (n.nodeValue.trim()) nodes.push(n);
+    if (!nodes.length) return;
+    const joined = nodes.map(x => x.nodeValue).join("\u0000"), out = titleText(joined).split("\u0000");
+    nodes.forEach((x, i) => { if (x.nodeValue !== out[i]) x.nodeValue = out[i]; });
+  }
+  function titleCaseIn(root) {
+    if (root.nodeType === 3) { const h = root.parentElement && root.parentElement.closest(HEADINGS); if (h) titleCaseEl(h); return; }
+    if (root.nodeType !== 1) return;
+    if (root.matches(HEADINGS)) titleCaseEl(root);
+    root.querySelectorAll(HEADINGS).forEach(titleCaseEl);
+  }
+  function titleCaseDoc() {
+    const t = document.title, parts = t.split(" · ");
+    const fixed = parts.map(titleText).join(" · ");
+    if (fixed !== t) document.title = fixed;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(titleCaseIn)); titleCaseDoc(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => { titleCaseIn(document.body); titleCaseDoc(); });
+  }
 
   window.PP = {
     D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,

@@ -12,7 +12,7 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 1. Sign up at razorpay.com as AVRM Career Advisory and complete activation (KYC). This needs the business PAN, a bank account and address proof.
 2. Ask Razorpay support to enable **Subscriptions** on the account, if it is not on already.
 3. Start in **Test mode** (toggle at the top of the dashboard).
-4. **Subscriptions → Plans → Create plan**, twice:
+4. **Subscriptions → Plans → Create plan**, once per paid option. Wait until the prices and pricing model are final: the site currently shows placeholder monthly and yearly plans. For example:
    - Monthly: billing every 1 month, amount as on the pricing page (example ₹499).
    - Yearly: billing every 12 months (example ₹3,999).
    Note each plan id (`plan_...`).
@@ -28,9 +28,11 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 2. **SQL editor**: run `supabase/migrations/0001_accounts_and_subscriptions.sql` from this repository.
 3. **Authentication → URL configuration**: Site URL `https://provenpath.co.in`. Add `https://www.provenpath.co.in` to the redirect URLs.
 4. **Authentication → Emails**: optionally change the sender name to ProvenPath.
-5. **Project settings → API**: note the Project URL and the `anon` public key.
+5. **Project settings → API keys**: note the Project URL and the **publishable** key (`sb_publishable_...`). Older projects show a legacy `anon` key instead, which works the same way. Never copy the **secret** key (`sb_secret_...`) or the legacy `service_role` key anywhere: the server functions get it from Supabase automatically.
 
 ## 3. Deploy the server functions
+
+The secret values (Razorpay Key Secret and webhook secret) can be entered by the owner in the Supabase dashboard under **Edge Functions → Secrets**, so they never pass through chat or this repository. The same names as below are used. The CLI commands below do the same thing for whoever deploys the functions.
 
 With the Supabase CLI, logged in to the project:
 
@@ -43,19 +45,21 @@ supabase secrets set \
   RAZORPAY_PLAN_MONTHLY=plan_... \
   RAZORPAY_PLAN_ANNUAL=plan_... \
   SITE_ORIGINS=https://provenpath.co.in,https://www.provenpath.co.in
-supabase functions deploy create-subscription
-supabase functions deploy verify-payment
-supabase functions deploy cancel-subscription
-supabase functions deploy delete-account
+supabase functions deploy create-subscription --no-verify-jwt
+supabase functions deploy verify-payment --no-verify-jwt
+supabase functions deploy cancel-subscription --no-verify-jwt
+supabase functions deploy delete-account --no-verify-jwt
 supabase functions deploy razorpay-webhook --no-verify-jwt
 ```
+
+`--no-verify-jwt` is needed because projects created since late 2025 use the newer API keys, which Supabase's built-in JWT check does not accept. Each function checks the signed-in learner itself (and the webhook checks Razorpay's signature), so nothing is left open.
 
 ## 4. Point the site at them
 
 In `js/config.js` set:
 
 - `supabaseUrl`: the Project URL
-- `supabaseAnonKey`: the anon public key
+- `supabaseAnonKey`: the publishable key (or the legacy anon key). It is safe to publish.
 - `payments.plans`: the prices shown on the site, matching the Razorpay plans
 
 Leave `payments.paywall` as `false` for now. Merge to `main`; the site updates in a few minutes.

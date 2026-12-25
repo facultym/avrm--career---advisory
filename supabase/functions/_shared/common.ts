@@ -21,14 +21,24 @@ export function cors(req: Request): Record<string, string> {
 export const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 
+// Supabase gives functions either the newer keys (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, JSON with a
+// "default" entry) or the legacy ones (SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY), depending on the project.
+function projectKey(newName: string, legacyName: string): string {
+  const named = Deno.env.get(newName);
+  if (named) { try { const k = JSON.parse(named).default; if (k) return k; } catch (_) { /* fall through */ } }
+  return env(legacyName);
+}
+const secretKey = () => projectKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
+const publicKey = () => projectKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
+
 export const admin = (): SupabaseClient =>
-  createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  createClient(env("SUPABASE_URL"), secretKey(), { auth: { persistSession: false } });
 
 // The signed-in learner making the request, or null.
 export async function caller(req: Request): Promise<User | null> {
   const auth = req.headers.get("Authorization");
   if (!auth) return null;
-  const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
+  const sb = createClient(env("SUPABASE_URL"), publicKey(), {
     global: { headers: { Authorization: auth } }, auth: { persistSession: false },
   });
   const { data } = await sb.auth.getUser();

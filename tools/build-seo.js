@@ -22,7 +22,7 @@ const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
 const organization = {
   "@type": "EducationalOrganization", "@id": ORG, name: "ProvenPath", alternateName: "ProvenPath by AVRM Career Advisory", url: SITE,
   logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath.jpg",
-  description: "A career-development programme for MBA students and early-career professionals in India: a free career-fit assessment, courses and job preparation.",
+  description: "A career-development programme for students and early-career professionals in India: a free career-fit assessment, courses and job preparation.",
   parentOrganization: { "@type": "Organization", name: "AVRM Career Advisory" }, founder: { "@id": PERSON },
   email: "handhold@provenpath.co.in", telephone: "+91-98860-40649",
   address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN"
@@ -138,7 +138,7 @@ const server = http.createServer((q, r) => {
 
 > ${home.description}
 
-ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
+ProvenPath (provenpath.co.in) is for students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
 
 ## Main pages
 

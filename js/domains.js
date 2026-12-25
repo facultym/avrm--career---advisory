@@ -79,7 +79,7 @@
 
   // ---------- Tracks (courses), each in a domain ----------
   D.TRACKS = [
-    { id: "essentials", domain: "all", title: "Career Essentials", status: "live", blurb: "Resume, interviews and business communication: what every MBA role asks for." },
+    { id: "essentials", domain: "all", title: "Career Essentials", status: "live", blurb: "Resume, interviews and business communication: what every role asks for." },
     { id: "selling", domain: "sales", title: "Selling Skills", status: "live", blurb: "Consultative, relationship-based selling: why people buy, prospecting and persuasion, presenting to different customers, handling objections, closing and demonstrations." },
     { id: "distribution", domain: "sales", title: "Distribution Management", status: "live", blurb: "Channel structure and design, selecting channel partners, channel pricing, beat plans and SKU management, and evaluating channel performance, for FMCG, IT, durables, apparel and banking." },
     { id: "enterprise", domain: "sales", title: "Enterprise Sales", status: "live", blurb: "Technology and SaaS sales: solution selling, ICPs and pre-sales discovery, demos, technical objections and RFPs, multi-stakeholder deals and the sales tech stack." },

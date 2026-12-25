@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260550", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260610", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
 
@@ -33,13 +33,13 @@
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const liveTracks = tracks.filter(t => PP.trackStatus(t.id) === "live");
   const questions = [
-    [`What ${dm.title} jobs can I get after an MBA?`, `ProvenPath covers ${roles.length} ${dm.title} roles: ${roles.map(r => r.title).join("; ")}.`],
+    [`What ${dm.title} jobs can I prepare for?`, `ProvenPath covers ${roles.length} ${dm.title} roles: ${roles.map(r => r.title).join("; ")}.`],
     [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The free ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
     [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials. They are free during beta.`]
   ];
   const others = D.DOMAINS.filter(d => d.id !== id);
 
-  document.title = `${dm.title} Careers for MBA Students · ProvenPath`;
+  document.title = `${dm.title} Careers in India · ProvenPath`;
 
   const u = PP.currentUser();
   const cta = u && u.role === "learner"

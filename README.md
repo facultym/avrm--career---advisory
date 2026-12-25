@@ -73,6 +73,14 @@ The site is static, so GitHub Pages can host it for free from this public reposi
    - One `CNAME` record for `www` pointing to `facultym.github.io`
 4. Back in **Settings → Pages**, enter `provenpath.co.in` as the custom domain if it isn't already shown. Once DNS has spread (minutes to a few hours), tick **Enforce HTTPS**.
 
+## Search engines and AI assistants
+
+Most AI crawlers don't run JavaScript, so `tools/build-seo.js` saves what each public page's scripts write into the page's own HTML. It also writes the share-preview tags, structured data, `sitemap.xml` and `llms.txt`.
+
+After changing `js/data.js`, `js/domains.js` or any public page, run `node tools/build-seo.js` and commit the result. Don't edit anything between `<!--pre-->` or `<!-- seo:start -->` markers by hand. After a merge conflict inside those markers, take either side and run it again. A new public page has to be added to `PAGES` in that file. Pages that need sign-in stay `noindex`.
+
+`courses.html` is the public list of courses (`catalogue.html` is for signed-in learners). `faq.html` answers common questions: keep its answers true when prices, courses or hiring partners change.
+
 ## Career domains
 
 `js/domains.js` (loaded after `js/data.js`) holds the domain layer: 9 domains, 21 roles (paths) with fit weights, the skills for each domain, a foundation course per domain plus Career Essentials (resume, interviews, communication), 24 sample jobs with fictional companies, and the broader assessment (18 interests, 6 knowledge questions). A learner's plan is their domain's foundation course, then Career Essentials, plus one lesson for any skill their matched job asks for that those courses don't teach. All lesson and quiz text in it is a draft for review before launch.

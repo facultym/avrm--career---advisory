@@ -35,13 +35,18 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   // ---------- analytics (off until IDs are set) ----------
-  // Google Tag Manager container (GA4 and other tags are set up inside GTM). ga4/metaPixel load directly only if set and GTM isn't used for them.
+  // The Tag Manager container already carries the Google Analytics property (G-MBN5W4ZXEG), so leave ga4 null or visits count twice.
+  // ga4/metaPixel load directly only if set and GTM isn't used for them.
   const ANALYTICS = { gtm: "GTM-5TGRWSF8", ga4: null, metaPixel: null };
   (function loadAnalytics() {
     if (typeof document === "undefined") return;
+    // Only the live site is counted: not previews, local copies or the /test/ copy.
+    if (!/(^|\.)provenpath\.co\.in$/.test(location.hostname) || location.pathname.startsWith("/test/")) return;
     if (ANALYTICS.gtm) {
       window.dataLayer = window.dataLayer || []; window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(ANALYTICS.gtm); document.head.appendChild(g);
+      // Analytics inside the container only picks up events sent in gtag's form, not plain { event } objects.
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     }
     if (ANALYTICS.ga4) {
       const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS.ga4); document.head.appendChild(s);
@@ -56,7 +61,6 @@
   // Sends an event to whichever analytics are switched on. sign_up maps to Meta's CompleteRegistration.
   function track(name, params = {}) {
     try {
-      if (ANALYTICS.gtm && window.dataLayer) window.dataLayer.push({ event: name, ...params });
       if (window.gtag) window.gtag("event", name, params);
       if (window.fbq) window.fbq(name === "sign_up" ? "track" : "trackCustom", name === "sign_up" ? "CompleteRegistration" : name, params);
     } catch (e) { /* analytics must never break the page */ }
@@ -236,7 +240,7 @@
     if (foot) {
       foot.className = "site";
       foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612251600" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612251600" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 

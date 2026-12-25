@@ -1,4 +1,4 @@
-/* ProvenPath — the library of The Wellspring, the study resources page: what a student needs to understand for each topic, with outside material to read, watch and hear.
+/* ProvenPath — the library of The Wellspring, the study service: what a student needs to understand for each topic, with outside material to read, watch and hear.
    TOPICS: the site's own skills (same ids as SKILLS in data.js / domains.js) plus extra topics (ids starting "x_") that a role needs and no course covers yet.
      idea = the topic in plain words · terms = words to know · ask = a question to test yourself · read / watch / listen = one outside source each
    ROLES: the topics for each role, in the order to study them. Every role in D.PATHS needs an entry (tools/check-help.js checks this).

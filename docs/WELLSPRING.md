@@ -1,4 +1,4 @@
-# The Wellspring (study resources)
+# The Wellspring (study service)
 
 `wellspring.html` answers questions and gives every role a study guide. The library is `js/help-data.js`; the page is `js/wellspring.js`.
 

@@ -4,7 +4,7 @@
 // The webhook remains the source of truth for renewals, failures and cancellations.
 import { admin, caller, cors, env, hmacHex, json, razorpay, safeEqual, toIso } from "../_shared/common.ts";
 import { issueInvoice, recordPayment } from "../_shared/invoices.ts";
-import { grantOrder } from "../_shared/orders.ts";
+import { grantOrderQuietly } from "../_shared/orders.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -48,7 +48,7 @@ async function verifyOrder(req: Request, userId: string, body: Record<string, un
   const { data: row } = await db.from("subscriptions").select("user_id").eq("id", orderId).maybeSingle();
   if (!row || row.user_id !== userId) return json(req, { error: "This payment belongs to another account." }, 403);
   const payment = await razorpay(`/payments/${pay}`);
-  const r = await grantOrder(db, orderId, payment);
+  const r = await grantOrderQuietly(db, orderId, payment);
   if (!r.ok) return json(req, { error: r.error }, 400);
   return json(req, { status: "paid", currentEnd: r.currentEnd });
 }

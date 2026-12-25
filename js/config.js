@@ -27,7 +27,7 @@ window.PP_CONFIG = {
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
         features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },
       { id: "monthly", name: "Monthly", price: 499, period: "month", blurb: "Learn at your own pace.",
-        features: ["Everything in Free", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "Cancel any time"] },
+        features: ["Everything in Free", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "No automatic renewal"] },
       { id: "annual", name: "Yearly", price: 3999, period: "year", blurb: "Best value for placement season.", badge: "Save about 33%",
         features: ["Everything in Monthly", "12 months for the price of 8"] }
     ]

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pricing · ProvenPath</title>
   <meta name="description" content="ProvenPath plans: start free with the career-fit assessment, then subscribe monthly or yearly.">
-  <link rel="stylesheet" href="css/style.css?v=202612251930">
+  <link rel="stylesheet" href="css/style.css?v=202612251945">
 </head>
 <body>
   <header id="topbar"></header>
@@ -13,12 +13,12 @@
     <div class="wrap" id="app"></div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/config.js?v=202612251930"></script>
-  <script src="js/data.js?v=202612251930"></script>
-  <script src="js/domains.js?v=202612251930"></script>
-  <script src="js/app.js?v=202612251930"></script>
-  <script src="js/cloud.js?v=202612251930"></script>
-  <script src="js/invoice.js?v=202612251930"></script>
+  <script src="js/config.js?v=202612251945"></script>
+  <script src="js/data.js?v=202612251945"></script>
+  <script src="js/domains.js?v=202612251945"></script>
+  <script src="js/app.js?v=202612251945"></script>
+  <script src="js/cloud.js?v=202612251945"></script>
+  <script src="js/invoice.js?v=202612251945"></script>
   <script>
   (function () {
     PP.renderChrome("pricing");
@@ -57,10 +57,15 @@
         </div>
         <div class="grid two" style="margin-top:22px">
           <div class="card"><h3>How payment works</h3>
-            <p class="muted">Payments are handled by Razorpay. Pay by UPI AutoPay, debit or credit card. You approve the recurring payment once; renewals then go through automatically, and your bank or UPI app tells you before each charge.</p>
+            ${PP.billing.config.mode !== "subscription"
+              ? `<p class="muted">Payments are handled by Razorpay. Pay once by UPI, debit or credit card, or net banking. Nothing renews automatically: when your month or year ends, you choose whether to pay again.</p>`
+              : `<p class="muted">Payments are handled by Razorpay. Pay by UPI AutoPay, debit or credit card. You approve the recurring payment once; renewals then go through automatically, and your bank or UPI app tells you before each charge.</p>`}
             <p class="muted">ProvenPath never sees or stores your card or UPI details.</p></div>
-          <div class="card"><h3>Cancel any time</h3>
-            <p class="muted">Cancel from your account page in two clicks. You keep access until the end of the period you've paid for and are not charged again. Your progress, certificates and resume stay yours.</p>
+          ${PP.billing.config.mode !== "subscription"
+            ? `<div class="card"><h3>No automatic charges</h3>
+            <p class="muted">You're charged only when you pay. Your access lasts for the month or year you paid for, and your account page shows the date it ends. Your progress, certificates and resume stay yours.</p>`
+            : `<div class="card"><h3>Cancel any time</h3>
+            <p class="muted">Cancel from your account page in two clicks. You keep access until the end of the period you've paid for and are not charged again. Your progress, certificates and resume stay yours.</p>`}
             <p class="muted">Questions about billing: <a href="mailto:handhold@provenpath.co.in?subject=ProvenPath%20billing">handhold@provenpath.co.in</a></p></div>
         </div>`;
       PP.$$("[data-plan]").forEach(b => b.onclick = () => ask(b.dataset.plan));

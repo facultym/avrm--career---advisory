@@ -7,9 +7,9 @@ ProvenPath (provenpath.co.in) is for MBA students and early-career professionals
 ## Main pages
 
 - [About AVRM Career Advisory](https://provenpath.co.in/about.html): ProvenPath is built by AVRM Career Advisory, founded by Dr. AVR Mahadev: 28 years across industry sales and management education.
-- [Questions About ProvenPath, Answered](https://provenpath.co.in/faq.html): Direct answers about ProvenPath: what it is, who it is for, what it costs, how the 20-minute MBA career-fit assessment works, and who is behind it.
+- [Questions About ProvenPath, Answered](https://provenpath.co.in/faq.html): Direct answers about ProvenPath: what it is, who it is for, what it costs, how the 20-minute career-fit assessment works, and who is behind it.
 - [Career-fit assessment](https://provenpath.co.in/assessment.html): A free 20-minute career-fit assessment for MBA students: aptitude, interests and working style, matched to 57 roles across seven career areas.
-- [Free Courses for MBA Careers](https://provenpath.co.in/courses.html): Every ProvenPath course and lesson for MBA careers: sales, marketing, digital marketing, finance, HR, operations and business analytics. Free during beta.
+- [Free Career Courses for Students](https://provenpath.co.in/courses.html): Every ProvenPath course and lesson for business careers: sales, marketing, digital marketing, finance, HR, operations and business analytics. Free during beta.
 
 ## Career areas and roles
 

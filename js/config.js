@@ -8,8 +8,8 @@ window.PP_CONFIG = {
   // ---------- Accounts and subscriptions (see docs/PAYMENTS.md) ----------
   // Fill these in once your Supabase project and Razorpay account are set up. While supabaseUrl is null,
   // accounts stay in the visitor's browser and the pricing page runs a demo checkout (no money moves).
-  supabaseUrl: null,          // e.g. "https://abcd1234.supabase.co"
-  supabaseAnonKey: null,      // the project's public "anon" key (safe to publish)
+  supabaseUrl: "https://ubklxiwyfzddstucbqgu.supabase.co",
+  supabaseAnonKey: "sb_publishable_aFQFxw_Hd4LoorQHnFLr6g_5NTFwY4_", // publishable key: safe to publish
   supabaseJsUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
   razorpayCheckoutUrl: "https://checkout.razorpay.com/v1/checkout.js",
   payments: {

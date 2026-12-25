@@ -52,7 +52,7 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 
 ## Adding student testimonials
 
-The home and About pages have a testimonials section. Until it has entries, it shows an invitation for past students to send their story. To add one, edit `TESTIMONIALS` in `js/data.js`:
+The home and About pages have a testimonials section. It stays hidden while there are no entries. To add one, edit `TESTIMONIALS` in `js/data.js`, then run `node tools/build-seo.js`:
 
 ```js
 const TESTIMONIALS = [

@@ -76,3 +76,15 @@ export const PLANS: Record<string, { env: string; totalCount: number }> = {
   annual: { env: "RAZORPAY_PLAN_ANNUAL", totalCount: 5 },
 };
 export const toIso = (unix?: number | null) => (unix ? new Date(unix * 1000).toISOString() : null);
+
+// One-time payments (Razorpay Orders). The server decides what is charged, in paise, GST included.
+// Change a price with the Supabase secret ORDER_PRICE_MONTHLY or ORDER_PRICE_ANNUAL (paise); keep js/config.js the same.
+export const ORDER_PLANS: Record<string, { priceEnv: string; defaultPaise: number; months: number }> = {
+  monthly: { priceEnv: "ORDER_PRICE_MONTHLY", defaultPaise: 49900, months: 1 },
+  annual: { priceEnv: "ORDER_PRICE_ANNUAL", defaultPaise: 399900, months: 12 },
+};
+export const orderPrice = (plan: string): number => {
+  const p = ORDER_PLANS[plan];
+  const v = Number(Deno.env.get(p.priceEnv));
+  return Number.isInteger(v) && v >= 100 ? v : p.defaultPaise;
+};

@@ -102,7 +102,7 @@
     const s = u && u.subscription;
     const now = Date.now();
     const until = s && s.currentEnd ? new Date(s.currentEnd).getTime() : 0;
-    const paid = !!s && (ACTIVE.includes(s.status) || s.status === "demo" && until > now || ["cancelled", "completed", "pending"].includes(s.status) && until > now);
+    const paid = !!s && (ACTIVE.includes(s.status) || s.status === "demo" && until > now || ["cancelled", "completed", "pending", "paid"].includes(s.status) && until > now);
     return { paid, sub: s || null, plan: s ? planById(s.plan) : planById("free"), until: until ? new Date(until).toISOString() : null };
   }
   function planById(id) { return PAY.plans.find(p => p.id === id) || null; }
@@ -136,12 +136,15 @@
       PP.invoices.addSample(x, plan);
       PP.saveUser(x); return x;
     }
-    const { subscriptionId, keyId } = await callFn("create-subscription", { plan: planId, amount: PP.invoices.totalFor(plan) });
+    // "order" = one payment for the period; "subscription" = Razorpay renews it automatically.
+    const oneTime = PAY.mode !== "subscription";
+    const amount = PP.invoices.totalFor(plan);
+    const started = oneTime ? await callFn("create-order", { plan: planId, amount }) : await callFn("create-subscription", { plan: planId, amount });
     await loadScript(CFG.razorpayCheckoutUrl);
     return new Promise((resolve, reject) => {
       const rz = new window.Razorpay({
-        key: keyId, subscription_id: subscriptionId,
-        name: "ProvenPath", description: `${plan.name} plan · ${PP.invoices.rupees(PP.invoices.totalFor(plan))} a ${plan.period}, including GST`,
+        key: started.keyId, ...(oneTime ? { order_id: started.orderId, amount: started.amount, currency: started.currency } : { subscription_id: started.subscriptionId }),
+        name: "ProvenPath", description: `${plan.name} plan · ${PP.invoices.rupees(amount)} ${oneTime ? "for one " : "a "}${plan.period}, including GST`,
         image: new URL("assets/avrm-logo.png", location.href).href,
         prefill: { name: u.name, email: u.email },
         notes: { plan: planId }, theme: { color: "#1b365d" },
@@ -150,7 +153,7 @@
             if (ui.onVerifying) ui.onVerifying();
             await callFn("verify-payment", resp);
             const x = await refresh(PP.currentUser());
-            PP.logChange(x, `Subscribed: ${plan.name} plan.`, "Payment confirmed by Razorpay.");
+            PP.logChange(x, oneTime ? `Paid: ${plan.name} plan.` : `Subscribed: ${plan.name} plan.`, "Payment confirmed by Razorpay.");
             PP.saveUser(x); resolve(x);
           } catch (e) { reject(e); }
         },

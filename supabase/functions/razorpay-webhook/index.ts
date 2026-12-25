@@ -2,11 +2,12 @@
 // Deploy with --no-verify-jwt: Razorpay signs the request body instead (X-Razorpay-Signature).
 import { admin, env, hmacHex, razorpay, safeEqual, toIso } from "../_shared/common.ts";
 import { issueInvoice, recordPayment } from "../_shared/invoices.ts";
+import { grantOrder } from "../_shared/orders.ts";
 
 const HANDLED = new Set([
   "subscription.authenticated", "subscription.activated", "subscription.charged", "subscription.pending",
   "subscription.halted", "subscription.cancelled", "subscription.completed", "subscription.paused",
-  "subscription.resumed", "subscription.updated",
+  "subscription.resumed", "subscription.updated", "order.paid",
 ]);
 
 Deno.serve(async (req) => {
@@ -37,9 +38,22 @@ Deno.serve(async (req) => {
   if (!HANDLED.has(body.event)) return new Response("ignored", { status: 200 });
 
   const db = admin();
-  const eventId = req.headers.get("X-Razorpay-Event-Id") || `${body.event}:${body.created_at}:${body.payload?.subscription?.entity?.id}`;
+  const eventId = req.headers.get("X-Razorpay-Event-Id") || `${body.event}:${body.created_at}:${body.payload?.subscription?.entity?.id || body.payload?.order?.entity?.id}`;
   const { error: dup } = await db.from("webhook_events").insert({ id: eventId, event: body.event });
   if (dup) return new Response("duplicate", { status: 200 }); // already processed
+
+  // One-time payment: a backup for when the browser closed before it could confirm the payment.
+  if (body.event === "order.paid") {
+    const order = body.payload?.order?.entity, payment = body.payload?.payment?.entity;
+    try {
+      if (order?.id && payment?.id) await grantOrder(db, order.id, payment);
+    } catch (e) {
+      console.error("order not granted", order?.id, e);
+      await db.from("webhook_events").delete().eq("id", eventId);
+      return new Response("try again", { status: 500 });
+    }
+    return new Response("ok", { status: 200 });
+  }
 
   const s = body.payload?.subscription?.entity;
   if (!s?.id) return new Response("no subscription", { status: 200 });

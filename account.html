@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your account · ProvenPath</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251600">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251600">
-  <link rel="stylesheet" href="css/style.css?v=202612251600">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251930">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251930">
+  <link rel="stylesheet" href="css/style.css?v=202612251930">
 </head>
 <body>
   <header id="topbar"></header>
   <main><div class="wrap" style="max-width:720px" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612251600"></script>
-  <script src="js/domains.js?v=202612251600"></script>
-  <script src="js/config.js?v=202612251600"></script>
-  <script src="js/app.js?v=202612251600"></script>
-  <script src="js/cloud.js?v=202612251600"></script>
-  <script src="js/invoice.js?v=202612251600"></script>
+  <script src="js/data.js?v=202612251930"></script>
+  <script src="js/domains.js?v=202612251930"></script>
+  <script src="js/config.js?v=202612251930"></script>
+  <script src="js/app.js?v=202612251930"></script>
+  <script src="js/cloud.js?v=202612251930"></script>
+  <script src="js/invoice.js?v=202612251930"></script>
   <script>
   const u = PP.guard();
   if (u) {
@@ -62,12 +62,12 @@
     function billing(note) {
       const el = PP.$("#billing"); if (!el) return;
       const x = PP.currentUser(), a = B.access(x), s = a.sub;
-      el.innerHTML = `<h3>Your subscription</h3>
-        ${a.paid ? `<p><b>${esc(a.plan.name)} plan</b>${s.status === "demo" ? ` <span class="pill grey">demo</span>` : ""} · ${s.cancelAtEnd || ["cancelled", "completed"].includes(s.status) ? `ends ${PP.fmtDate(a.until)}, no further charges` : `renews ${PP.fmtDate(a.until)}`}</p>`
+      el.innerHTML = `<h3>${s && s.status === "paid" ? "Your plan" : "Your subscription"}</h3>
+        ${a.paid ? `<p><b>${esc(a.plan.name)} plan</b>${s.status === "demo" ? ` <span class="pill grey">demo</span>` : ""} · ${s.status === "paid" ? `access until ${PP.fmtDate(a.until)}, no automatic renewal` : s.cancelAtEnd || ["cancelled", "completed"].includes(s.status) ? `ends ${PP.fmtDate(a.until)}, no further charges` : `renews ${PP.fmtDate(a.until)}`}</p>`
           : s && s.status === "halted" ? `<p class="error">Your last renewal payment failed, so lessons beyond the free ones are paused. Update your payment method by subscribing again.</p>`
           : `<p>You're on the <b>Free</b> plan.${B.config.paywall ? ` The first ${B.config.freeLessons} lessons of your plan are free.` : ""}</p>`}
         ${note ? `<p class="muted">${note}</p>` : ""}
-        <div class="row">${a.paid && !s.cancelAtEnd && !["cancelled", "completed"].includes(s.status) ? `<button class="btn" id="cancelSub">Cancel subscription</button>` : `<a class="btn primary" href="pricing.html">${a.paid ? "See plans" : "Subscribe"}</a>`}</div>`;
+        <div class="row">${a.paid && !s.cancelAtEnd && !["cancelled", "completed", "paid"].includes(s.status) ? `<button class="btn" id="cancelSub">Cancel subscription</button>` : `<a class="btn primary" href="pricing.html">${a.paid ? "See plans" : "Subscribe"}</a>`}</div>`;
       PP.confirmClick(PP.$("#cancelSub"), "You keep access until the period ends.", async () => {
         try { await B.cancel(); billing("Cancelled. You won't be charged again."); } catch (e) { billing("Could not cancel: " + esc(e.message)); }
       });

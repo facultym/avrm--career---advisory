@@ -6,6 +6,9 @@ project_id = "provenpath"
 [functions.create-subscription]
 verify_jwt = false
 
+[functions.create-order]
+verify_jwt = false
+
 [functions.verify-payment]
 verify_jwt = false
 

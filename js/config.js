@@ -13,6 +13,7 @@ window.PP_CONFIG = {
   supabaseJsUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
   razorpayCheckoutUrl: "https://checkout.razorpay.com/v1/checkout.js",
   payments: {
+    mode: "order",            // "order" = one payment for each month or year (renew by paying again); "subscription" = Razorpay renews automatically
     paywall: false,           // true = lessons after the free ones need a subscription. Switch on only after a live test payment works.
     showPricing: false,       // true = show "Pricing" in the site menu
     freeLessons: 3,           // lessons every learner can take before subscribing
@@ -20,8 +21,8 @@ window.PP_CONFIG = {
     // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.
     // Invoices use the rate saved on invoices.html, so keep the two the same.
     gst: { rate: 18, mode: "included" },
-    // Prices are shown on the site only; what Razorpay charges is set by the plans you create in Razorpay.
-    // A Razorpay plan's amount must be the full total including GST, or checkout is refused.
+    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 49900 / 399900 paise): keep the prices below the same.
+    // With mode "subscription" a Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
         features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },

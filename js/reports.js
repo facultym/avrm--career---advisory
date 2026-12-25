@@ -15,7 +15,7 @@
     const income = d.income.map(r => {
       const total = r.taxable + r.cgst + r.sgst + r.igst + r.round_off, received = r.number.startsWith("PP/") ? total : paidIn(r.number), owed = total - r.tds - received;
       return { ...r, total, received, owed, late: owed > 0 && !!r.due && r.due < today ? Math.round((new Date(today) - new Date(r.due)) / 864e5) : 0 };
-    }).concat(d.invoices.map(v => ({ number: v.number, date: v.issued_on, customer: v.buyer.name, gstin: v.buyer.gstin, line: "ProvenPath", what: "Student subscription", sac: v.seller.sac, place: `${v.buyer.state_code}-${v.buyer.state}`,
+    }).concat(d.invoices.map(v => ({ number: v.number, date: v.issued_on, customer: v.buyer.name, gstin: v.buyer.gstin, line: "ProvenPath", what: "ProvenPath plan", sac: v.seller.sac, place: `${v.buyer.state_code}-${v.buyer.state}`,
       taxable: v.taxable, rate: Number(v.gst_rate), cgst: v.cgst, sgst: v.sgst, igst: v.igst, round_off: v.round_off, tds: 0, total: v.total, received: v.total, owed: 0, late: 0, website: true })));
     income.sort((a, b) => a.date.localeCompare(b.date) || a.number.localeCompare(b.number));
     const expenses = d.expenses.map(r => {

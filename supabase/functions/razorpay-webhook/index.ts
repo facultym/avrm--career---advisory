@@ -1,6 +1,7 @@
 // Razorpay → ProvenPath. Keeps each subscription's status and paid-up date current.
 // Deploy with --no-verify-jwt: Razorpay signs the request body instead (X-Razorpay-Signature).
 import { admin, env, hmacHex, safeEqual, toIso } from "../_shared/common.ts";
+import { issueInvoice, recordPayment } from "../_shared/invoices.ts";
 
 const HANDLED = new Set([
   "subscription.authenticated", "subscription.activated", "subscription.charged", "subscription.pending",
@@ -32,6 +33,18 @@ Deno.serve(async (req) => {
   } else if (s.notes?.user_id) {
     // Subscription made outside the site (e.g. from the Razorpay dashboard) for a known learner.
     await db.from("subscriptions").insert({ id: s.id, user_id: s.notes.user_id, plan: s.notes.plan || "monthly", ...update });
+  }
+
+  // Each successful charge, first or renewal, gets its own invoice.
+  const payment = body.payload?.payment?.entity;
+  if (body.event === "subscription.charged" && payment?.id) {
+    try {
+      if (await recordPayment(db, payment, s)) await issueInvoice(db, payment.id);
+    } catch (e) {
+      console.error("payment not recorded", payment.id, e);
+      await db.from("webhook_events").delete().eq("id", eventId); // let Razorpay's retry through
+      return new Response("try again", { status: 500 });
+    }
   }
   return new Response("ok", { status: 200 });
 });

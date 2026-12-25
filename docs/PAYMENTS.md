@@ -15,6 +15,7 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 4. **Subscriptions → Plans → Create plan**, once per paid option. Wait until the prices and pricing model are final: the site currently shows placeholder monthly and yearly plans. For example:
    - Monthly: billing every 1 month, amount as on the pricing page (example ₹499).
    - Yearly: billing every 12 months (example ₹3,999).
+   The amount must be the full total including GST, exactly as the pricing page shows it. Checkout is refused if the two differ.
    Note each plan id (`plan_...`).
 5. **Settings → API keys → Generate key**. Note the Key Id (`rzp_test_...`) and the Key Secret. The Key Secret must stay private: it goes only into Supabase secrets in step 3.
 6. **Settings → Webhooks → Add new webhook**:
@@ -25,7 +26,7 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 ## 2. Supabase (owner)
 
 1. Create a project at supabase.com in the **Mumbai (ap-south-1)** region.
-2. **SQL editor**: run `supabase/migrations/0001_accounts_and_subscriptions.sql` from this repository.
+2. **SQL editor**: run `supabase/migrations/0001_accounts_and_subscriptions.sql`, `supabase/migrations/0002_gst_invoices.sql` and `supabase/migrations/0003_accounts_reports.sql`, in that order, from this repository.
 3. **Authentication → URL configuration**: Site URL `https://provenpath.co.in`. Add `https://www.provenpath.co.in` to the redirect URLs.
 4. **Authentication → Emails**: optionally change the sender name to ProvenPath.
 5. **Project settings → API keys**: note the Project URL and the **publishable** key (`sb_publishable_...`). Older projects show a legacy `anon` key instead, which works the same way. Never copy the **secret** key (`sb_secret_...`) or the legacy `service_role` key anywhere: the server functions get it from Supabase automatically.
@@ -56,6 +57,7 @@ In `js/config.js` set:
 - `supabaseUrl`: the Project URL
 - `supabaseAnonKey`: the publishable key (or the legacy anon key). It is safe to publish.
 - `payments.plans`: the prices shown on the site, matching the Razorpay plans
+- `payments.gst`: the GST rate, and whether the prices already contain it (`"included"`) or it is added at checkout (`"added"`)
 
 Leave `payments.paywall` as `false` for now. Merge to `main`; the site updates in a few minutes.
 
@@ -64,9 +66,49 @@ Leave `payments.paywall` as `false` for now. Merge to `main`; the site updates i
 1. On provenpath.co.in, sign up with a real email and confirm it.
 2. On the pricing page, subscribe using a Razorpay test card or test UPI id from Razorpay's test-mode docs.
 3. Check that the account page shows the plan. Check that the Supabase `subscriptions` table shows `active`. Check that the Razorpay dashboard shows the subscription and its webhook deliveries as successful.
-4. Cancel from the account page. Check that the status becomes cancelled, with access until the period end.
-5. Repeat steps 1 to 4 of Razorpay with **Live mode** keys, live plans and a live webhook. Update the Supabase secrets and redeploy.
-6. Set `payments.paywall: true` and `payments.showPricing: true` in `js/config.js`. From then on, lessons after the first `freeLessons` need a subscription.
+4. Check that the invoice shows on the account page and on `invoices.html`, with CGST and SGST for a student in your own state and IGST for any other state.
+5. Cancel from the account page. Check that the status becomes cancelled, with access until the period end.
+6. Repeat steps 1 to 4 of Razorpay with **Live mode** keys, live plans and a live webhook. Update the Supabase secrets and redeploy.
+7. Once testing is over, and before the first live payment, clear the test payments and invoices in the SQL editor so that real invoice numbers start at 0001. Never run this after a real payment:
+   `truncate public.invoices, public.invoice_counters, public.payments;`
+8. Set `payments.paywall: true` and `payments.showPricing: true` in `js/config.js`. From then on, lessons after the first `freeLessons` need a subscription.
+
+## GST invoices
+
+Every successful payment, first or renewal, gets its own numbered tax invoice. Students give their name and state before paying, find their invoices on the account page and can save each as a PDF. Razorpay's own invoices are not used because its API creates only non-GST invoices ([Razorpay FAQ](https://razorpay.com/docs/payments/invoices/faqs.md)).
+
+To switch it on:
+
+1. Sign up on the site, then make yourself an admin in the Supabase SQL editor:
+   `insert into public.admins select id from auth.users where email = 'you@example.com';`
+2. Open `invoices.html`, fill in the business details and tick **Create an invoice automatically for every payment**. These details are kept in the database. Do not put them in this public repository.
+3. To email invoices, create an account at resend.com, verify the domain, and add two more secrets in Supabase → Edge Functions → Secrets: `RESEND_API_KEY` and `INVOICE_FROM` (for example `ProvenPath <invoices@provenpath.co.in>`). Without them, students still see invoices on their account page.
+
+How it behaves:
+
+- **Numbers** run `PP/2026-27/0001` upwards without gaps and restart each April. GST rules allow at most 16 characters.
+- **Tax** is split out of the amount paid. A student in the seller's own state gets CGST and SGST, any other state gets IGST.
+- **Issued invoices cannot be edited or deleted**, and they stay when a student deletes their account.
+- **A payment that can't be invoiced** is listed on `invoices.html` with the reason and a button to try again. The student's access is not affected.
+- **The month's invoices** download as a CSV file for the accountant.
+
+## Reports for the owner
+
+`reports.html` shows income, GST by type, unpaid invoices and bills, costs and profit for all of AVRM, with an Excel download for the accountant. Only people in the `admins` table can see any figures; the database itself refuses everyone else.
+
+- **Student invoices** are read directly from the website's own invoices.
+- **Everything else** comes from the accounts workbook. An admin loads the file on the page and it replaces that year's copy in the database. Rows for student invoices are skipped, so nothing counts twice.
+- If a row is wrong, the page names the sheet and cell, and the earlier copy stays.
+- The page reads the workbook by its sheet names and the headings on row 4. Changing one means changing `SHEETS` in `js/reports.js`.
+- Never commit the workbook. This repository is public.
+
+For the accountant to confirm before launch:
+
+- SAC 999293 (commercial training and coaching) at 18%. The GST Council's [education flyer](https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/GST_Education_Services.pdf) lists the code and the standard rate for training outside the exemption.
+- Place of supply taken from the student's state. [CBIC circular 242/36/2024](https://www.gstcouncil.gov.in/sites/default/files/2025-01/circular-no-242-2024.pdf) requires the state on invoices for online services to unregistered customers, whatever the value.
+- The invoice contents against [Rule 46](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html).
+
+Not covered yet: credit notes for refunds, students outside India, and e-invoicing through the government portal (needed only above the notified turnover).
 
 ## What each function does
 
@@ -75,7 +117,8 @@ Leave `payments.paywall` as `false` for now. Merge to `main`; the site updates i
 | `create-subscription` | Pricing page | Creates a Razorpay subscription for the signed-in learner and returns its id for Checkout |
 | `verify-payment` | Checkout success | Checks Razorpay's signature on the payment and unlocks access at once |
 | `razorpay-webhook` | Razorpay | Keeps status and paid-up date current on renewals, failed payments (`halted`), cancellations and completions. Each event is processed once. |
+| `invoice-admin` | Invoices page | Creates a missing invoice, or emails one again. Admins only. |
 | `cancel-subscription` | Account page | Cancels at the end of the paid period |
-| `delete-account` | Account page | Stops any subscription immediately, then deletes the account and its data (DPDP Act) |
+| `delete-account` | Account page | Stops any subscription immediately, then deletes the account and its data (DPDP Act). Payments and invoices stay as tax records. |
 
 Learners can read their own subscription rows but cannot change them. Only these functions can write them.

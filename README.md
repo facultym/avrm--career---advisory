@@ -79,7 +79,7 @@ The site is static, so GitHub Pages can host it for free from this public reposi
 
 ## Accounts and subscriptions
 
-`pricing.html` and `js/cloud.js` add plans, a paywall and subscription management. The server side is in `supabase/`: a database schema and Edge Functions for Razorpay Subscriptions, including webhooks. Until `supabaseUrl` is set in `js/config.js`, the site keeps accounts in the browser and runs a demo checkout. The paywall stays off until `payments.paywall` is set to `true`. Setup steps are in [docs/PAYMENTS.md](docs/PAYMENTS.md).
+`pricing.html` and `js/cloud.js` add plans, a paywall and subscription management. The server side is in `supabase/`: a database schema and Edge Functions for Razorpay Subscriptions, including webhooks. Until `supabaseUrl` is set in `js/config.js`, the site keeps accounts in the browser and runs a demo checkout. The paywall stays off until `payments.paywall` is set to `true`. Each payment gets a GST invoice (`js/invoice.js`, `invoice.html`, and `invoices.html` for the owner). Setup steps are in [docs/PAYMENTS.md](docs/PAYMENTS.md).
 
 ## The trail (assessment and fit report)
 

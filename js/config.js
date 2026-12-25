@@ -17,7 +17,11 @@ window.PP_CONFIG = {
     showPricing: false,       // true = show "Pricing" in the site menu
     freeLessons: 3,           // lessons every learner can take before subscribing
     currency: "₹",
+    // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.
+    // Invoices use the rate saved on invoices.html, so keep the two the same.
+    gst: { rate: 18, mode: "included" },
     // Prices are shown on the site only; what Razorpay charges is set by the plans you create in Razorpay.
+    // A Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
         features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },

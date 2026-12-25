@@ -1,7 +1,8 @@
 /* ProvenPath — real accounts (Supabase) and subscriptions (Razorpay).
    Loaded after app.js. With supabaseUrl unset in js/config.js everything keeps working in the browser
    and checkout is a clearly labelled demo; once it is set, sign-up, sign-in and each learner's journey
-   live in Supabase, and payments go through Razorpay Subscriptions via the Edge Functions in supabase/functions. */
+   live in Supabase, and payments go through Razorpay Subscriptions via the Edge Functions in supabase/functions.
+   Invoices and GST sums are in invoice.js, loaded after this file on the pages that need them. */
 (function () {
   const CFG = window.PP_CONFIG || {};
   const PAY = CFG.payments || { paywall: false, freeLessons: 3, plans: [], currency: "₹" };
@@ -109,14 +110,15 @@
       const x = PP.currentUser();
       x.subscription = { id: "demo_" + Date.now().toString(36), plan: planId, status: "demo", currentEnd: addPeriod(planId) };
       PP.logChange(x, `Subscribed (demo): ${plan.name} plan.`, "Demo checkout: no payment was taken.");
+      PP.invoices.addSample(x, plan);
       PP.saveUser(x); return x;
     }
-    const { subscriptionId, keyId } = await callFn("create-subscription", { plan: planId });
+    const { subscriptionId, keyId } = await callFn("create-subscription", { plan: planId, amount: PP.invoices.totalFor(plan) });
     await loadScript(CFG.razorpayCheckoutUrl);
     return new Promise((resolve, reject) => {
       const rz = new window.Razorpay({
         key: keyId, subscription_id: subscriptionId,
-        name: "ProvenPath", description: `${plan.name} plan · ${PAY.currency}${plan.price} a ${plan.period}`,
+        name: "ProvenPath", description: `${plan.name} plan · ${PP.invoices.rupees(PP.invoices.totalFor(plan))} a ${plan.period}, including GST`,
         image: new URL("assets/avrm-logo.png", location.href).href,
         prefill: { name: u.name, email: u.email },
         notes: { plan: planId }, theme: { color: "#1b365d" },
@@ -154,7 +156,7 @@
       <div class="row">${paid.map(p => `<a class="btn ${p.badge ? "accent" : ""}" href="pricing.html?plan=${p.id}">${esc(p.name)} · ${esc(PAY.currency)}${p.price.toLocaleString("en-IN")} a ${esc(p.period)}</a>`).join("")}</div></div>`;
   }
 
-  PP.billing = { cloudOn, config: PAY, plans: PAY.plans, planById, access, lessonAllowed, refresh, checkout, cancel, paywallHtml };
+  PP.billing = { cloudOn, sb, callFn, config: PAY, plans: PAY.plans, planById, access, lessonAllowed, refresh, checkout, cancel, paywallHtml };
 
   // Pricing link in the header when switched on.
   if (PAY.showPricing) {

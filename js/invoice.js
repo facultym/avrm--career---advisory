@@ -57,7 +57,7 @@
       <div class="inv-scroll"><table>
         <thead><tr><th></th><th colspan="2">Nature of Service: ${esc(s.service_name)}</th><th>SAC Code: ${esc(s.sac)}</th></tr>
           <tr><th>Sr. No.</th><th>Programme</th><th>Period</th><th>Amount (₹)</th></tr></thead>
-        <tbody><tr><td>1</td><td>ProvenPath subscription, ${esc(plan ? plan.name : v.plan)} plan</td><td>${v.period_start && v.period_end ? `${day(v.period_start)} to ${day(v.period_end)}` : ""}</td><td>${money(v.taxable)}</td></tr>
+        <tbody><tr><td>1</td><td>ProvenPath, ${esc(plan ? plan.name : v.plan)} plan</td><td>${v.period_start && v.period_end ? `${day(v.period_start)} to ${day(v.period_end)}` : ""}</td><td>${money(v.taxable)}</td></tr>
           ${rows.map(([k, n]) => `<tr><td></td><td></td><th>${k}</th><td>${money(n)}</td></tr>`).join("")}
           <tr class="inv-total"><td></td><td></td><th>TOTAL ${v.sample ? "" : "PAID"}</th><td>${money(v.total)}</td></tr></tbody></table></div>
       <p><b>Amount in Words:</b> <i>${words(v.total)}</i></p>

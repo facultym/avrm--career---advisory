@@ -80,7 +80,7 @@
         <label for="i-gstin">GSTIN <span class="muted">(only if a registered business is paying)</span></label><input type="text" id="i-gstin" maxlength="15" value="${esc(d.gstin)}">
         <table style="margin:16px 0"><tbody><tr><td>${esc(plan.name)} plan</td><td class="num">${I.rupees(net)}</td></tr>
           <tr><td>GST (${G.rate}%)</td><td class="num">${I.rupees(total - net)}</td></tr>
-          <tr><td><b>Total to pay each ${esc(plan.period)}</b></td><td class="num"><b>${I.rupees(total)}</b></td></tr></tbody></table>
+          <tr><td><b>Total to pay ${C.mode === "order" ? "for one" : "each"} ${esc(plan.period)}</b></td><td class="num"><b>${I.rupees(total)}</b></td></tr></tbody></table>
         <div class="row"><button class="btn primary" ${busy ? "disabled" : ""}>${busy ? "Opening checkout…" : `Pay ${I.rupees(total)}`}</button><button type="button" class="btn ghost" id="inv-back" ${busy ? "disabled" : ""}>Back</button></div></form>`;
     }
     async function ask(planId) {

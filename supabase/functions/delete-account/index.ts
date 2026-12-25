@@ -14,6 +14,7 @@ Deno.serve(async (req) => {
       try { await razorpay(`/subscriptions/${s.id}/cancel`, "POST", { cancel_at_cycle_end: 0 }); } catch (e) { console.error("cancel failed", s.id, e); }
     }
     // Profiles and subscriptions are removed with the user (on delete cascade).
+    // Payments and invoices stay, without the link to the account, because tax records have to be kept.
     const { error } = await db.auth.admin.deleteUser(user.id);
     if (error) throw error;
     return json(req, { deleted: true });

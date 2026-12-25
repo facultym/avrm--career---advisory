@@ -2,6 +2,7 @@
 // Called by the browser right after Checkout succeeds, so access unlocks at once.
 // The webhook remains the source of truth for renewals, failures and cancellations.
 import { admin, caller, cors, env, hmacHex, json, razorpay, safeEqual, toIso } from "../_shared/common.ts";
+import { issueInvoice, recordPayment } from "../_shared/invoices.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -21,6 +22,11 @@ Deno.serve(async (req) => {
 
     const sub = await razorpay(`/subscriptions/${subId}`);
     await db.from("subscriptions").update({ status: sub.status, current_end: toIso(sub.current_end), updated_at: new Date().toISOString() }).eq("id", subId);
+    // The invoice is made here so the student sees it at once. If this fails, the webhook makes it.
+    try {
+      const payment = await razorpay(`/payments/${pay}`);
+      if (sub.paid_count > 0 && await recordPayment(db, payment, sub)) await issueInvoice(db, payment.id);
+    } catch (e) { console.error("invoice left to the webhook", pay, e); }
     return json(req, { status: sub.status, currentEnd: toIso(sub.current_end) });
   } catch (e) {
     console.error(e);

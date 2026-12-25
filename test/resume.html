@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume · ProvenPath</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251945">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251945">
+  <link rel="stylesheet" href="css/style.css?v=202612251945">
+</head>
+<body>
+  <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251945"></script>
+  <script src="js/domains.js?v=202612251945"></script>
+  <script src="js/config.js?v=202612251945"></script>
+  <script src="js/app.js?v=202612251945"></script>
+  <script src="js/cloud.js?v=202612251945"></script>
+  <script>
+  const u = PP.guard("planned");
+  if (u) {
+    PP.renderChrome("resume");
+    const D = PP.D, esc = PP.esc;
+    const R = PP.readiness(u), res = PP.resumeData(u), E = u.resumeEdits || {};
+    const val = k => E[k] != null ? E[k] : res.auto[k];
+    const certUrl = id => new URL("certificate.html?id=" + id, location.href).href;
+    const ed = (k, text, tag = "div") => `<${tag} contenteditable="true" data-edit="${k}">${esc(text)}</${tag}>`;
+    PP.$("#app").innerHTML = `
+      <div class="grid side no-print" style="margin-bottom:16px">
+        <div class="card"><div class="eyebrow">Updated from your course records</div>
+          ${res.added.length ? `<ul style="margin:0;padding-left:18px">${res.added.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="muted">Complete lessons to add training and certificates.</p>`}
+          <p class="muted" style="font-size:.85rem;margin-top:8px">Every field below can be edited: click and type. Your edits are kept; automatic updates fill only the fields you haven't changed.</p>
+        </div>
+        ${R ? `<div class="card"><div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
+          <div class="row"><div class="big-score">${R.score}</div><div><b>${esc(R.job.title)}</b><br><small class="muted">${esc(R.job.company)}</small></div></div>
+          <div style="font-size:.88rem;margin-top:8px">${R.strong.length} of ${R.job.skills.length} skills${R.building.length ? ` (${R.building.map(k => esc(D.SKILLS[k])).join(", ")} still building)` : ""} · ${R.coreDone} of ${R.coreTotal} lessons · certificate ${R.cert ? "earned" : "not yet"}</div>
+          <div class="row" style="margin-top:12px"><a class="btn primary" href="jobs.html">Search jobs</a><button class="btn" onclick="PP.printPage()">Download PDF</button><button class="btn ghost small" id="reset">Reset edits</button></div></div>` : ""}
+      </div>
+      <div class="resume">
+        ${ed("name", val("name") || u.name, "h1")}
+        ${ed("headline", val("headline"), "div")}
+        <div class="muted" style="font-size:.9rem">${ed("contact", E.contact != null ? E.contact : [u.email, u.profile.city].filter(Boolean).join(" · "), "span")}</div>
+        <h3>Summary</h3>${ed("summary", val("summary"), "p")}
+        <h3>Education</h3>${ed("education", E.education != null ? E.education : [u.profile.degree, u.profile.institute, u.profile.gradYear].filter(Boolean).join(", ") || "Add your education", "p")}
+        <h3>Experience</h3>${ed("experience", val("experience") || "Add your experience", "p")}
+        <h3>Training</h3>
+        ${res.training.length ? res.training.map(m => `<div class="row between"><span><b>${esc(m.title)}</b> · ${esc(m.course)}, ProvenPath</span><span class="muted">${m.done} of ${m.total} lessons</span></div>`).join("") : `<p class="muted">${esc(((PP.pathById(u.chosenPath) && PP.trackById(PP.pathById(u.chosenPath).track)) || { title: "ProvenPath course" }).title)}, ProvenPath (in progress)</p>`}
+        <h3>Certificates</h3>
+        ${u.certificates.length ? u.certificates.map(c => `<div><b>${esc(c.kind === "course" ? "Course certificate: " : "Module certificate: ")}${esc(c.title)}</b> · ${PP.fmtDate(c.at)}<br><small>Verify: <a href="${certUrl(c.id)}">${esc(certUrl(c.id))}</a></small></div>`).join("") : `<p class="muted">Certificates appear here as you earn them.</p>`}
+        <h3>Skills <small class="muted" style="text-transform:none;letter-spacing:0">(scored on ProvenPath)</small></h3>
+        <div>${(u.tailoredSkillsOrder || res.strongSkills.map(([k]) => k)).filter(k => (u.skills[k] || 0) >= PP.STRONG).map(k => `<span class="pill" style="margin:2px">${esc(D.SKILLS[k])} · ${u.skills[k]}</span>`).join("") || `<span class="muted">Skills at ${PP.STRONG}+ appear here.</span>`}</div>
+      </div>`;
+    PP.$$("[data-edit]").forEach(el => el.onblur = () => {
+      const x = PP.currentUser(); x.resumeEdits = x.resumeEdits || {}; x.resumeEdits[el.dataset.edit] = el.innerText.trim(); PP.saveUser(x);
+    });
+    const r = PP.$("#reset"); if (r) r.onclick = () => { const x = PP.currentUser(); x.resumeEdits = {}; x.tailoredSkillsOrder = null; PP.saveUser(x); location.reload(); };
+  }
+  </script>
+</body>
+</html>

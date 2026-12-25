@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify a certificate · ProvenPath</title>
+  <meta name="description" content="Check that a ProvenPath certificate is genuine.">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251945">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251945">
+  <link rel="stylesheet" href="css/style.css?v=202612251945">
+</head>
+<body>
+  <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251945"></script>
+  <script src="js/domains.js?v=202612251945"></script>
+  <script src="js/config.js?v=202612251945"></script>
+  <script src="js/app.js?v=202612251945"></script>
+  <script src="js/cloud.js?v=202612251945"></script>
+  <script>
+    PP.renderChrome("certificate");
+    const D = PP.D, esc = PP.esc, id = PP.params().get("id");
+    const form = `<form id="verify" class="card" style="max-width:560px;margin:0 auto 20px"><h2>Verify a certificate</h2>
+      <p class="muted">Enter the certificate ID printed on the certificate or resume.</p>
+      <div class="row"><input type="text" id="cid" placeholder="PP-..." value="${esc(id || "")}" style="flex:1"><button class="btn primary">Verify</button></div></form>`;
+    if (!id) PP.$("#app").innerHTML = form;
+    else {
+      const f = PP.findCertificate(id);
+      if (!f) PP.$("#app").innerHTML = form + `<div class="card" style="max-width:560px;margin:0 auto"><span class="pill red">Not found</span><p style="margin-top:8px">No certificate with this ID was found in ProvenPath's records.</p></div>`;
+      else {
+        const { cert: c, user: u } = f;
+        const course = c.course || "Selling Skills";
+        const lessons = c.kind === "course" ? PP.trackLessons(c.ref) : D.MODULES.find(m => m.id === c.ref).lessons;
+        const verified = lessons.every(l => u.done[l]);
+        const scores = lessons.map(l => u.done[l]).filter(d => d && d.score != null).map(d => d.score);
+        PP.$("#app").innerHTML = `
+          <div class="row" style="justify-content:center;margin-bottom:14px">${verified ? `<span class="pill green" style="font-size:.95rem;padding:6px 14px">✓ Verified against course records</span>` : `<span class="pill red">Course records do not match</span>`}</div>
+          <div class="certificate">
+            <div class="eyebrow">ProvenPath · ${esc(course)}</div>
+            <h1>Certificate of ${c.kind === "course" ? "Completion" : "Module Completion"}</h1>
+            <p>This certifies that</p>
+            <div class="who">${esc(u.name)}</div>
+            <p>has completed ${c.kind === "course" ? `all ${lessons.length} lessons of the <b>${esc(course)}</b> course` : `the <b>${esc(c.title)}</b> module of the ${esc(course)} course`},
+              including a check-in quiz after each lesson${scores.length ? ` (average ${(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)} out of 5)` : ""}.</p>
+            <p class="muted">Issued ${PP.fmtDate(c.at)} · Certificate ID ${esc(c.id)}</p>
+            <p class="muted" style="font-size:.85rem">Verify at ${esc(location.href)}</p>
+          </div>
+          <div class="row no-print" style="justify-content:center;margin-top:14px"><button class="btn" onclick="PP.printPage()">Print or save as PDF</button></div>`;
+      }
+    }
+    const v = PP.$("#verify"); if (v) v.onsubmit = e => { e.preventDefault(); location.href = "certificate.html?id=" + encodeURIComponent(PP.$("#cid").value.trim()); };
+  </script>
+</body>
+</html>

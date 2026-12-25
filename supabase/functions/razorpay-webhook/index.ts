@@ -1,6 +1,6 @@
 // Razorpay → ProvenPath. Keeps each subscription's status and paid-up date current.
 // Deploy with --no-verify-jwt: Razorpay signs the request body instead (X-Razorpay-Signature).
-import { admin, env, hmacHex, safeEqual, toIso } from "../_shared/common.ts";
+import { admin, env, hmacHex, razorpay, safeEqual, toIso } from "../_shared/common.ts";
 import { issueInvoice, recordPayment } from "../_shared/invoices.ts";
 
 const HANDLED = new Set([
@@ -10,6 +10,23 @@ const HANDLED = new Set([
 ]);
 
 Deno.serve(async (req) => {
+  // Setup check: GET ?check=1 says which settings are present (never their values) and the plans' amounts.
+  if (req.method === "GET" && new URL(req.url).searchParams.get("check") === "1") {
+    const has = (k: string) => !!Deno.env.get(k);
+    const out: Record<string, unknown> = {
+      RAZORPAY_KEY_ID: has("RAZORPAY_KEY_ID") ? (Deno.env.get("RAZORPAY_KEY_ID") || "").slice(0, 9) + "…" : false,
+      RAZORPAY_KEY_SECRET: has("RAZORPAY_KEY_SECRET"), RAZORPAY_WEBHOOK_SECRET: has("RAZORPAY_WEBHOOK_SECRET"),
+      RAZORPAY_PLAN_MONTHLY: has("RAZORPAY_PLAN_MONTHLY"), RAZORPAY_PLAN_ANNUAL: has("RAZORPAY_PLAN_ANNUAL"),
+    };
+    for (const k of ["RAZORPAY_PLAN_MONTHLY", "RAZORPAY_PLAN_ANNUAL"]) {
+      const id = Deno.env.get(k);
+      if (id && has("RAZORPAY_KEY_ID") && has("RAZORPAY_KEY_SECRET")) {
+        try { const p = await razorpay(`/plans/${id}`); out[k + "_plan"] = { period: p.period, interval: p.interval, amount: p.item?.amount / 100, currency: p.item?.currency }; }
+        catch (e) { out[k + "_plan"] = "error: " + (e as Error).message; }
+      }
+    }
+    return new Response(JSON.stringify(out, null, 1), { headers: { "Content-Type": "application/json" } });
+  }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const raw = await req.text();
   const sig = req.headers.get("X-Razorpay-Signature") || "";

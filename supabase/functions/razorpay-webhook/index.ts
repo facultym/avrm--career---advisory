@@ -20,9 +20,6 @@ Deno.serve(async (req) => {
       RAZORPAY_PLAN_MONTHLY: has("RAZORPAY_PLAN_MONTHLY"), RAZORPAY_PLAN_ANNUAL: has("RAZORPAY_PLAN_ANNUAL"),
     };
     if (has("RAZORPAY_KEY_ID") && has("RAZORPAY_KEY_SECRET")) {
-      const sec = Deno.env.get("RAZORPAY_KEY_SECRET") || "";
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sec)));
-      out.secret_shape = { length: sec.length, has_spaces: /\s/.test(sec), fingerprint: [...digest.slice(0, 3)].map(b => b.toString(16).padStart(2, "0")).join("") };
       try { await razorpay("/orders?count=1"); out.key_pair_works = true; }
       catch (e) { out.key_pair_works = "error: " + (e as Error).message; }
     }

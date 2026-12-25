@@ -134,7 +134,7 @@
     const [, kind, id] = /^#(role|topic)-(\w+)$/.exec(location.hash) || [];
     const r = kind === "role" && H.ROLES[id] && roleOf(id), t = kind === "topic" && Object.prototype.hasOwnProperty.call(H.TOPICS, id);
     if (r) roleView(r); else if (t) topicView(id); else home();
-    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "The Wellspring: Study Resources for MBA Careers"} · ProvenPath`;
+    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "The Wellspring: Study Resources for Every Career"} · ProvenPath`;
   }
 
   // ---------- clicks ----------

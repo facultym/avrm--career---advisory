@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET" && new URL(req.url).searchParams.get("check") === "1") {
     const has = (k: string) => !!Deno.env.get(k);
     const out: Record<string, unknown> = {
-      RAZORPAY_KEY_ID: has("RAZORPAY_KEY_ID") ? (/^rzp_(test|live)_/.test(Deno.env.get("RAZORPAY_KEY_ID") || "") ? (Deno.env.get("RAZORPAY_KEY_ID") || "").slice(0, 9) + "…" : "set, but not a Key Id") : false,
+      RAZORPAY_KEY_ID: has("RAZORPAY_KEY_ID") ? (/^rzp_(test|live)_/.test(Deno.env.get("RAZORPAY_KEY_ID") || "") ? (Deno.env.get("RAZORPAY_KEY_ID") || "") : "set, but not a Key Id") : false,
       RAZORPAY_KEY_SECRET: has("RAZORPAY_KEY_SECRET"), RAZORPAY_WEBHOOK_SECRET: has("RAZORPAY_WEBHOOK_SECRET"),
       RAZORPAY_PLAN_MONTHLY: has("RAZORPAY_PLAN_MONTHLY"), RAZORPAY_PLAN_ANNUAL: has("RAZORPAY_PLAN_ANNUAL"),
     };

@@ -5,27 +5,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your account · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251430">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251430">
-  <link rel="stylesheet" href="css/style.css?v=202612251430">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251445">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251445">
+  <link rel="stylesheet" href="css/style.css?v=202612251445">
 </head>
 <body>
   <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
   <header id="topbar"></header>
   <main><div class="wrap" style="max-width:720px" id="app"></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612251430"></script>
-  <script src="js/domains.js?v=202612251430"></script>
-  <script src="js/config.js?v=202612251430"></script>
-  <script src="js/app.js?v=202612251430"></script>
-  <script src="js/cloud.js?v=202612251430"></script>
-  <script src="js/invoice.js?v=202612251430"></script>
+  <script src="js/data.js?v=202612251445"></script>
+  <script src="js/domains.js?v=202612251445"></script>
+  <script src="js/config.js?v=202612251445"></script>
+  <script src="js/app.js?v=202612251445"></script>
+  <script src="js/cloud.js?v=202612251445"></script>
+  <script src="js/invoice.js?v=202612251445"></script>
   <script>
   const u = PP.guard();
   if (u) {
     PP.renderChrome("");
     const esc = PP.esc;
     PP.$("#app").innerHTML = `<h1>Your account</h1>
+      ${u.role === "learner" ? `<div class="card" id="billing"></div><div class="card" id="invoices" hidden></div>` : ""}
       <form class="card" id="profile"><h3>Profile</h3>
         <label>Name</label><input type="text" id="p-name" value="${esc(u.name)}">
         <label>Email</label><input type="email" value="${esc(u.email)}" disabled>
@@ -37,7 +38,6 @@
       ${u.role === "learner" ? `<div class="card"><h3>Your journey</h3>
         <p>Assessment: ${u.assessment ? "done " + PP.fmtDate(u.assessment.at) : "not yet"} · Path: ${u.chosenPath ? esc(PP.D.PATHS.find(p => p.id === u.chosenPath).title) : "not chosen"}</p>
         <div class="row"><a class="btn" href="fit-report.html">View fit report</a><button class="btn" id="retake">Retake the assessment</button><button class="btn ghost" id="tour">Replay the welcome tour</button></div></div>` : ""}
-      ${u.role === "learner" ? `<div class="card" id="billing"></div><div class="card" id="invoices" hidden></div>` : ""}
       <div class="card"><h3>Your data</h3>
         <p>Consent given: ${u.consent ? PP.fmtDate(u.consent) : "not yet"}. Your full profile is never shared without your consent. <a href="privacy.html">How your data is used</a>.</p>
         <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div>
@@ -67,6 +67,7 @@
         ${a.paid ? `<p><b>${esc(a.plan.name)} plan</b>${s.status === "demo" ? ` <span class="pill grey">demo</span>` : ""} · ${once ? `access until ${PP.fmtDate(a.until)}, no automatic renewal` : s.cancelAtEnd || ["cancelled", "completed"].includes(s.status) ? `ends ${PP.fmtDate(a.until)}, no further charges` : `renews ${PP.fmtDate(a.until)}`}</p>`
           : s && s.status === "halted" ? `<p class="error">Your last renewal payment failed, so lessons beyond the free ones are paused. Update your payment method by subscribing again.</p>`
           : `<p>You're on the <b>Free</b> plan.${B.config.paywall ? ` The first ${B.config.freeLessons} lessons of your plan are free.` : ""}</p>`}
+        ${PP.params().get("paid") === "1" && a.paid ? `<p style="color:var(--green, #1d7a4f)"><b>Thank you, your payment is confirmed.</b> Your invoice is below.</p>` : ""}
         ${note ? `<p class="muted">${note}</p>` : ""}
         <div class="row">${a.paid && !s.cancelAtEnd && !["cancelled", "completed", "paid"].includes(s.status) && !once ? `<button class="btn" id="cancelSub">Cancel subscription</button>` : `<a class="btn primary" href="pricing.html">${a.paid ? "See plans" : "Subscribe"}</a>`}</div>`;
       PP.confirmClick(PP.$("#cancelSub"), "You keep access until the period ends.", async () => {
@@ -76,15 +77,35 @@
     billing();
     // ---------- invoices ----------
     const I = PP.invoices, box = PP.$("#invoices");
-    if (box) I.mine().then(list => {
-      if (!list.length) return;
-      box.hidden = false;
-      box.innerHTML = `<h3>Your invoices</h3><table><tbody>${list.map(v => `<tr><td><a href="invoice.html?id=${encodeURIComponent(v.id)}">${esc(v.number)}</a></td><td>${I.day(v.issued_on)}</td><td class="num">${I.rupees(v.total)}</td></tr>`).join("")}</tbody></table>`;
-    }).catch(e => { box.hidden = false; box.innerHTML = `<h3>Your invoices</h3><p class="error">Could not load your invoices: ${esc(e.message)}</p>`; });
+    let tries = 0;
+    const dl = v => `<a href="invoice.html?id=${encodeURIComponent(v.id)}">${esc(v.number)}</a> <a class="btn small primary" href="invoice.html?id=${encodeURIComponent(v.id)}&download=1">Download</a>`;
+    const loadInvoices = async () => {
+      if (!box) return;
+      try {
+        const [pays, list] = await Promise.all([I.myPayments().catch(() => []), I.mine()]);
+        const a = B.access(PP.currentUser()), real = a.paid && a.sub && a.sub.status !== "demo";
+        const inv = p => { const v = Array.isArray(p.invoices) ? p.invoices[0] : p.invoices; return v || list.find(x => x.payment_id === p.id); };
+        let rows;
+        if (pays.length) {
+          rows = pays.map(p => { const v = inv(p), plan = B.planById(p.plan);
+            return `<tr><td>${I.day(p.paid_at)}</td><td>${esc(plan ? plan.name : p.plan)}${p.period_end ? `<br><small class="muted">until ${PP.fmtDate(p.period_end)}</small>` : ""}</td><td class="num">${I.rupees(p.amount)}</td><td><small>${esc(p.id)}</small></td><td>${v ? dl(v) : `<small class="muted">Invoice being prepared</small>`}</td></tr>`; }).join("");
+        } else if (list.length) {
+          rows = list.map(v => `<tr><td>${I.day(v.issued_on)}</td><td></td><td class="num">${I.rupees(v.total)}</td><td></td><td>${dl(v)}</td></tr>`).join("");
+        } else if (!real) return;
+        box.hidden = false;
+        const waiting = !rows || pays.some(p => !inv(p));
+        box.innerHTML = `<h3>Your payments and invoices</h3>
+          ${rows ? `<table><thead><tr><th>Paid on</th><th>Plan</th><th class="num">Amount</th><th>Razorpay payment no.</th><th>Invoice</th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+          ${waiting ? `<p class="muted">${rows ? "" : "Your payment is confirmed. "}Your invoice is being prepared and will appear here shortly${tries >= 6 ? ". If it doesn't, write to <a href=\"mailto:handhold@provenpath.co.in\">handhold@provenpath.co.in</a> and we'll send it" : ""}.</p>` : ""}`;
+        if (waiting && tries++ < 6) setTimeout(loadInvoices, 10000);
+      } catch (e) { box.hidden = false; box.innerHTML = `<h3>Your payments and invoices</h3><p class="error">Could not load them: ${esc(e.message)}</p>`; }
+    };
+    loadInvoices();
     if (B.cloudOn) B.sb().then(c => c.from("admins").select("user_id")).then(r => {
       if (r.data && r.data.length) PP.$("#app").insertAdjacentHTML("beforeend", `<div class="card"><h3>Admin</h3><div class="row"><a class="btn primary" href="reports.html">Reports</a><a class="btn" href="invoices.html">All student invoices</a></div></div>`);
     }).catch(() => {});
-    if (B.cloudOn) B.refresh(PP.currentUser()).then(() => billing()).catch(() => {});
+    if (B.cloudOn) B.refresh(PP.currentUser()).then(() => { billing(); loadInvoices(); }).catch(() => {});
+    if (location.hash === "#billing") setTimeout(() => PP.$("#billing") && PP.$("#billing").scrollIntoView({ block: "start" }), 300);
   }
   </script>
 </body>

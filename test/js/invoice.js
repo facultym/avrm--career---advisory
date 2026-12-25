@@ -98,7 +98,13 @@
   async function mine() {
     if (!B.cloudOn) return PP.currentUser().sampleInvoices || [];
     const c = await B.sb(); // an admin can read every invoice, so ask for this account's only
-    return must(await c.from("invoices").select("id,number,issued_on,total").eq("user_id", await userId(c)).order("created_at", { ascending: false }));
+    return must(await c.from("invoices").select("id,number,issued_on,total,payment_id").eq("user_id", await userId(c)).order("created_at", { ascending: false }));
+  }
+  // This account's payments, newest first, each with its invoice once made. Demo mode has none.
+  async function myPayments() {
+    if (!B.cloudOn) return [];
+    const c = await B.sb();
+    return must(await c.from("payments").select("id,plan,amount,paid_at,period_end,invoices!left(id,number)").eq("user_id", await userId(c)).order("paid_at", { ascending: false }));
   }
   async function byId(id) {
     if (!B.cloudOn) return (PP.currentUser().sampleInvoices || []).find(v => v.id === id) || null;
@@ -119,5 +125,5 @@
     list.unshift(sample(plan, { name: u.name, address: "", state_code: SAMPLE_SELLER.state_code, ...u.billing, email: u.email }, list.length + 1));
   }
 
-  PP.invoices = { GST, STATES, rupees, totalFor, split, words, html, day, must, details, saveDetails, mine, byId, sample, addSample };
+  PP.invoices = { GST, STATES, rupees, totalFor, split, words, html, day, must, details, saveDetails, mine, myPayments, byId, sample, addSample };
 })();

@@ -5,22 +5,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Invoice · ProvenPath</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251430">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251430">
-  <link rel="stylesheet" href="css/style.css?v=202612251430">
-  <link rel="stylesheet" href="css/invoice.css?v=202612251430">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251445">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251445">
+  <link rel="stylesheet" href="css/style.css?v=202612251445">
+  <link rel="stylesheet" href="css/invoice.css?v=202612251445">
 </head>
 <body>
   <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
   <header id="topbar"></header>
   <main><div class="wrap" id="app"><p class="muted">Loading your invoice…</p></div></main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612251430"></script>
-  <script src="js/domains.js?v=202612251430"></script>
-  <script src="js/config.js?v=202612251430"></script>
-  <script src="js/app.js?v=202612251430"></script>
-  <script src="js/cloud.js?v=202612251430"></script>
-  <script src="js/invoice.js?v=202612251430"></script>
+  <script src="js/data.js?v=202612251445"></script>
+  <script src="js/domains.js?v=202612251445"></script>
+  <script src="js/config.js?v=202612251445"></script>
+  <script src="js/app.js?v=202612251445"></script>
+  <script src="js/cloud.js?v=202612251445"></script>
+  <script src="js/invoice.js?v=202612251445"></script>
   <script>
   if (PP.guard()) (async () => {
     PP.renderChrome("");
@@ -28,9 +28,10 @@
     try {
       const v = await PP.invoices.byId(PP.params().get("id") || "");
       if (!v) throw new Error("This invoice was not found. Check that you are signed in with the account that paid.");
-      app.innerHTML = `<div class="inv-actions no-print"><button class="btn primary" id="save">Save as PDF or print</button><a class="btn ghost" href="account.html">Your account</a></div>` + PP.invoices.html(v);
+      app.innerHTML = `<div class="inv-actions no-print"><button class="btn primary" id="save">Download PDF or print</button><a class="btn ghost" href="account.html">Your account</a></div>` + PP.invoices.html(v);
       PP.$("#save").onclick = PP.printPage;
       document.title = "Invoice " + v.number.replace(/\//g, "-"); // becomes the PDF's file name
+      if (PP.params().get("download") === "1") setTimeout(PP.printPage, 400); // "Download" on the account page
     } catch (e) { app.innerHTML = `<div class="card"><h2>Invoice not available</h2><p>${PP.esc(e.message)}</p><a class="btn" href="account.html">Your account</a></div>`; }
   })();
   </script>

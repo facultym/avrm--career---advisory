@@ -209,3 +209,6 @@ create policy "invoices read" on public.invoices for select using (auth.uid() = 
 grant select on public.admins, public.gst_states, public.payments, public.invoices to authenticated;
 grant select, insert, update, delete on public.invoice_settings, public.billing_details to authenticated;
 grant all on public.admins, public.gst_states, public.invoice_settings, public.billing_details, public.payments, public.invoice_counters, public.invoices to service_role;
+-- Explicit, because newer Supabase projects grant nothing by default. The policies and checks above run these as the signed-in user.
+grant execute on function public.is_admin() to authenticated, service_role;
+grant execute on function public.valid_gstin(text) to authenticated, service_role;

@@ -75,7 +75,11 @@
 
   // ---------- billing details and invoices of the signed-in learner ----------
   const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
-  const userId = async c => (await c.auth.getUser()).data.user.id;
+  const userId = async c => {
+    const { data } = await c.auth.getUser(); // empty when this browser's sign-in is older than the online accounts, or has expired
+    if (!data.user) throw new Error("Please sign out and sign in again to continue.");
+    return data.user.id;
+  };
   async function details() {
     if (!B.cloudOn) return PP.currentUser().billing || null;
     const c = await B.sb(); return must(await c.from("billing_details").select("name,address,state_code,gstin").eq("user_id", await userId(c)).maybeSingle());

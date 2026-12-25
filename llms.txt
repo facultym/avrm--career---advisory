@@ -1,14 +1,14 @@
 # ProvenPath
 
-> ProvenPath by AVRM Career Advisory, Bengaluru: a free career-fit assessment for students and early-career professionals, free courses in sales, marketing, finance, HR, operations and analytics, and sample jobs for 57 roles.
+> ProvenPath by AVRM Career Advisory, Bengaluru: a free career-fit assessment for MBA students, free courses in sales, marketing, finance, HR, operations and analytics, and sample jobs for 57 roles.
 
-ProvenPath (provenpath.co.in) is for students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
+ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
 
 ## Main pages
 
 - [About AVRM Career Advisory](https://provenpath.co.in/about.html): ProvenPath is built by AVRM Career Advisory, founded by Dr. AVR Mahadev: 28 years across industry sales and management education.
 - [Questions About ProvenPath, Answered](https://provenpath.co.in/faq.html): Direct answers about ProvenPath: what it is, who it is for, what it costs, how the 20-minute MBA career-fit assessment works, and who is behind it.
-- [Career-fit assessment](https://provenpath.co.in/assessment.html): A free 20-minute career-fit assessment for students and early-career professionals: aptitude, interests and working style, matched to 57 roles across seven career areas.
+- [Career-fit assessment](https://provenpath.co.in/assessment.html): A free 20-minute career-fit assessment for MBA students: aptitude, interests and working style, matched to 57 roles across seven career areas.
 - [Free Courses for MBA Careers](https://provenpath.co.in/courses.html): Every ProvenPath course and lesson for MBA careers: sales, marketing, digital marketing, finance, HR, operations and business analytics. Free during beta.
 - [The Wellspring: Study Resources for Every Career](https://provenpath.co.in/wellspring.html): Ask about a business term, topic or job and get a plain answer. Free study guides for 57 roles, with articles, videos and podcasts for each topic.
 

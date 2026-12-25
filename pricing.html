@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pricing · ProvenPath</title>
   <meta name="description" content="ProvenPath plans: start free with the career-fit assessment, then subscribe monthly or yearly.">
-  <link rel="stylesheet" href="css/style.css?v=202612251430">
+  <link rel="stylesheet" href="css/style.css?v=202612251445">
 </head>
 <body>
   <header id="topbar"></header>
@@ -13,12 +13,12 @@
     <div class="wrap" id="app"></div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/config.js?v=202612251430"></script>
-  <script src="js/data.js?v=202612251430"></script>
-  <script src="js/domains.js?v=202612251430"></script>
-  <script src="js/app.js?v=202612251430"></script>
-  <script src="js/cloud.js?v=202612251430"></script>
-  <script src="js/invoice.js?v=202612251430"></script>
+  <script src="js/config.js?v=202612251445"></script>
+  <script src="js/data.js?v=202612251445"></script>
+  <script src="js/domains.js?v=202612251445"></script>
+  <script src="js/app.js?v=202612251445"></script>
+  <script src="js/cloud.js?v=202612251445"></script>
+  <script src="js/invoice.js?v=202612251445"></script>
   <script>
   (function () {
     PP.renderChrome("pricing");
@@ -103,6 +103,8 @@
         await I.saveDetails(form.d);
         const x = await B.checkout(planId, { onVerifying: () => { msg = "Payment received. Confirming with Razorpay…"; render(); } });
         if (!x) return; // sent to sign up
+        // Straight to the account page: plan, access date and the invoice to download.
+        if (x.subscription && x.subscription.status !== "demo") { location.href = "account.html?paid=1#billing"; return; }
         busy = null; form = null;
         const a = B.access(x);
         msg = `<b>You're subscribed to the ${esc(a.plan.name)} plan.</b> ${a.sub.status === "demo" ? "This was a demo: no payment was taken. " : ""}Access runs until ${PP.fmtDate(a.until)}. <a href="account.html">Your invoice is on your account page.</a> <a href="${PP.nextStep(x)}">Continue learning →</a>`;

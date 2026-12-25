@@ -96,7 +96,7 @@
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
       <blockquote>“${esc(t.quote)}”</blockquote>
       <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
-        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="See full career on LinkedIn: ${esc(t.name)} (opens in a new tab)">See full career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
   }
 
   // ---------- catalogue (built-in + studio-published) ----------

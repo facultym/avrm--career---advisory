@@ -56,11 +56,11 @@ The home and About pages have a testimonials section. It stays hidden while ther
 
 ```js
 const TESTIMONIALS = [
-  { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their own words…", photo: "assets/testimonials/full-name.jpg" }
+  { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their own words…", linkedin: "https://www.linkedin.com/in/full-name", photo: "assets/testimonials/full-name.jpg" }
 ];
 ```
 
-Use only real quotes, with each student's written permission (and separate permission for a photo). `photo` is optional.
+Use only real quotes, with each student's written permission (and separate permission for a photo). `linkedin` and `photo` are optional.
 
 ## Hosting at provenpath.co.in
 

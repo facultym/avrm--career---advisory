@@ -6,11 +6,14 @@
   <title>Career-fit assessment · ProvenPath</title>
   <meta name="description" content="A free 20-minute career-fit assessment for MBA students: aptitude, interests and working style, matched to 57 roles across seven career areas.">
   <link rel="canonical" href="https://provenpath.co.in/assessment.html">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612221630">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612221630">
-  <link rel="stylesheet" href="css/style.css?v=202612221630">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251500">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251500">
+  <link rel="stylesheet" href="css/style.css?v=202612251500">
+  <link rel="stylesheet" href="css/trail.css?v=202612251500">
+  <meta name="theme-color" content="#0a241a">
 </head>
 <body>
+<<<<<<< HEAD
   <header id="topbar"></header>
   <main>
     <div class="wrap" style="max-width:820px">
@@ -19,11 +22,11 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612221630"></script>
-  <script src="js/domains.js?v=202612221630"></script>
-  <script src="js/config.js?v=202612221630"></script>
-  <script src="js/app.js?v=202612221630"></script>
-  <script src="js/cloud.js?v=202612221630"></script>
+  <script src="js/data.js?v=202612251500"></script>
+  <script src="js/domains.js?v=202612251500"></script>
+  <script src="js/config.js?v=202612251500"></script>
+  <script src="js/app.js?v=202612251500"></script>
+  <script src="js/cloud.js?v=202612251500"></script>
   <script>
   // Visitors can start straight away; signed-in creators go to the studio.
   const signedIn = PP.currentUser();
@@ -215,5 +218,25 @@
     if (resumed) resumed = "shown"; // the note goes away once they move on
   }
   </script>
+=======
+  <div id="stage" data-mode="open">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header id="hud">
+      <button id="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p id="where"></p>
+      <button id="exit" class="plain">Pause</button>
+      <p id="hint"><span id="tease"></span><span id="left"></span></p>
+    </header>
+    <a class="home" href="index.html"><img src="assets/provenpath-mark.png?v=202612251500" alt="">ProvenPath</a>
+    <main id="view"></main>
+    <main id="sheet"><div id="ask-body"></div></main>
+  </div>
+  <script src="js/data.js?v=202612251500"></script>
+  <script src="js/domains.js?v=202612251500"></script>
+  <script src="js/personal.js?v=202612251500"></script>
+  <script src="js/app.js?v=202612251500"></script>
+  <script src="js/scene.js?v=202612251500"></script>
+  <script src="js/assessment.js?v=202612251500"></script>
+>>>>>>> origin/main
 </body>
 </html>

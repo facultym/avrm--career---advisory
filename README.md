@@ -24,7 +24,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 0 | `index.html` | Public home page: the problems, the journey, the nine career domains, who it's for |
 | 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
 | 2 | `tour.html` | Six-slide welcome tour on the first visit |
-| 3 | `assessment.html` | Consent, then aptitude (6 timed), how you work (40 paired situations and 16 ranking sets, in `js/personal.js`), interests (12), sales situations (5 ranked), what you know (5), goals |
+| 3 | `assessment.html` | Consent, then interests (18), aptitude (6 timed), how you work (40 paired situations) and other people (16 ranking sets, both in `js/personal.js`), work situations (5 ranked), what you know (6), goals |
 | 4 | `fit-report.html` | Strengths, a fit score for each of 5 paths with the full breakdown, a plan preview and the job the path leads to. **Make this my target job** builds the plan |
 | 5 | `dashboard.html` | Live job readiness (50% job skills, 30% progress, 20% certificate), next lesson, week-by-week plan, skill scores and a "What changed" feed |
 | 6 | `catalogue.html` | Courses grouped by career domain: Selling Skills (12 lessons), a 3-lesson foundation course for each other domain, Career Essentials, and "coming soon" courses for the studio |
@@ -77,6 +77,12 @@ The site is static, so GitHub Pages can host it for free from this public reposi
 
 `js/domains.js` (loaded after `js/data.js`) holds the domain layer: 9 domains, 21 roles (paths) with fit weights, the skills for each domain, a foundation course per domain plus Career Essentials (resume, interviews, communication), 24 sample jobs with fictional companies, and the broader assessment (18 interests, 6 knowledge questions). A learner's plan is their domain's foundation course, then Career Essentials, plus one lesson for any skill their matched job asks for that those courses don't teach. All lesson and quiz text in it is a draft for review before launch.
 
+<<<<<<< HEAD
 ## Accounts and subscriptions
 
 `pricing.html` and `js/cloud.js` add plans, a paywall and subscription management. The server side is in `supabase/`: a database schema and Edge Functions for Razorpay Subscriptions, including webhooks. Until `supabaseUrl` is set in `js/config.js`, the site keeps accounts in the browser and runs a demo checkout. The paywall stays off until `payments.paywall` is set to `true`. Setup steps are in [docs/PAYMENTS.md](docs/PAYMENTS.md).
+=======
+## The trail (assessment and fit report)
+
+`js/assessment.js` presents the career-fit assessment one question at a time, as a walk from night to sunrise. `js/scene.js` draws the landscape and `css/trail.css` styles it, the sign-up step after it and the fit report. Questions stay in `data.js` and `personal.js`, and scoring in `app.js`. Three "discoveries" (after interests, how you work, and other people) are worded from the learner's own answers and never show a score.
+>>>>>>> origin/main

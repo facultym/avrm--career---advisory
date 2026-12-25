@@ -292,6 +292,18 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .chips a.chip { color: var(--navy); text-decoration: none; }
 .chips a.chip:hover { border-color: var(--accent); }
 
+/* ---------- pricing and subscriptions ---------- */
+.pricing { align-items: stretch; }
+.plan { display: flex; flex-direction: column; }
+.plan.featured { border: 2px solid var(--accent); }
+.plan .price { font-size: 2rem; font-weight: 700; color: var(--navy); margin: 4px 0 8px; }
+.plan .price small { font-size: .95rem; font-weight: 400; color: var(--muted, #667); }
+.plan .ticks { list-style: none; padding: 0; margin: 6px 0 18px; flex: 1; }
+.plan .ticks li { padding: 4px 0 4px 22px; position: relative; font-size: .93rem; }
+.plan .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--green, #2e7d4f); font-weight: 700; }
+.plan .btn { width: 100%; justify-content: center; }
+.paywall .btn { margin-top: 6px; }
+
 .nav a { white-space: nowrap; }
 
 /* ---------- career area pages ---------- */

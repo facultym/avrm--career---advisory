@@ -4,6 +4,29 @@
    (e.g. an API Gateway + Lambda calling Amazon Bedrock in ap-south-1). */
 window.PP_CONFIG = {
   aiOutlineEndpoint: null,
+
+  // ---------- Accounts and subscriptions (see docs/PAYMENTS.md) ----------
+  // Fill these in once your Supabase project and Razorpay account are set up. While supabaseUrl is null,
+  // accounts stay in the visitor's browser and the pricing page runs a demo checkout (no money moves).
+  supabaseUrl: "https://ubklxiwyfzddstucbqgu.supabase.co",
+  supabaseAnonKey: "sb_publishable_aFQFxw_Hd4LoorQHnFLr6g_5NTFwY4_", // publishable key: safe to publish
+  supabaseJsUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+  razorpayCheckoutUrl: "https://checkout.razorpay.com/v1/checkout.js",
+  payments: {
+    paywall: false,           // true = lessons after the free ones need a subscription. Switch on only after a live test payment works.
+    showPricing: false,       // true = show "Pricing" in the site menu
+    freeLessons: 3,           // lessons every learner can take before subscribing
+    currency: "₹",
+    // Prices are shown on the site only; what Razorpay charges is set by the plans you create in Razorpay.
+    plans: [
+      { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
+        features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },
+      { id: "monthly", name: "Monthly", price: 499, period: "month", blurb: "Learn at your own pace.",
+        features: ["Everything in Free", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "Cancel any time"] },
+      { id: "annual", name: "Yearly", price: 3999, period: "year", blurb: "Best value for placement season.", badge: "Save about 33%",
+        features: ["Everything in Monthly", "12 months for the price of 8"] }
+    ]
+  },
   pdfjsUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",
   pdfjsWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"
 };

@@ -225,7 +225,7 @@
           <button class="btn small ghost" id="signout">Sign out</button>`
           : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
       </div>`;
-      const so = $("#signout"); if (so) so.onclick = signOut;
+      const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
       const mt = $("#menu-toggle");
       if (mt) {
         mt.onclick = () => { const open = head.classList.toggle("menu-open"); mt.setAttribute("aria-expanded", open); };

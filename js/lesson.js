@@ -8,6 +8,10 @@
   PP.renderChrome(u.role === "creator" ? "catalogue" : "dashboard");
   if (!L) { $("#app").innerHTML = `<div class="card"><h2>Lesson not found</h2><a href="catalogue.html">Back to the catalogue</a></div>`; return; }
   document.title = L.title + " · ProvenPath";
+  if (PP.billing && !PP.billing.lessonAllowed(u, id)) {
+    $("#app").innerHTML = `<div class="row between" style="margin-bottom:12px"><h1 style="margin:0">${esc(L.title)}</h1><a class="btn small" href="dashboard.html">Back</a></div>` + PP.billing.paywallHtml(u);
+    return;
+  }
   const learner = u.role === "learner";
   const P = D.PRESENTERS[L.presenter] || D.PRESENTERS.katya;
   const planItem = learner && u.plan.find(p => p.id === id);

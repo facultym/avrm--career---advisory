@@ -27,13 +27,17 @@
       <h3>Site analytics</h3>
       <p>To learn which pages help and where people drop off, we use Google Tag Manager, which may load Google Analytics and the Meta Pixel. They record pages visited and events such as finishing the assessment or creating an account. They never receive your assessment answers, scores or profile.</p>
       <h3>Where it is kept</h3>
-      <p>Learner records are planned to be stored in India (AWS Mumbai region).</p>
+      <p>Accounts and learner records are stored with Supabase in its Mumbai (ap-south-1) region.</p>
+      <h3>Payments</h3>
+      <p>Subscriptions are paid through Razorpay. Your card or UPI details go directly to Razorpay and are never seen or stored by ProvenPath. We keep only your plan, its status and the date it is paid up to. Recurring payments follow the Reserve Bank of India's e-mandate rules: you approve the mandate once, are told before each charge, and can cancel at any time from your account page or your bank or UPI app.</p>
     </div>
   </main>
   <footer id="footer"></footer>
   <script src="js/data.js?v=202612251600"></script>
   <script src="js/domains.js?v=202612251600"></script>
+  <script src="js/config.js?v=202612251600"></script>
   <script src="js/app.js?v=202612251600"></script>
+  <script src="js/cloud.js?v=202612251600"></script>
   <script>PP.renderChrome("");</script>
 </body>
 </html>

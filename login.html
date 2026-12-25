@@ -41,6 +41,17 @@
           <label for="si-pass">Password</label><input id="si-pass" type="password" required autocomplete="current-password">
           <div class="error" id="si-err"></div>
           <button class="btn primary lg" style="width:100%;margin-top:16px">Sign in</button>
+          <p class="hidden" id="forgot-link" style="margin-top:12px;text-align:center"><button type="button" class="btn small ghost" id="forgot-open">Forgot password?</button></p>
+        </form>
+
+        <form id="forgot" class="hidden">
+          <h2>Reset your password</h2>
+          <p class="muted">Enter the email you signed up with. We'll send you a link to set a new password.</p>
+          <label for="fp-email">Email</label><input id="fp-email" type="email" required autocomplete="email">
+          <div class="error" id="fp-err"></div>
+          <div class="note hidden" id="fp-ok" style="margin-top:12px">If an account uses that email, a reset link is on its way. It can take a few minutes; check your spam folder too.</div>
+          <button class="btn primary lg" style="width:100%;margin-top:16px" id="fp-send">Send reset link</button>
+          <p style="margin-top:12px;text-align:center"><button type="button" class="btn small ghost" id="forgot-back">Back to sign in</button></p>
         </form>
 
         <div id="demo-box" class="hidden">
@@ -73,10 +84,23 @@
       PP.$$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
       PP.$("#signup").classList.toggle("hidden", m !== "signup");
       PP.$("#signin").classList.toggle("hidden", m !== "signin");
+      PP.$("#forgot").classList.toggle("hidden", m !== "forgot");
     }
+    // "Forgot password?" works only with online accounts; browser-only accounts have no email to reset through.
+    if (PP.resetPassword) PP.$("#forgot-link").classList.remove("hidden");
+    PP.$("#forgot-open").onclick = () => { PP.$("#fp-email").value = PP.$("#si-email").value; setMode("forgot"); PP.$("#fp-email").focus(); };
+    PP.$("#forgot-back").onclick = () => setMode("signin");
+    PP.$("#forgot").onsubmit = async e => {
+      e.preventDefault(); PP.$("#fp-err").textContent = "";
+      const btn = PP.$("#fp-send"); btn.disabled = true;
+      try { await PP.resetPassword(PP.$("#fp-email").value); PP.$("#fp-ok").classList.remove("hidden"); }
+      catch (err) { PP.$("#fp-err").textContent = err.message; }
+      finally { setTimeout(() => { btn.disabled = false; }, 30000); }
+    };
     PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
     setMode(p.get("mode") === "signup" ? "signup" : "signin");
     if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
+    if (p.get("reset") === "1") PP.$("#si-err").innerHTML = '<span style="color:var(--green, #1d7a4f)">Password changed. Sign in with your new password.</span>';
     if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");
     if (p.get("unlock") && PP.hasPending()) {
       // They have just finished the assessment: keep the sunrise behind the form.

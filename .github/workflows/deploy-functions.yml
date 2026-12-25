@@ -9,7 +9,7 @@ name: Deploy Supabase functions
 
 on:
   push:
-    branches: [main, claude/subscription-payments-1797841362]
+    branches: [main, claude/subscription-payments-1797841362, claude/payments-test]
     paths: ["supabase/functions/**", "supabase/config.toml", ".github/workflows/deploy-functions.yml"]
   workflow_dispatch:
 

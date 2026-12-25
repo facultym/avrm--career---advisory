@@ -28,12 +28,16 @@ jobs:
         with:
           version: 3.8.0
       - name: Settings that are not secret
+        # Values come in through env so the log never shows them.
+        env:
+          KEY_ID: ${{ vars.RAZORPAY_KEY_ID }}
+          PLAN_MONTHLY: ${{ vars.RAZORPAY_PLAN_MONTHLY }}
+          PLAN_ANNUAL: ${{ vars.RAZORPAY_PLAN_ANNUAL }}
         run: |
           set -- SITE_ORIGINS=https://provenpath.co.in,https://www.provenpath.co.in
-          [ -n "${{ vars.RAZORPAY_KEY_ID }}" ] && set -- "$@" RAZORPAY_KEY_ID=${{ vars.RAZORPAY_KEY_ID }}
-          [ -n "${{ vars.RAZORPAY_PLAN_MONTHLY }}" ] && set -- "$@" RAZORPAY_PLAN_MONTHLY=${{ vars.RAZORPAY_PLAN_MONTHLY }}
-          [ -n "${{ vars.RAZORPAY_PLAN_ANNUAL }}" ] && set -- "$@" RAZORPAY_PLAN_ANNUAL=${{ vars.RAZORPAY_PLAN_ANNUAL }}
-          supabase secrets set --remote="$PROJECT_REF" --yes "$@"
+          case "$KEY_ID" in rzp_test_*|rzp_live_*) set -- "$@" "RAZORPAY_KEY_ID=$KEY_ID" ;; "") ;; *) echo "::warning::RAZORPAY_KEY_ID does not look like a Razorpay Key Id (rzp_test_... or rzp_live_...), so it was not copied." ;; esac
+          [ -n "$PLAN_MONTHLY" ] && set -- "$@" "RAZORPAY_PLAN_MONTHLY=$PLAN_MONTHLY"
+          [ -n "$PLAN_ANNUAL" ] && set -- "$@" "RAZORPAY_PLAN_ANNUAL=$PLAN_ANNUAL"
+          supabase secrets set --remote="$PROJECT_REF" --yes "$@" > /dev/null
       - name: Deploy every function
         run: supabase functions deploy --remote="$PROJECT_REF" --use-api --no-verify-jwt --yes
-# Settings reloaded 2026-12-25T12:02:30Z

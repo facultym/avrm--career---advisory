@@ -33,28 +33,22 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 
 ## 3. Deploy the server functions
 
-The secret values (Razorpay Key Secret and webhook secret) can be entered by the owner in the Supabase dashboard under **Edge Functions → Secrets**, so they never pass through chat or this repository. The same names as below are used. The CLI commands below do the same thing for whoever deploys the functions.
+GitHub deploys them automatically (`.github/workflows/deploy-functions.yml`), so nobody needs the Supabase CLI. The owner does this once:
 
-With the Supabase CLI, logged in to the project:
+1. **Supabase → your avatar (top right) → Account preferences → Access Tokens → Generate new token.** Name it "GitHub deploy" and copy it.
+2. **GitHub → this repository → Settings → Secrets and variables → Actions.**
+   - **Secrets** tab → New repository secret: `SUPABASE_ACCESS_TOKEN` = the token.
+   - **Variables** tab → New repository variable: `SUPABASE_PROJECT_REF` = the id in the project URL (`https://<this part>.supabase.co`). Also add `RAZORPAY_KEY_ID`, `RAZORPAY_PLAN_MONTHLY` and `RAZORPAY_PLAN_ANNUAL` once they exist. None of these are secret.
+3. **Supabase → Edge Functions → Secrets.** Add `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`. These two are never put in GitHub or chat.
+
+From then on every change to `supabase/functions` is deployed by GitHub, and the run can also be started by hand from the repository's **Actions** tab. Each function checks the signed-in learner itself (and the webhook checks Razorpay's signature), so Supabase's built-in JWT check is switched off: projects created since late 2025 use newer API keys that it does not accept.
+
+With the CLI instead (version 3 or later):
 
 ```sh
-supabase link --project-ref <project-ref>
-supabase secrets set \
-  RAZORPAY_KEY_ID=rzp_test_... \
-  RAZORPAY_KEY_SECRET=... \
-  RAZORPAY_WEBHOOK_SECRET=... \
-  RAZORPAY_PLAN_MONTHLY=plan_... \
-  RAZORPAY_PLAN_ANNUAL=plan_... \
-  SITE_ORIGINS=https://provenpath.co.in,https://www.provenpath.co.in
-supabase functions deploy create-subscription --no-verify-jwt
-supabase functions deploy verify-payment --no-verify-jwt
-supabase functions deploy cancel-subscription --no-verify-jwt
-supabase functions deploy delete-account --no-verify-jwt
-supabase functions deploy razorpay-webhook --no-verify-jwt
-supabase functions deploy invoice-admin --no-verify-jwt
+supabase secrets set --remote=<project-ref> RAZORPAY_KEY_ID=rzp_test_... RAZORPAY_KEY_SECRET=... RAZORPAY_WEBHOOK_SECRET=... RAZORPAY_PLAN_MONTHLY=plan_... RAZORPAY_PLAN_ANNUAL=plan_... SITE_ORIGINS=https://provenpath.co.in,https://www.provenpath.co.in
+supabase functions deploy --remote=<project-ref> --use-api --no-verify-jwt
 ```
-
-`--no-verify-jwt` is needed because projects created since late 2025 use the newer API keys, which Supabase's built-in JWT check does not accept. Each function checks the signed-in learner itself (and the webhook checks Razorpay's signature), so nothing is left open.
 
 ## 4. Point the site at them
 
@@ -75,7 +69,8 @@ Leave `payments.paywall` as `false` for now. Merge to `main`; the site updates i
 4. Check that the invoice shows on the account page and on `invoices.html`, with CGST and SGST for a student in your own state and IGST for any other state.
 5. Cancel from the account page. Check that the status becomes cancelled, with access until the period end.
 6. Repeat steps 1 to 4 of Razorpay with **Live mode** keys, live plans and a live webhook. Update the Supabase secrets and redeploy.
-7. Use a fresh Supabase project for going live, or have the test invoices cleared first, so that real invoice numbers start at 0001.
+7. Once testing is over, and before the first live payment, clear the test payments and invoices in the SQL editor so that real invoice numbers start at 0001. Never run this after a real payment:
+   `truncate public.invoices, public.invoice_counters, public.payments;`
 8. Set `payments.paywall: true` and `payments.showPricing: true` in `js/config.js`. From then on, lessons after the first `freeLessons` need a subscription.
 
 ## GST invoices
@@ -87,7 +82,7 @@ To switch it on:
 1. Sign up on the site, then make yourself an admin in the Supabase SQL editor:
    `insert into public.admins select id from auth.users where email = 'you@example.com';`
 2. Open `invoices.html`, fill in the business details and tick **Create an invoice automatically for every payment**. These details are kept in the database. Do not put them in this public repository.
-3. To email invoices, create an account at resend.com, verify the domain, and set two more secrets: `RESEND_API_KEY` and `INVOICE_FROM` (for example `ProvenPath <invoices@provenpath.co.in>`). Without them, students still see invoices on their account page.
+3. To email invoices, create an account at resend.com, verify the domain, and add two more secrets in Supabase → Edge Functions → Secrets: `RESEND_API_KEY` and `INVOICE_FROM` (for example `ProvenPath <invoices@provenpath.co.in>`). Without them, students still see invoices on their account page.
 
 How it behaves:
 

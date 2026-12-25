@@ -446,3 +446,20 @@ body[data-domain] main { padding: 0; margin: 0; }
 /* Same gold as the "Take the free career-fit assessment" button. */
 .role-card .job-btn { background: var(--accent); border-color: var(--accent); color: #000; }
 .role-card .job-btn:hover, .role-card .job-btn:focus-visible { background: #b97f10; border-color: #b97f10; color: #000; }
+
+/* About: philosophy of learning */
+.philosophy { background: var(--navy); color: #fff; }
+.philosophy .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
+.philosophy img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.philosophy .eyebrow { color: var(--gold-light); }
+.philosophy h2 { color: #fff; font-size: 2.3rem; margin-bottom: 18px; }
+.philosophy .values { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.philosophy .values span { border: 1.5px solid var(--gold-light); border-radius: 99px; padding: 6px 18px; font-size: 1.1rem; font-weight: 600; }
+.philosophy ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; font-size: 1.15rem; }
+.philosophy li::before { content: "✓"; color: var(--gold-light); font-weight: 700; margin-right: 10px; }
+.philosophy blockquote { margin: 0; font-size: 1.05rem; color: var(--on-dark-muted); }
+.philosophy cite { display: block; font-style: normal; font-size: .9rem; margin-top: 4px; }
+@media (max-width: 860px) {
+  .philosophy .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .philosophy h2 { font-size: 1.9rem; }
+}

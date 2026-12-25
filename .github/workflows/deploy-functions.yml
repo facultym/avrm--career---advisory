@@ -1,4 +1,4 @@
-# Deploys the Supabase Edge Functions whenever they change, so nobody needs the Supabase CLI.
+# Deploys the Supabase Edge Functions whenever they change (or this file changes), so nobody needs the Supabase CLI.
 # Needs, in GitHub → Settings → Secrets and variables → Actions:
 #   secret   SUPABASE_ACCESS_TOKEN  (a personal access token from supabase.com → Account → Access tokens)
 #   variable SUPABASE_PROJECT_REF   (the id in the project URL, https://<ref>.supabase.co)

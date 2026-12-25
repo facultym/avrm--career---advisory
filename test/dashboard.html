@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · ProvenPath</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251945">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251945">
+  <link rel="stylesheet" href="css/style.css?v=202612251945">
+</head>
+<body>
+  <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251945"></script>
+  <script src="js/domains.js?v=202612251945"></script>
+  <script src="js/config.js?v=202612251945"></script>
+  <script src="js/app.js?v=202612251945"></script>
+  <script src="js/cloud.js?v=202612251945"></script>
+  <script>
+  const u = PP.guard("planned");
+  if (u) {
+    PP.renderChrome("dashboard");
+    const D = PP.D, esc = PP.esc;
+    const path = D.PATHS.find(p => p.id === u.chosenPath);
+    const R = PP.readiness(u);
+    const next = PP.nextLesson(u);
+    const planIds = PP.planLessons(u.chosenPath, u.matchedJob);
+    const coreDone = planIds.filter(id => u.done[id]).length;
+    // Show the skills this plan and job are about, not every skill on the platform.
+    const mySkills = new Set([...(R ? R.job.skills : []), ...u.plan.flatMap(p => (PP.getLesson(p.id) || { skills: [] }).skills)]);
+    const nextL = next && PP.getLesson(next.id);
+    const res = PP.resumeData(u);
+    const weeks = {}; u.plan.forEach(p => (weeks[p.week] ||= []).push(p));
+    const goalDate = u.assessment.goals.date;
+
+    const check = ok => `<span style="color:${ok ? "var(--green)" : "var(--muted)"}">${ok ? "✓" : "○"}</span>`;
+    PP.$("#app").innerHTML = `
+      <div class="row between"><div><h1 style="margin:0">${Object.keys(u.done).length ? "Welcome back" : "Welcome"}, ${esc(u.name.split(" ")[0])}</h1>
+        <p class="muted">Target job: <b>${esc(path.title)}</b> (<a href="fit-report.html?choose=1">change</a>) · ${coreDone} of ${planIds.length} lessons done · finish by ${PP.fmtDate(goalDate)}</p></div>
+        <a href="fit-report.html">View fit report</a></div>
+      ${!u.profile.degree || !u.profile.institute ? `<div class="note" style="margin-top:12px">Add your degree, institute and experience in <a href="account.html">your account</a> so your resume and job applications are complete.</div>` : ""}
+
+      ${R ? `<div class="card">
+        <div class="row" style="align-items:flex-start;gap:18px">
+          <div class="score-box"><div><b>${R.score}</b><small class="muted">of 100</small></div></div>
+          <div style="flex:1;min-width:240px">
+            <div class="eyebrow">Live job readiness · ${esc(R.label)}</div>
+            <div><b>For ${esc(R.job.title)} at ${esc(R.job.company)}</b>, a sample job for your target.</div>
+            <small class="muted">Your plan: ${coreDone} of ${planIds.length} lessons done</small>
+            <div class="bar green" style="margin-top:6px;max-width:420px"><span style="width:${R.score}%"></span></div>
+          </div>
+          <a class="btn small" href="resume.html">Open resume</a>
+        </div>
+        <div class="grid two" style="margin-top:16px;font-size:.9rem">
+          <div><div class="eyebrow" style="color:var(--muted)">How the score is made</div>
+            <div>${check(R.strong.length)} Skills the job asks for: ${R.strong.length} of ${R.job.skills.length} <span class="muted">(50%)</span></div>
+            ${R.building.length ? `<div class="muted" style="font-size:.82rem;margin-left:18px">Still building: ${R.building.map(k => esc(D.SKILLS[k])).join(", ")}</div>` : ""}
+            <div>${check(coreDone)} Course: ${coreDone} of ${planIds.length} lessons <span class="muted">(30%)</span></div>
+            <div>${check(R.cert)} ${esc(R.certTitle || "Course")} certificate: ${R.cert ? "earned" : "not yet"} <span class="muted">(20%)</span></div>
+          </div>
+          <div><div class="eyebrow" style="color:var(--muted)">Already on your resume and profile</div>
+            ${u.profile.degree ? `<div>${check(1)} ${esc(u.profile.degree)}${u.profile.institute ? ", " + esc(u.profile.institute) : ""}${u.profile.gradYear ? " (" + esc(u.profile.gradYear) + ")" : ""}</div>` : ""}
+            ${u.profile.experience ? `<div>${check(1)} ${esc(u.profile.experience.split(/[:.]/)[0])}</div>` : ""}
+            <div>${check(1)} Career-fit assessment done</div>
+            <div>${check(res.strongSkills.length)} ${res.strongSkills.length} skill${res.strongSkills.length === 1 ? "" : "s"} at ${PP.STRONG}+${res.strongSkills.length ? ` (top: ${esc(D.SKILLS[res.strongSkills[0][0]])} ${res.strongSkills[0][1]})` : ""}</div>
+            ${u.certificates.map(c => `<div>${check(1)} Certificate: ${esc(c.title)}</div>`).join("")}
+          </div>
+        </div>
+      </div>` : ""}
+
+      <div class="grid side" style="margin-top:16px">
+        <div class="stack">
+          ${nextL ? `<div class="card navy">
+            <div class="eyebrow" style="color:#e9b949">Next lesson · week ${next.week}${nextL.catchup ? " · catch-up" : ""}</div>
+            <h2>${esc(nextL.title)}</h2>
+            <p class="muted">${esc(next.added || nextL.summary)}</p>
+            <a class="btn" href="lesson.html?id=${next.id}">▶ Start lesson</a>
+          </div>` : `<div class="card navy"><div class="eyebrow" style="color:#e9b949">Plan complete</div><h2>You've finished your plan 🎉</h2>
+            <p class="muted">Your certificate is on your resume. Time to apply.</p><a class="btn" href="jobs.html">Search jobs</a></div>`}
+          <div class="card">
+            <h3>🗓️ Your plan</h3>
+            ${Object.entries(weeks).map(([w, items]) => `<div class="plan-week"><h4>Week ${w}</h4>
+              ${items.map(p => { const L = PP.getLesson(p.id); const d = u.done[p.id]; return `<div class="plan-item ${d ? "done" : ""}"><span class="tick"></span>
+                <a href="lesson.html?id=${p.id}">${esc(L.title)}</a>
+                ${d ? `<small class="muted">${d.testedOut ? "tested out" : "done" + (d.score != null ? " · " + d.score + "/5" : "")}</small>` : ""}
+                ${p.added ? `<span class="pill orange" title="${esc(p.added)}">added</span>` : ""}</div>`; }).join("")}</div>`).join("")}
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card"><h3>Skills</h3>
+            ${Object.entries(D.SKILLS).filter(([k]) => mySkills.has(k)).map(([k, t]) => `<div class="skill-row"><span>${esc(t)}${R && R.job.skills.includes(k) ? ` <small class="muted">· job skill</small>` : ""}</span><b>${u.skills[k] || 0}</b>
+              <div class="bar ${u.skills[k] >= PP.STRONG ? "green" : ""}"><span style="width:${u.skills[k] || 0}%"></span></div></div>`).join("")}
+            <small class="muted">Starting scores come from your baseline quiz. Every quiz updates them.</small>
+          </div>
+          <div class="card"><h3>What changed</h3>
+            ${u.changes.slice(0, 8).map(c => `<div class="feed-item"><b>${esc(c.text)}</b><div class="muted">${esc(c.reason || "")}</div><small class="muted">${PP.fmtDateTime(c.at)}</small></div>`).join("") || `<p class="muted">Nothing yet.</p>`}
+            <a href="catalogue.html">Browse the catalogue →</a>
+          </div>
+        </div>
+      </div>`;
+  }
+  </script>
+</body>
+</html>

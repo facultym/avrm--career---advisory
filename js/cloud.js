@@ -55,7 +55,11 @@
       const client = await sb();
       email = email.trim().toLowerCase();
       const { data: res, error } = await client.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message === "Invalid login credentials" ? "Email or password is not right." : error.message);
+      if (error) {
+        if (error.message === "Invalid login credentials" && PP.allUsers()[email]) // an account from before online accounts, kept only in this browser
+          throw new Error("Your earlier account was kept only in this browser. Please create your account again with the same email: your progress here is kept.");
+        throw new Error(error.message === "Invalid login credentials" ? "Email or password is not right." : error.message);
+      }
       const { data: prof } = await client.from("profiles").select("state").eq("id", res.user.id).maybeSingle();
       const all = PP.allUsers();
       let u = prof && prof.state && prof.state.email ? prof.state : all[email];
@@ -67,6 +71,25 @@
       localSave(u); PP.setSession(email); await pushNow(u);
       await PP.billing.refresh(u);
       return PP.currentUser();
+    };
+    // Forgot password: Supabase emails a link to reset.html, which sets the new password.
+    // The same message is shown whether or not the email has an account.
+    PP.resetPassword = async email => {
+      const client = await sb();
+      const to = new URL("reset.html", location.href).href;
+      const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: to });
+      if (error && /rate|seconds/i.test(error.message)) throw new Error("Please wait a minute before asking for another link.");
+    };
+    PP.recoverySession = async () => {
+      const client = await sb();
+      for (let i = 0; i < 20; i++) { const { data } = await client.auth.getSession(); if (data.session) return data.session; await new Promise(r => setTimeout(r, 150)); }
+      return null;
+    };
+    PP.updatePassword = async password => {
+      const client = await sb();
+      const { data, error } = await client.auth.updateUser({ password });
+      if (error) throw new Error(error.message);
+      return data.user;
     };
     PP.signOut = async () => { try { const c = await sb(); await c.auth.signOut(); } catch (e) { /* ignore */ } localSignOut(); };
     PP.deleteAccount = async u => { await callFn("delete-account"); localDelete(u); };

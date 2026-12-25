@@ -7,6 +7,12 @@
   PP.renderChrome("");
   if (!dm) { $("#app").innerHTML = `<div class="wrap card"><h1>Career area not found</h1><a href="index.html#tracks">See all career areas</a></div>`; return; }
 
+  // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
+  const PHOTOS = {
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612251545", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+  };
+  const photo = PHOTOS[id];
+
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);
   const tracks = D.TRACKS.filter(t => t.id !== "essentials" && (t.domain === id || roleTracks.includes(t.id)));
@@ -46,11 +52,12 @@
           <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
   $("#app").innerHTML = `
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap${photo ? " about-grid" : ""}"><div>
       <div class="eyebrow" style="color:#e9b949"><a href="index.html#tracks" style="color:inherit">Career areas</a> · ${esc(dm.title)}</div>
       <h1>Careers in ${esc(dm.title)}</h1>
       <p class="lead">${esc(dm.blurb)} Find out whether it suits you, learn what employers ask for, and apply with proof of skill.</p>
       <div class="row">${cta}<a class="btn" href="#roles">See the roles</a></div>
+      </div>${photo ? `<figure class="portrait"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}"><figcaption><b>Dr. AVR Mahadev</b> · Your mentor</figcaption></figure>` : ""}
     </div>
   </section>
 

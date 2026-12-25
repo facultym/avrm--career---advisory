@@ -1,4 +1,4 @@
-/* ProvenPath — Help Desk. A student asks a question or picks a job, and gets the topics that job needs with
+/* ProvenPath — The Wellspring, the study resources page. A student asks a question or picks a job, and gets the topics that job needs with
    something to read, watch and hear for each. The library is js/help-data.js; answers are looked up in it, not generated.
    Views: #role-<id>, #topic-<id>, otherwise the start page. */
 (function () {
@@ -48,7 +48,7 @@
   }
   const contact = `<section class="section alt"><div class="wrap" style="max-width:760px"><h2>Still stuck?</h2>
       <p>Write to our mentors and say which job and topic you are working on.</p>
-      <div class="row"><a class="btn primary" href="${esc(mail("Help Desk question", "The job I am preparing for:\n\nMy question:\n"))}">Email a mentor</a><span>${EMAIL}</span></div>
+      <div class="row"><a class="btn primary" href="${esc(mail("The Wellspring: my question", "The job I am preparing for:\n\nMy question:\n"))}">Email a mentor</a><span>${EMAIL}</span></div>
       <p class="hd-note" style="margin-top:20px">Articles, videos and podcasts belong to their publishers and open in their own players. ProvenPath is not connected with them. Playing one here loads it from YouTube or Apple.</p></div></section>`;
 
   // ---------- asking a question ----------
@@ -82,9 +82,9 @@
     const ids = [...new Set([...seen, ...more.map(t => t.id)])].slice(0, 3);
     const lib = ids.length ? `<p><b>Read, watch or listen:</b></p><div class="hd-roles">${ids.map(id => link("#topic-" + id, nameOf(id), "Open")).join("")}</div>` : "";
     const none = !jobs && !facts && !lib;
-    PP.track && PP.track("helpdesk_search", { found: !none });
+    PP.track && PP.track("wellspring_search", { found: !none });
     return `<div class="hd-q">${esc(question)}</div><div class="hd-a">${none
-      ? `<p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("Help Desk question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p>`
+      ? `<p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("The Wellspring: my question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p>`
       : (strong ? jobs + facts : facts + jobs) + lib}</div>`;
   }
 
@@ -93,8 +93,8 @@
     const u = PP.currentUser(), mine = u && u.chosenPath && roleOf(u.chosenPath);
     app.innerHTML = `
     <section class="hero hd-hero"><div class="wrap">
-      <h1>What do you need help with?</h1>
-      <p class="lead">Ask about a term, a topic or a job. You get a plain answer, then something to read, watch and listen to.</p>
+      <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
+      <p class="lead">One pool of articles, videos and podcasts for the job you want. Ask about a term, a topic or a job to get a plain answer and what to study next.</p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     </div></section>
@@ -126,7 +126,7 @@
     </div>${contact}`;
   }
   function topicView(id) {
-    app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← Help Desk</a><h1>${esc(nameOf(id))}</h1>${filters()}
+    app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← The Wellspring</a><h1>${esc(nameOf(id))}</h1>${filters()}
       <div class="hd-topic" style="padding-top:18px">${topicBody(id)}</div>
       <h2 style="margin-top:28px">Jobs that need this</h2><div class="hd-roles">${rolesWith(id).length === D.PATHS.length ? `<p>Every job on ProvenPath.</p>` : rolesWith(id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}</a>`).join("")}</div></div>${contact}`;
   }
@@ -134,7 +134,7 @@
     const [, kind, id] = /^#(role|topic)-(\w+)$/.exec(location.hash) || [];
     const r = kind === "role" && H.ROLES[id] && roleOf(id), t = kind === "topic" && Object.prototype.hasOwnProperty.call(H.TOPICS, id);
     if (r) roleView(r); else if (t) topicView(id); else home();
-    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "Help Desk for MBA Careers"} · ProvenPath`;
+    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "The Wellspring: Study Resources for MBA Careers"} · ProvenPath`;
   }
 
   // ---------- clicks ----------
@@ -165,6 +165,6 @@
     }
   });
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
-  PP.renderChrome("helpdesk");
+  PP.renderChrome("wellspring");
   route();
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Checks the Help Desk library (js/help-data.js) against the site's roles and skills.   node tools/check-help.js
+/* Checks The Wellspring's library (js/help-data.js) against the site's roles and skills.   node tools/check-help.js
    With --links it also opens every outside link once and lists the ones that fail (needs open internet access). */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const win = {}; win.window = win; vm.createContext(win);

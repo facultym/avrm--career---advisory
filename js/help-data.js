@@ -1,8 +1,8 @@
-/* ProvenPath — the Help Desk's library: what a student needs to understand for each topic, with outside material to read, watch and hear.
+/* ProvenPath — the library of The Wellspring, the study resources page: what a student needs to understand for each topic, with outside material to read, watch and hear.
    TOPICS: the site's own skills (same ids as SKILLS in data.js / domains.js) plus extra topics (ids starting "x_") that a role needs and no course covers yet.
      idea = the topic in plain words · terms = words to know · ask = a question to test yourself · read / watch / listen = one outside source each
    ROLES: the topics for each role, in the order to study them. Every role in D.PATHS needs an entry (tools/check-help.js checks this).
-   Outside material is linked or played in its owner's own player, never copied here. See docs/HELPDESK.md before changing how it is shown. */
+   Outside material is linked or played in its owner's own player, never copied here. See docs/WELLSPRING.md before changing how it is shown. */
 window.PP_HELP = (function () {
   const read = (title, source, url) => ({ title, source, url });
   const stax = (book, page, title) => read(title, "OpenStax", `https://openstax.org/books/${book}/pages/${page}`);
@@ -50,7 +50,7 @@ window.PP_HELP = (function () {
     closing: T("Closing is asking for the decision at the right moment. If the earlier steps went well, it is a natural next question.",
       [["Buying signal", "A sign of readiness, such as asking about delivery."], ["Trial close", "A small question that tests readiness before the final one."], ["Next step", "A dated action both sides agree on when the answer is not yet."]],
       "Can you give two buying signals and the question you would ask after each?",
-      hub("sales-closing-techniques-and-why-they-work", "How to close a sale: 18 techniques"), watch("Top 5 Sales Techniques for Closing More Deals", "dguPf_vxI9k"), listen("David Blaha: 5 things you must do to close more enterprise deals", "Apple Podcasts", 788738885, 1000654421138)),
+      hub("sales-closing-techniques-and-why-they-work", "How to close a sale: 18 techniques"), watch("Top 5 Sales Techniques for Closing More Deals", "dguPf_vxI9k"), listen("David Blaha: 5 things you must do to close more enterprise deals", "The Sales Evangelist", 788738885, 1000654421138)),
     crm: T("A CRM is the shared record of every customer, conversation and deal. Teams use it to follow up on time and forecast sales.",
       [["CRM", "Customer relationship management: the practice, and the software that supports it."], ["Pipeline stage", "Where a deal stands now, such as Contacted or Proposal sent."], ["Sales forecast", "Expected sales for a period, based on the deals in the pipeline."]],
       "Can you explain why a manager wants every visit entered in the CRM?",
@@ -62,7 +62,7 @@ window.PP_HELP = (function () {
     dist_norms: T("Field sales runs on routine: which shops you visit on which day, which packs each should stock and which scheme applies.",
       [["Beat plan", "The fixed route of shops a salesperson covers each day."], ["Primary and secondary sales", "Company to distributor, and distributor to retailer."], ["SKU", "Stock keeping unit: one exact product, size and pack."]],
       "Can you explain why high primary sales with low secondary sales is a warning sign?",
-      read("Primary, secondary and tertiary sales explained", "BeatRoute", "https://beatroute.io/blog/what-are-primary-secondary-and-tertiary-sales/"), watch("Distributor Management in FMCG Sector", "Or4SXoAM-Gw"), listen("Winning India's B2B kirana market", "Apple Podcasts", 1509981658, 1000498429706)),
+      read("Primary, secondary and tertiary sales explained", "BeatRoute", "https://beatroute.io/blog/what-are-primary-secondary-and-tertiary-sales/"), watch("Distributor Management in FMCG Sector (may be in Hindi)", "Or4SXoAM-Gw"), listen("Winning India's B2B kirana market", "Founder Thesis", 1509981658, 1000498429706)),
     dist_eval: T("A distributor stays only if the business pays. You need to work out their margin, costs and return, and judge performance on more than volume.",
       [["Distributor ROI", "Yearly net profit divided by the money the distributor has invested."], ["Numeric distribution", "The share of all shops that stock your product."], ["Stock turn", "How many times stock is sold and replaced in a period."]],
       "Net profit is ₹3 lakh on ₹15 lakh invested. What is the ROI, and is it enough?",
@@ -94,7 +94,7 @@ window.PP_HELP = (function () {
     mbfs_products: T("Bank sales staff must explain accounts, deposits, loans, cards, insurance and investments simply, and know who each one suits.",
       [["CASA", "Current and savings accounts: a bank's low-cost deposits."], ["Secured and unsecured loan", "Backed by an asset such as a home, or given on income and credit record."], ["EMI", "Equated monthly instalment, covering interest and principal."]],
       "Can you explain to a parent the difference between a home loan and a personal loan?",
-      read("Types of bank loans in India", "BankBazaar", "https://www.bankbazaar.com/home-loan/different-types-of-bank-loans-in-india.html"), watch("Retail Banking Explained: Products, Customers, Channels & Compliance", "DQFrhA_NdwY"), listen("Consumer Lending Perspectives", "Consumer Lending Perspectives", 1775983503)),
+      read("Types of bank loans in India", "BankBazaar", "https://www.bankbazaar.com/home-loan/different-types-of-bank-loans-in-india.html"), watch("Retail Banking Explained: Products, Customers, Channels & Compliance", "DQFrhA_NdwY"), listen("Leaders in Lending", "Leaders in Lending", 1561389602)),
     mbfs_planning: T("Financial planning starts from a person's goals, time and comfort with risk, and only then moves to products.",
       [["Risk profile", "How much loss a person can afford, and can live with."], ["Asset allocation", "How money is split between shares, debt, gold and cash."], ["Emergency fund", "Several months of expenses kept where it can be reached quickly."]],
       "How would a plan differ for a 25-year-old and a 55-year-old?",
@@ -116,7 +116,7 @@ window.PP_HELP = (function () {
     mkt_brand: T("A brand is what people remember and feel about a product. A strong one lets a company charge more and keep customers longer.",
       [["Brand equity", "The extra value a name adds to a product."], ["Brand awareness", "Whether people recognise or recall the brand."], ["Brand extension", "Using a known name on a new kind of product."]],
       "Why do people pay more for one brand of plain water than another?",
-      stax(MKT, "9-5-branding-and-brand-development", "Branding and brand development"), watch("Keller's Brand Equity Model Explained", "dFCKGEeklc0"), listen("April Dunford: how to position your products and brand", "Authentic Brand Mastery", 1070159635, 1000559708077)),
+      stax(MKT, "9-5-branding-and-brand-development", "Branding and brand development"), watch("Keller's Brand Equity Model Explained", "dFCKGEeklc0"), listen("Harnessing the power of differentiated value", "Positioning with April Dunford", 1690104435, 1000664015272)),
     mkt_digital: T("Digital marketing reaches people through search, social media, email, websites and apps, and nearly every step can be measured.",
       [["Owned, earned and paid media", "Your own channels, what others say about you, and what you pay for."], ["Funnel", "Awareness, consideration, action and loyalty."], ["Call to action", "The one thing you ask the viewer to do next."]],
       "Which two channels would you use to fill a 50-seat workshop, and why?",
@@ -136,15 +136,15 @@ window.PP_HELP = (function () {
     x_pr: T("Public relations earns attention rather than buying it. It also protects the company's name when something goes wrong.",
       [["Press release", "A short, factual news story written for journalists."], ["Spokesperson", "The one trained person who speaks for the company."], ["Holding statement", "A first, honest reply in a crisis while facts are still being checked."]],
       "A customer finds an insect in your product and posts a video. What do you say in the first hour?",
-      stax(MKT, "14-4-public-relations-and-its-role-in-the-promotion-mix", "Public relations and its role in the promotion mix"), watch("Crisis Management Explained: Public Relations", "pcnLq93u1ls"), listen("Crisis communications: how to maintain brand reputation", "PRGN Presents", 1633529196, 1000702979270), "Public relations and crisis communication"),
+      stax(MKT, "14-4-public-relations-and-its-role-in-the-promotion-mix", "Public relations and its role in the promotion mix"), watch("Crisis Management Explained: Public Relations", "pcnLq93u1ls"), listen("How to prepare for a crisis before it hits", "PRGN Presents", 1633529196, 1000702979270), "Public relations and crisis communication"),
     x_trade: T("Trade marketing works on the shop and the shopper: getting the product stocked, seen and picked up at the moment of buying.",
       [["Shopper and consumer", "The one who buys, and the one who uses. A parent may buy for a child."], ["Point-of-sale material", "Posters, stands and shelf strips inside the store."], ["Trade promotion", "An offer to the retailer, such as buy 10, get 1 free."]],
       "Would you spend ₹1 lakh on a consumer offer or a retailer offer? What decides it?",
-      read("Retail activation: definition, ideas and examples", "Shopify", "https://www.shopify.com/uk/blog/retail-activation"), watch("What Is FMCG Trade Marketing", "ITPVRMHTa-s"), listen("FMCG Training", "FMCG Training", 1513715969), "Trade and shopper marketing"),
+      read("Retail activation: definition, ideas and examples", "Shopify", "https://www.shopify.com/uk/blog/retail-activation"), watch("What Is FMCG Trade Marketing (may be in Hindi)", "ITPVRMHTa-s"), listen("FMCG Training", "FMCG Training", 1513715969), "Trade and shopper marketing"),
     prod_discovery: T("Discovery means learning what users struggle with before building anything. You ask about what they did, not what they might do.",
       [["User interview", "A conversation about real past behaviour, without leading questions."], ["Persona", "A short picture of a typical user, based on research."], ["Problem statement", "Who has the problem, when, and why it matters."]],
       "Can you rewrite \"Would you use an app that…?\" as a better question?",
-      read("Product discovery", "Atlassian", "https://www.atlassian.com/agile/product-management/discovery"), watch("The What & Why of Continuous Discovery (Stanford Seminar)", "0E1fC9nECiQ"), listen("Teresa Torres on how to interview customers", "Lenny's Podcast", 1627920305, 1000568263350)),
+      read("Product discovery", "Atlassian", "https://www.atlassian.com/agile/product-management/discovery"), watch("Teresa Torres on continuous discovery habits", "IwLvYd0vdAM"), listen("Teresa Torres on how to interview customers", "Lenny's Podcast", 1627920305, 1000568263350)),
     prod_roadmap: T("There are always more ideas than time. Prioritising is choosing what to do now, later and never, with reasons others can check.",
       [["RICE", "A score from reach, impact, confidence and effort."], ["Roadmap", "The order in which problems will be tackled, and why."], ["MVP", "Minimum viable product: the smallest version that teaches you something."]],
       "Can you score three features of your college app with RICE?",
@@ -238,7 +238,7 @@ window.PP_HELP = (function () {
     hr_talent: T("Hiring well starts with knowing exactly what the job needs. Then you attract, screen, interview fairly and close quickly.",
       [["Job analysis", "Working out the tasks and skills before writing the advert."], ["Structured interview", "The same questions and scoring for every candidate."], ["Time to hire", "Days from a candidate entering the process to accepting."]],
       "Can you write three structured questions for a sales trainee?",
-      stax(BIZ, "8-1-achieving-high-performance-through-human-resources-management", "Achieving high performance through HR management"), watch("All Recruitment Process Steps (1-10)", "I3QKfXNLDhU"), listen("Talent Acquisition Podcast", "Talent Acquisition Podcast", 1551274215)),
+      stax(BIZ, "8-1-achieving-high-performance-through-human-resources-management", "Achieving high performance through HR management"), watch("What is full cycle recruiting?", "ejYizIuz6uk"), listen("Talent Acquisition Leaders Podcast", "Talent Acquisition Leaders Podcast", 1551274215)),
     hr_ld: T("Training is worth the money only if it changes what people do at work. Find the gap, design for it, then check the result.",
       [["Training needs analysis", "Finding the gap between present and required performance."], ["ADDIE", "Analyse, design, develop, implement and evaluate."], ["Kirkpatrick levels", "Reaction, learning, behaviour and results."]],
       "Everyone liked the training but sales did not move. Which level failed?",
@@ -280,7 +280,7 @@ window.PP_HELP = (function () {
     x_proc: T("Strategic sourcing looks past the lowest price to total cost, risk and the supplier relationship. Different items need different approaches.",
       [["Kraljic matrix", "Sorts purchases by profit impact and supply risk."], ["Total cost of ownership", "Price plus transport, quality, delay, service and disposal."], ["RFQ", "Request for quotation: asking suppliers for a price on a clear need."]],
       "Supplier A is 5% cheaper but late one time in five. How do you compare them?",
-      read("What is the Kraljic matrix?", "CIPS", "https://www.cips.org/intelligence-hub/supplier-relationship-management/kraljic-matrix"), watch("Using The Kraljic Matrix for Optimizing Purchasing Costs and Risks", "KwGw4fTXPFI"), listen("Procurement Reimagined", "Procurement Reimagined", 1667787812), "Procurement and strategic sourcing"),
+      read("What is the Kraljic matrix?", "CIPS", "https://www.cips.org/intelligence-hub/supplier-relationship-management/kraljic-matrix"), watch("Using The Kraljic Matrix for Optimizing Purchasing Costs and Risks", "KwGw4fTXPFI"), listen("Let's Talk Procurement", "Let's Talk Procurement", 1724049288), "Procurement and strategic sourcing"),
     x_logi: T("Logistics moves and stores goods. The hardest and often costliest part is the last stretch to the customer's door.",
       [["3PL", "Third-party logistics: a partner who runs storage or transport for you."], ["Last mile", "The final trip from a local hub to the customer."], ["Vehicle utilisation", "How full, and how busy, each vehicle is."]],
       "What would you do to cut failed deliveries by half?",
@@ -326,7 +326,7 @@ window.PP_HELP = (function () {
     x_clv: T("Some customers are worth far more than others. Grouping them by behaviour shows whom to win, keep and win back.",
       [["CLV", "Customer lifetime value: the profit expected from a customer over the whole relationship."], ["RFM", "Recency, frequency and monetary value: a simple way to group customers."], ["Cohort", "Customers who started in the same period, followed over time."]],
       "A customer spends ₹500 a month at 40% margin and stays 2 years. What is the simple CLV?",
-      read("Customer lifetime value: how to calculate and use it", "Shopify", "https://www.shopify.com/blog/customer-lifetime-value"), watch("What is CLV? Customer Lifetime Value Explained For Beginners", "vA1YX8963ts"), listen("Peter Fader on calculating customer lifetime value", "Apple Podcasts", 880284109, 1000336388977), "Customer value, cohorts and segments"),
+      read("Customer lifetime value: how to calculate and use it", "Shopify", "https://www.shopify.com/blog/customer-lifetime-value"), watch("What is CLV? Customer Lifetime Value Explained For Beginners", "vA1YX8963ts"), listen("Peter Fader on calculating customer lifetime value", "The Ecommerce Influence Podcast", 880284109, 1000336388977), "Customer value, cohorts and segments"),
     x_opt: T("Optimisation finds the best plan within limits, such as the cheapest way to supply ten shops from three warehouses.",
       [["Objective", "What you want to make as large or small as possible, such as cost."], ["Constraint", "A limit the plan must respect, such as warehouse capacity."], ["Solver", "The Excel tool that finds the best answer for you."]],
       "What are the objective and constraints in planning a school bus route?",
@@ -334,7 +334,7 @@ window.PP_HELP = (function () {
     x_score: T("Lenders use past data to estimate how likely each applicant is to default. The model helps the decision, and must be fair and explainable.",
       [["Probability of default", "The chance that a borrower won't repay within a period."], ["Scorecard", "Points for each feature, added into one score."], ["False positive", "A good customer or payment wrongly flagged."]],
       "If you block more fraud, what happens to genuine customers?",
-      read("Credit risk analysis models", "Corporate Finance Institute", "https://corporatefinanceinstitute.com/resources/commercial-lending/credit-risk-analysis-models/"), watch("Probability of Default (PD) Explained", "JmkhPbjtiX8"), listen("Credit underwriting as a system", "Facing Credit", 1636532588, 1000757248560), "Credit scoring and fraud models"),
+      read("Credit risk analysis models", "Corporate Finance Institute", "https://corporatefinanceinstitute.com/resources/commercial-lending/credit-risk-analysis-models/"), watch("Probability of Default (PD) Explained", "JmkhPbjtiX8"), listen("Credit underwriting as a system", "Fintech Takes", 1636532588, 1000757248560), "Credit scoring and fraud models"),
 
     // ---------- Every role ----------
     ess_resume: T("A recruiter gives a resume a few seconds. Lead with results, use numbers and match the words of the job you want.",

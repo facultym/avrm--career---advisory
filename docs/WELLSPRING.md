@@ -1,6 +1,6 @@
-# Help Desk
+# The Wellspring (study resources)
 
-`helpdesk.html` answers questions and gives every role a study guide. The library is `js/help-data.js`; the page is `js/helpdesk.js`.
+`wellspring.html` answers questions and gives every role a study guide. The library is `js/help-data.js`; the page is `js/wellspring.js`.
 
 ## How it works
 

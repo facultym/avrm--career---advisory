@@ -1,6 +1,17 @@
-/* ProvenPath — Help Desk (helpdesk.html) */
+/* ProvenPath — The Wellspring, study resources page (wellspring.html) */
 .hd-hero { padding: 48px 0 52px; margin-top: -28px; }
-.hd-hero h1 { max-width: none; margin-bottom: 10px; }
+.hd-hero h1 { max-width: none; margin: 0; }
+.hd-name { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.hd-spring { width: 68px; height: 68px; flex: none; fill: none; stroke: var(--gold-light); stroke-width: 2.5; }
+.hd-spring .drop { fill: var(--gold-light); stroke: none; }
+.hd-spring .r2 { opacity: .65; }
+.hd-spring .r3 { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .hd-spring ellipse { animation: hd-ripple 4s ease-in-out infinite; }
+  .hd-spring .r2 { animation-delay: .4s; }
+  .hd-spring .r3 { animation-delay: .8s; }
+}
+@keyframes hd-ripple { 50% { opacity: 1; } }
 .hd-ask { display: flex; gap: 8px; background: #fff; border-radius: 12px; padding: 8px; max-width: 680px; margin-top: 18px; }
 .hd-ask input[type=text] { flex: 1; min-width: 0; border: 0; font-size: 16px; padding: 10px 12px; }
 .hd-ask input:focus { outline: 0; }

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProvenPath · Find your MBA career, learn what you need, apply with proof</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ProvenPath">
+  <meta property="og:title" content="ProvenPath · Find your MBA career, learn what you need, apply with proof">
+  <meta property="og:description" content="A free career-fit assessment for MBA students, free courses across seven career areas, and sample jobs for 57 roles. A programme by AVRM Career Advisory, Bengaluru.">
+  <meta property="og:url" content="https://provenpath.co.in/">
+  <meta name="claude:search" content="ProvenPath is a multi-page website for MBA and early-career learners across seven career domains (sales, marketing, digital marketing, finance, HR, operations, analytics, consulting, product): a career-fit assessment, a fit report, a personal lesson plan, avatar-style lessons with quizzes, certificates, a self-updating resume and a jobs board with an application tracker. Course creators get a studio that turns a syllabus into lessons. Navy and white, clean product look.">
+  <meta name="description" content="ProvenPath by AVRM Career Advisory, Bengaluru: a free career-fit assessment for MBA students, free courses in sales, marketing, finance, HR, operations and analytics, and sample jobs for 57 roles.">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251445">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251445">
+  <link rel="stylesheet" href="css/style.css?v=202612251445">
+</head>
+<body>
+  <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
+  <header id="topbar"></header>
+
+  <section class="hero hero-v2">
+    <div class="wrap about-grid">
+      <div>
+        <div class="eyebrow" style="color:var(--gold-light)">Your steps. Your future.</div>
+        <h1>Find your MBA career.<br>Prove you're ready.</h1>
+        <p class="lead">A free career-fit assessment, a plan built around you, and proof of skill employers can check. Free during beta.</p>
+        <div class="row">
+          <a class="btn accent lg" href="assessment.html">Start free assessment</a>
+          <a class="btn lg" href="#how">How it works</a>
+        </div>
+        <div class="hero-stats">
+          <div><b id="n-areas">10</b><span>career areas</span></div>
+          <div><b id="n-roles">57</b><span>roles</span></div>
+          <div><b>20</b><span>minutes to your fit report</span></div>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612251445" alt="Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner" width="720" height="960">
+        <figcaption><b>Dr. AVR Mahadev</b> · Founder, AVRM Career Advisory</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap center">
+      <div class="eyebrow">How it works</div>
+      <h2>Five steps to your first job</h2>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="tracks">
+    <div class="wrap center">
+      <div class="eyebrow">Career areas</div>
+      <h2>Pick your path</h2>
+      <div class="domain-tiles" id="track-list"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap founder founder-v2">
+      <img class="photo" src="assets/dr-avr-mahadev-closeup.jpg?v=202612251445" alt="Dr. AVR Mahadev, close-up">
+      <div>
+        <div class="eyebrow">Your mentor</div>
+        <h2>Dr. AVR Mahadev</h2>
+        <p class="big-quote">Learn to love the work you're doing. That's how you succeed in the seat, not just land it.</p>
+        <div class="mini-stats">
+          <div><b>28</b><span>years in industry and teaching</span></div>
+          <div><b>800+</b><span>students mentored</span></div>
+          <div><b>10</b><span>trimesters as Best Faculty</span></div>
+        </div>
+        <a class="btn" href="about.html">Read our story</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="testimonials">
+    <div class="wrap">
+      <div class="eyebrow">In their words</div>
+      <h2>What students say</h2>
+      <div id="testimonial-list"></div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap center">
+      <h2>Ready to find where you fit?</h2>
+      <a class="btn accent lg" href="assessment.html">Start free assessment</a>
+      <p class="cta-links">No sign-up needed to start. Free during beta.</p>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251445"></script>
+  <script src="js/domains.js?v=202612251445"></script>
+  <script src="js/config.js?v=202612251445"></script>
+  <script src="js/app.js?v=202612251445"></script>
+  <script src="js/cloud.js?v=202612251445"></script>
+  <script>
+    PP.renderChrome("index");
+    PP.renderTestimonials(PP.$("#testimonial-list"));
+    const svg = PP.icon;
+    const STEPS = [["assess", "Discover yourself", "Free 20-minute fit assessment"], ["target", "Choose your target job", "Everything after this builds towards it"], ["plan", "Plan", "A week-by-week plan for that job"], ["learn", "Learn", "Short avatar lessons and quizzes"], ["hired", "Get hired", "Certificate, resume and job matches"]];
+    PP.$("#steps").innerHTML = STEPS.map(([k, t, d], i) => `<div class="step"><div class="step-icon">${svg(k)}<span>${i + 1}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
+    PP.$("#n-areas").textContent = PP.D.DOMAINS.length; PP.$("#n-roles").textContent = PP.D.PATHS.length;
+    PP.$("#track-list").innerHTML = PP.D.DOMAINS.map(dm => {
+      return `<a class="domain-tile" href="career-${dm.id}.html"><div class="tile-icon">${svg(dm.id)}</div><div><b>${PP.esc(dm.title)}</b><small>Explore roles →</small></div></a>`;
+    }).join("");
+  </script>
+</body>
+</html>

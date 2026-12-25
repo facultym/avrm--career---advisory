@@ -1,15 +1,5 @@
 /* ProvenPath — shared styles */
-/* Lettering: Alegreya for headings and Alegreya Sans for text, both drawn from pen strokes.
-   size-adjust makes up for their small lowercase. The latin-ext files load only where a page shows the rupee sign. */
-@font-face { font-family: Alegreya; font-weight: 600 900; font-display: swap; size-adjust: 106%; src: url(../assets/fonts/alegreya-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; size-adjust: 109%; src: url(../assets/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
-@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; size-adjust: 109%; src: url(../assets/fonts/alegreya-sans-latin-500-normal.woff2) format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
-@font-face { font-family: "Alegreya Sans"; font-weight: 600 900; font-display: swap; size-adjust: 109%; src: url(../assets/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
-@font-face { font-family: "Alegreya Sans"; font-weight: 400 500; font-display: swap; size-adjust: 109%; src: url(../assets/fonts/alegreya-sans-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+100-130, U+132-151, U+154-24F, U+20B9; }
-@font-face { font-family: "Alegreya Sans"; font-weight: 600 900; font-display: swap; size-adjust: 109%; src: url(../assets/fonts/alegreya-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+100-130, U+132-151, U+154-24F, U+20B9; }
 :root {
-  --display: Alegreya, Georgia, "Times New Roman", serif;
-  --text: "Alegreya Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --navy: #11372b;
   --navy-2: #1d4e3c;
   --navy-soft: #e5eee8;
@@ -29,8 +19,7 @@
   --card: #fff;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 8px rgba(16, 24, 40, .04);
-  font-family: var(--text);
-  font-variant-numeric: lining-nums;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   color: var(--ink);
 }
 * { box-sizing: border-box; }
@@ -38,7 +27,6 @@ html, body { margin: 0; }
 body { background: var(--bg); line-height: 1.5; font-size: 15px; }
 a { color: var(--navy-2); }
 h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .5em; color: var(--ink); }
-h1, h2, h3 { font-family: var(--display); }
 h1 { font-size: 1.9rem; }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.1rem; }
@@ -200,7 +188,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .scale label { justify-content: center; text-align: center; font-size: .8rem; padding: 8px 4px; flex-direction: column; gap: 4px; }
 .rank-row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; margin-bottom: 6px; }
-.timer { font-variant-numeric: lining-nums tabular-nums; font-weight: 700; color: var(--accent); }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
 
 /* Score */
 .big-score { font-size: 2.6rem; font-weight: 800; color: var(--navy); line-height: 1; }
@@ -241,7 +229,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .controls button { background: rgba(255,255,255,.1); color: #fff; border: 0; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: .85rem; }
 .controls button.on { background: var(--accent); }
 .controls input[type=range] { flex: 1; min-width: 120px; }
-.controls .time { font-size: .8rem; font-variant-numeric: lining-nums tabular-nums; color: var(--on-dark-muted); }
+.controls .time { font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--on-dark-muted); }
 .scene-list button { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; font: inherit; }
 .scene-list button.on { border-color: var(--navy-2); background: var(--navy-soft); }
 .chat { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -268,11 +256,11 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 /* Resume & certificate */
 .resume { background: #fff; border: 1px solid var(--line); padding: 36px 40px; border-radius: 4px; box-shadow: var(--shadow); }
 .resume h1 { margin-bottom: 2px; }
-.resume h3 { font-family: var(--text); border-bottom: 2px solid var(--navy); padding-bottom: 4px; margin-top: 22px; color: var(--navy); font-size: .95rem; text-transform: uppercase; letter-spacing: .05em; }
+.resume h3 { border-bottom: 2px solid var(--navy); padding-bottom: 4px; margin-top: 22px; color: var(--navy); font-size: .95rem; text-transform: uppercase; letter-spacing: .05em; }
 .resume [contenteditable]:hover { background: #fffbe6; outline: 1px dashed #e6c766; }
 .certificate { background: #fff; border: 10px double var(--navy); padding: 48px; text-align: center; max-width: 820px; margin: 0 auto; }
-.certificate h1 { font-family: var(--display); font-size: 2.2rem; color: var(--navy); }
-.certificate .who { font-family: var(--display); font-size: 2rem; margin: 16px 0; border-bottom: 1px solid var(--line); display: inline-block; padding: 0 30px 6px; }
+.certificate h1 { font-family: Georgia, serif; font-size: 2.2rem; color: var(--navy); }
+.certificate .who { font-family: Georgia, serif; font-size: 2rem; margin: 16px 0; border-bottom: 1px solid var(--line); display: inline-block; padding: 0 30px 6px; }
 
 /* Studio */
 .studio-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 18px; }
@@ -303,6 +291,18 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 
 .chips a.chip { color: var(--navy); text-decoration: none; }
 .chips a.chip:hover { border-color: var(--accent); }
+
+/* ---------- pricing and subscriptions ---------- */
+.pricing { align-items: stretch; }
+.plan { display: flex; flex-direction: column; }
+.plan.featured { border: 2px solid var(--accent); }
+.plan .price { font-size: 2rem; font-weight: 700; color: var(--navy); margin: 4px 0 8px; }
+.plan .price small { font-size: .95rem; font-weight: 400; color: var(--muted, #667); }
+.plan .ticks { list-style: none; padding: 0; margin: 6px 0 18px; flex: 1; }
+.plan .ticks li { padding: 4px 0 4px 22px; position: relative; font-size: .93rem; }
+.plan .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--green, #2e7d4f); font-weight: 700; }
+.plan .btn { width: 100%; justify-content: center; }
+.paywall .btn { margin-top: 6px; }
 
 .nav a { white-space: nowrap; }
 

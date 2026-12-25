@@ -35,13 +35,18 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   // ---------- analytics (off until IDs are set) ----------
-  // Google Tag Manager container (GA4 and other tags are set up inside GTM). ga4/metaPixel load directly only if set and GTM isn't used for them.
+  // The Tag Manager container already carries the Google Analytics property (G-MBN5W4ZXEG), so leave ga4 null or visits count twice.
+  // ga4/metaPixel load directly only if set and GTM isn't used for them.
   const ANALYTICS = { gtm: "GTM-5TGRWSF8", ga4: null, metaPixel: null };
   (function loadAnalytics() {
     if (typeof document === "undefined") return;
+    // Only the live site is counted: not previews, local copies or the /test/ copy.
+    if (!/(^|\.)provenpath\.co\.in$/.test(location.hostname) || location.pathname.startsWith("/test/")) return;
     if (ANALYTICS.gtm) {
       window.dataLayer = window.dataLayer || []; window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(ANALYTICS.gtm); document.head.appendChild(g);
+      // Analytics inside the container only picks up events sent in gtag's form, not plain { event } objects.
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     }
     if (ANALYTICS.ga4) {
       const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS.ga4); document.head.appendChild(s);
@@ -56,7 +61,6 @@
   // Sends an event to whichever analytics are switched on. sign_up maps to Meta's CompleteRegistration.
   function track(name, params = {}) {
     try {
-      if (ANALYTICS.gtm && window.dataLayer) window.dataLayer.push({ event: name, ...params });
       if (window.gtag) window.gtag("event", name, params);
       if (window.fbq) window.fbq(name === "sign_up" ? "track" : "trackCustom", name === "sign_up" ? "CompleteRegistration" : name, params);
     } catch (e) { /* analytics must never break the page */ }
@@ -216,7 +220,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612222345" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612251545" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -225,7 +229,7 @@
           <button class="btn small ghost" id="signout">Sign out</button>`
           : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
       </div>`;
-      const so = $("#signout"); if (so) so.onclick = signOut;
+      const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
       const mt = $("#menu-toggle");
       if (mt) {
         mt.onclick = () => { const open = head.classList.toggle("menu-open"); mt.setAttribute("aria-expanded", open); };
@@ -235,8 +239,8 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612222345" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612222345" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612251545" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612251545" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 
@@ -483,6 +487,44 @@
     situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
     baseline: [1, 1, 0, 1, 0, 0]
   };
+
+  // ---------- headings in title case (Dr's request, 2026-12-25) ----------
+  // Each main word of a heading starts with a capital; small words stay lower case unless first or last.
+  // Other letters are left as written, so "HRBP" or "L&D" are untouched. The assessment walk (#stage) keeps its sentences.
+  const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "per", "the", "to", "vs", "via", "with"]);
+  function titleText(str) {
+    const words = []; str.replace(/[A-Za-z\u00C0-\u024F][\w'’\u00C0-\u024F]*/g, (w, i) => words.push(i));
+    let k = 0;
+    return str.replace(/[A-Za-z\u00C0-\u024F][\w'’\u00C0-\u024F]*/g, w => {
+      const edge = k === 0 || k === words.length - 1; k++;
+      return edge || !SMALL_WORDS.has(w.toLowerCase()) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    });
+  }
+  const HEADINGS = "h1, h2, h3, h4, .course-meta > b";
+  function titleCaseEl(h) {
+    if (h.closest("#stage, [data-plain]")) return;
+    const nodes = []; const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walker.nextNode())) if (n.nodeValue.trim()) nodes.push(n);
+    if (!nodes.length) return;
+    const joined = nodes.map(x => x.nodeValue).join("\u0000"), out = titleText(joined).split("\u0000");
+    nodes.forEach((x, i) => { if (x.nodeValue !== out[i]) x.nodeValue = out[i]; });
+  }
+  function titleCaseIn(root) {
+    if (root.nodeType === 3) { const h = root.parentElement && root.parentElement.closest(HEADINGS); if (h) titleCaseEl(h); return; }
+    if (root.nodeType !== 1) return;
+    if (root.matches(HEADINGS)) titleCaseEl(root);
+    root.querySelectorAll(HEADINGS).forEach(titleCaseEl);
+  }
+  function titleCaseDoc() {
+    const t = document.title, parts = t.split(" · ");
+    const fixed = parts.map(titleText).join(" · ");
+    if (fixed !== t) document.title = fixed;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(titleCaseIn)); titleCaseDoc(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => { titleCaseIn(document.body); titleCaseDoc(); });
+  }
 
   window.PP = {
     D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,

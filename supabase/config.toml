@@ -1,0 +1,25 @@
+# ProvenPath Supabase settings used when deploying the Edge Functions.
+# Each function checks the signed-in learner (or Razorpay's signature) itself, so Supabase's
+# built-in JWT check is off: it does not accept the newer publishable keys.
+project_id = "provenpath"
+
+[functions.create-subscription]
+verify_jwt = false
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.verify-payment]
+verify_jwt = false
+
+[functions.cancel-subscription]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
+
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.invoice-admin]
+verify_jwt = false

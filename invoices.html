@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student invoices · ProvenPath</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251600">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251600">
+  <link rel="stylesheet" href="css/style.css?v=202612251600">
+  <link rel="stylesheet" href="css/invoice.css?v=202612251600">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"><p class="muted">Loading…</p></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251600"></script>
+  <script src="js/domains.js?v=202612251600"></script>
+  <script src="js/config.js?v=202612251600"></script>
+  <script src="js/app.js?v=202612251600"></script>
+  <script src="js/cloud.js?v=202612251600"></script>
+  <script src="js/invoice.js?v=202612251600"></script>
+  <script>
+  if (PP.guard()) (async () => {
+    PP.renderChrome("");
+    const I = PP.invoices, B = PP.billing, $ = PP.$, esc = PP.esc, app = $("#app");
+    if (!B.cloudOn) {
+      const plan = B.plans.find(p => p.price), buyer = c => ({ name: "Sample Student", address: "", email: "student@example.com", state_code: c });
+      app.innerHTML = `<h1>Student invoices</h1><div class="note warn"><b>Preview.</b> Online payments are not switched on yet, so there are no invoices. These two samples show what a student in Karnataka and a student in another state would get.</div>
+        <div style="margin-top:18px">${I.html(I.sample(plan, buyer("29"), 1))}</div><div style="margin-top:18px">${I.html(I.sample(plan, buyer("27"), 2))}</div>`;
+      return;
+    }
+    const FIELDS = [["legal_name", "Registered name"], ["tagline", "Line under the name"], ["address", "Registered address"], ["phone", "Phone"], ["email", "Email for queries"], ["gstin", "GSTIN"], ["pan", "PAN"], ["signatory", "Authorised signatory"], ["service_name", "Nature of service"], ["sac", "SAC code"], ["gst_rate", "GST rate (%)"], ["prefix", "Invoice number starts with (1 or 2 letters)"]];
+    const OPTIONAL = ["tagline", "phone", "pan", "signatory"];
+    const DEFAULTS = { service_name: "Online Career Training and Coaching", sac: "999293", gst_rate: 18, prefix: "PP" };
+    const c = await B.sb();
+    // Months run on India time, as invoice dates do.
+    let month = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7), rows = [];
+    try {
+      if (!I.must(await c.from("admins").select("user_id")).length) { app.innerHTML = `<div class="card"><h2>For the ProvenPath team</h2><p>Your own invoices are on <a href="account.html">your account page</a>.</p></div>`; return; }
+      await draw();
+    } catch (e) { app.innerHTML = `<p class="error">Could not load: ${esc(e.message)}</p>`; }
+
+    async function all(query) { // Supabase returns at most 1,000 rows at a time
+      const out = [];
+      for (;;) { const page = I.must(await query().range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; }
+    }
+    async function draw(note = "") {
+      const [y, m] = month.split("-").map(Number), next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+      const s = I.must(await c.from("invoice_settings").select("*").maybeSingle());
+      const waiting = await all(() => c.from("payments").select("id,amount,paid_at,buyer,error,invoices!left(id)").is("invoices", null).order("paid_at").order("id"));
+      rows = await all(() => c.from("invoices").select("*").gte("issued_on", month + "-01").lt("issued_on", next).order("created_at").order("id"));
+      const v = s || DEFAULTS, sum = k => rows.reduce((t, r) => t + r[k], 0);
+      app.innerHTML = `<h1>Student invoices</h1>
+        ${note ? `<div class="note" style="margin-bottom:14px">${esc(note)}</div>` : ""}
+        ${s && s.active ? "" : `<div class="note warn" style="margin-bottom:14px"><b>Invoices are switched off.</b> Payments are still recorded below. Fill in your business details and switch invoices on.</div>`}
+        ${s && Number(s.gst_rate) !== I.GST.rate ? `<div class="note warn" style="margin-bottom:14px"><b>Two different GST rates.</b> The pricing page shows ${I.GST.rate}%, invoices use ${Number(s.gst_rate)}%.</div>` : ""}
+        ${waiting.length ? `<div class="card"><h3>Payments without an invoice</h3><table><tbody>${waiting.map(p => `<tr><td>${esc(p.buyer.name || p.buyer.email)}<br><small>${esc(p.id)}</small></td><td>${I.day(p.paid_at)}</td><td class="num">${I.rupees(p.amount)}</td><td>${esc(p.error || "")}</td><td><button class="btn small" data-pay="${esc(p.id)}">Create invoice</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+        <div class="card"><div class="row"><h3 style="margin:0;flex:1">Invoices</h3><input type="month" id="month" aria-label="Month" value="${month}" style="width:auto"><button class="btn" id="csv" ${rows.length ? "" : "disabled"}>Download for the accountant</button></div>
+          ${rows.length ? `<div class="inv-scroll"><table><thead><tr><th>Number</th><th>Date</th><th>Student</th><th>State</th><th class="num">Before GST</th><th class="num">GST</th><th class="num">Total</th><th></th></tr></thead><tbody>
+            ${rows.map(r => `<tr><td><a href="invoice.html?id=${r.id}">${esc(r.number)}</a></td><td>${I.day(r.issued_on)}</td><td>${esc(r.buyer.name)}</td><td>${esc(r.buyer.state)}</td><td class="num">${I.rupees(r.taxable)}</td><td class="num">${I.rupees(r.cgst + r.sgst + r.igst)}</td><td class="num">${I.rupees(r.total)}</td><td><button class="btn small ghost" data-pay="${esc(r.payment_id)}">${r.emailed_at ? "Email again" : "Email"}</button></td></tr>`).join("")}
+            <tr><td colspan="4"><b>Total</b></td><td class="num"><b>${I.rupees(sum("taxable"))}</b></td><td class="num"><b>${I.rupees(sum("cgst") + sum("sgst") + sum("igst"))}</b></td><td class="num"><b>${I.rupees(sum("total"))}</b></td><td></td></tr></tbody></table></div>` : `<p class="muted">No invoices in this month.</p>`}</div>
+        <form class="card" id="seller"><h3>Business details on invoices</h3><p class="muted">Changes apply to new invoices only. Ask your accountant to confirm the SAC code and rate.</p>
+          <div class="grid two">${FIELDS.map(([k, t]) => `<div><label for="s-${k}">${t}</label>${k === "address" ? `<textarea id="s-${k}" required style="min-height:60px">${esc(v[k])}</textarea>` : `<input type="text" id="s-${k}" ${OPTIONAL.includes(k) ? "" : "required"} value="${esc(v[k])}">`}</div>`).join("")}</div>
+          <label class="check"><input type="checkbox" id="s-active" ${v.active ? "checked" : ""}> Create an invoice automatically for every payment</label>
+          <button class="btn primary" style="margin-top:14px">Save</button> <span id="s-msg" class="error"></span></form>`;
+      $("#month").onchange = e => { if (e.target.value) { month = e.target.value; draw().catch(fail); } };
+      $("#csv").onclick = download;
+      PP.$$("[data-pay]").forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        try { const r = await B.callFn("invoice-admin", { paymentId: b.dataset.pay }); await draw(`Invoice ${r.number} ${r.emailed ? "was emailed to the student." : "is ready, but no email was sent. The student can see it on their account page."}`); }
+        catch (e) { await draw("Not done: " + e.message).catch(fail); }
+      });
+      $("#seller").onsubmit = async e => {
+        e.preventDefault();
+        const x = { id: true, active: $("#s-active").checked, updated_at: new Date().toISOString() };
+        FIELDS.forEach(([k]) => { x[k] = $("#s-" + k).value.trim(); });
+        x.gstin = x.gstin.toUpperCase(); x.pan = x.pan.toUpperCase(); x.prefix = x.prefix.toUpperCase();
+        const { error } = await c.from("invoice_settings").upsert(x);
+        if (error) { $("#s-msg").textContent = /gstin/.test(error.message) ? "That GSTIN is not valid." : /prefix/.test(error.message) ? "Use one or two letters or digits for the start of the number." : /sac/.test(error.message) ? "The SAC code should be 4 to 8 digits." : error.message; return; }
+        draw("Saved.").catch(fail);
+      };
+    }
+    function fail(e) { app.insertAdjacentHTML("afterbegin", `<p class="error">${esc(e.message)}</p>`); }
+    function download() {
+      const cell = s => { s = String(s ?? ""); if (/^[=+\-@\t\r]/.test(s) && isNaN(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; // names are typed by students: never let a spreadsheet run one
+      const amt = p => (p / 100).toFixed(2);
+      const head = ["Invoice No.", "Invoice Date", "Name", "GSTIN", "Place of Supply", "SAC", "GST Rate", "Taxable Value", "IGST", "CGST", "SGST", "Round Off", "Total", "Razorpay Payment"];
+      const body = rows.map(r => [r.number, I.day(r.issued_on), r.buyer.name, r.buyer.gstin, `${r.buyer.state_code}-${r.buyer.state}`, r.seller.sac, r.gst_rate, amt(r.taxable), amt(r.igst), amt(r.cgst), amt(r.sgst), amt(r.round_off), amt(r.total), r.payment_id]);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...body].map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+      a.download = `provenpath-invoices-${month}.csv`; a.click();
+    }
+  })();
+  </script>
+</body>
+</html>

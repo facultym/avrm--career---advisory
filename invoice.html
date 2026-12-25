@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice · ProvenPath</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251600">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251600">
+  <link rel="stylesheet" href="css/style.css?v=202612251600">
+  <link rel="stylesheet" href="css/invoice.css?v=202612251600">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"><p class="muted">Loading your invoice…</p></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251600"></script>
+  <script src="js/domains.js?v=202612251600"></script>
+  <script src="js/config.js?v=202612251600"></script>
+  <script src="js/app.js?v=202612251600"></script>
+  <script src="js/cloud.js?v=202612251600"></script>
+  <script src="js/invoice.js?v=202612251600"></script>
+  <script>
+  if (PP.guard()) (async () => {
+    PP.renderChrome("");
+    const app = PP.$("#app");
+    try {
+      const v = await PP.invoices.byId(PP.params().get("id") || "");
+      if (!v) throw new Error("This invoice was not found. Check that you are signed in with the account that paid.");
+      app.innerHTML = `<div class="inv-actions no-print"><button class="btn primary" id="save">Save as PDF or print</button><a class="btn ghost" href="account.html">Your account</a></div>` + PP.invoices.html(v);
+      PP.$("#save").onclick = PP.printPage;
+      document.title = "Invoice " + v.number.replace(/\//g, "-"); // becomes the PDF's file name
+    } catch (e) { app.innerHTML = `<div class="card"><h2>Invoice not available</h2><p>${PP.esc(e.message)}</p><a class="btn" href="account.html">Your account</a></div>`; }
+  })();
+  </script>
+</body>
+</html>

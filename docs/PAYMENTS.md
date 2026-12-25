@@ -26,7 +26,7 @@ Only the account owner can do steps 1 and 2, because they need KYC, bank details
 ## 2. Supabase (owner)
 
 1. Create a project at supabase.com in the **Mumbai (ap-south-1)** region.
-2. **SQL editor**: run `supabase/migrations/0001_accounts_and_subscriptions.sql` and then `supabase/migrations/0002_gst_invoices.sql` from this repository.
+2. **SQL editor**: run `supabase/migrations/0001_accounts_and_subscriptions.sql`, `supabase/migrations/0002_gst_invoices.sql` and `supabase/migrations/0003_accounts_reports.sql`, in that order, from this repository.
 3. **Authentication → URL configuration**: Site URL `https://provenpath.co.in`. Add `https://www.provenpath.co.in` to the redirect URLs.
 4. **Authentication → Emails**: optionally change the sender name to ProvenPath.
 5. **Project settings → API keys**: note the Project URL and the **publishable** key (`sb_publishable_...`). Older projects show a legacy `anon` key instead, which works the same way. Never copy the **secret** key (`sb_secret_...`) or the legacy `service_role` key anywhere: the server functions get it from Supabase automatically.
@@ -96,6 +96,16 @@ How it behaves:
 - **Issued invoices cannot be edited or deleted**, and they stay when a student deletes their account.
 - **A payment that can't be invoiced** is listed on `invoices.html` with the reason and a button to try again. The student's access is not affected.
 - **The month's invoices** download as a CSV file for the accountant.
+
+## Reports for the owner
+
+`reports.html` shows income, GST by type, unpaid invoices and bills, costs and profit for all of AVRM, with an Excel download for the accountant. Only people in the `admins` table can see any figures; the database itself refuses everyone else.
+
+- **Student invoices** are read directly from the website's own invoices.
+- **Everything else** comes from the accounts workbook. An admin loads the file on the page and it replaces that year's copy in the database. Rows for student invoices are skipped, so nothing counts twice.
+- If a row is wrong, the page names the sheet and cell, and the earlier copy stays.
+- The page reads the workbook by its sheet names and the headings on row 4. Changing one means changing `SHEETS` in `js/reports.js`.
+- Never commit the workbook. This repository is public.
 
 For the accountant to confirm before launch:
 

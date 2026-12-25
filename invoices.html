@@ -26,7 +26,7 @@
     const I = PP.invoices, B = PP.billing, $ = PP.$, esc = PP.esc, app = $("#app");
     if (!B.cloudOn) {
       const plan = B.plans.find(p => p.price), buyer = c => ({ name: "Sample Student", address: "", email: "student@example.com", state_code: c });
-      app.innerHTML = `<h1>Student invoices</h1><div class="note warn"><b>Preview.</b> Online payments are not switched on yet, so there are no invoices. These two samples show what a student in Karnataka and a student in another state would get.</div>
+      app.innerHTML = `<div class="row" style="margin-bottom:12px"><h1 style="flex:1;margin:0">Student invoices</h1><a class="btn" href="reports.html">Reports</a></div><div class="note warn"><b>Preview.</b> Online payments are not switched on yet, so there are no invoices. These two samples show what a student in Karnataka and a student in another state would get.</div>
         <div style="margin-top:18px">${I.html(I.sample(plan, buyer("29"), 1))}</div><div style="margin-top:18px">${I.html(I.sample(plan, buyer("27"), 2))}</div>`;
       return;
     }
@@ -51,7 +51,7 @@
       const waiting = await all(() => c.from("payments").select("id,amount,paid_at,buyer,error,invoices!left(id)").is("invoices", null).order("paid_at").order("id"));
       rows = await all(() => c.from("invoices").select("*").gte("issued_on", month + "-01").lt("issued_on", next).order("created_at").order("id"));
       const v = s || DEFAULTS, sum = k => rows.reduce((t, r) => t + r[k], 0);
-      app.innerHTML = `<h1>Student invoices</h1>
+      app.innerHTML = `<div class="row" style="margin-bottom:12px"><h1 style="flex:1;margin:0">Student invoices</h1><a class="btn" href="reports.html">Reports</a></div>
         ${note ? `<div class="note" style="margin-bottom:14px">${esc(note)}</div>` : ""}
         ${s && s.active ? "" : `<div class="note warn" style="margin-bottom:14px"><b>Invoices are switched off.</b> Payments are still recorded below. Fill in your business details and switch invoices on.</div>`}
         ${s && Number(s.gst_rate) !== I.GST.rate ? `<div class="note warn" style="margin-bottom:14px"><b>Two different GST rates.</b> The pricing page shows ${I.GST.rate}%, invoices use ${Number(s.gst_rate)}%.</div>` : ""}

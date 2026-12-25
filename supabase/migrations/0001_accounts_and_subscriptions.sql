@@ -48,3 +48,9 @@ create policy "own profile delete" on public.profiles for delete using (auth.uid
 drop policy if exists "own subscriptions read" on public.subscriptions;
 create policy "own subscriptions read" on public.subscriptions for select using (auth.uid() = user_id);
 -- webhook_events: no policies, so only the service role can touch it.
+
+-- Newer Supabase projects do not grant table access to the API roles automatically.
+-- Row-level security above still limits each learner to their own rows.
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select on public.subscriptions to authenticated;
+grant all on public.profiles, public.subscriptions, public.webhook_events to service_role;

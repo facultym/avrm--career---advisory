@@ -45,7 +45,7 @@
     PP.signUp = async data => {
       const client = await sb();
       const email = data.email.trim().toLowerCase();
-      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role } } });
+      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
       if (error) throw new Error(error.message);
       const all = PP.allUsers(); delete all[email]; PP.write("pptest.users", all); // a fresh cloud account replaces any old local one
       const u = await localSignUp(data);

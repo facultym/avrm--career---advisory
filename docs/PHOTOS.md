@@ -1,8 +1,8 @@
 # Student photos
 
-The photos in `assets/students/` are stock photos from [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license): free for commercial use, no credit needed. Pexels forbids showing the people in a bad light or implying that they endorse ProvenPath. They are not ProvenPath students, so each carries the caption "Stock photo". Keep it, and never put a name or a quote beside one. Avoid photos of another college's students: they may be recognised.
+The photos in `assets/students/` are stock photos from [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license): free for commercial use, no credit needed. Pexels forbids showing the people in a bad light or implying that they endorse ProvenPath. They are not ProvenPath students, so never put a name, a quote or words such as "our students" beside one, and keep the descriptions neutral. (Dr. Mahadev asked for the "Stock photo" captions to be removed on 26 December 2026.) Avoid photos of another college's students: they may be recognised.
 
-Each was cropped and resized; nothing in the pictures was changed. When Dr. Mahadev's own student photos arrive, with the students' consent, replace the file, its description and its caption.
+Each was cropped and resized; nothing in the pictures was changed. When Dr. Mahadev's own student photos arrive, with the students' consent, replace the file and its description.
 
 | File | Page | Source |
 |---|---|---|

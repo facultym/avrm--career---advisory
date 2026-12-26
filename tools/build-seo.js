@@ -100,6 +100,8 @@ const server = http.createServer((q, r) => {
     await page.route(u => !u.href.startsWith(base), r => r.abort());
     await page.goto(base + file, { waitUntil: "load" });
     results[file] = await page.evaluate(ids => {
+      // The saved pages keep the plain word ProvenPath; js/app.js turns it into the logo in the browser.
+      document.querySelectorAll(".pp-word").forEach(w => w.replaceWith("ProvenPath"));
       const PPD = window.PP && PP.D, text = el => el.textContent.replace(/\s+/g, " ").trim();
       return {
         inner: Object.fromEntries(ids.filter(id => id !== "faq").map(id => [id, document.getElementById(id).innerHTML.replace(/<!--\/?pre-->/g, "")])),

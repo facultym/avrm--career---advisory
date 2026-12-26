@@ -36,12 +36,22 @@
     const localSignUp = PP.signUp, localSignIn = PP.signIn, localSave = PP.saveUser, localDelete = PP.deleteAccount, localSignOut = PP.signOut;
     const strip = u => { const x = { ...u }; delete x.passHash; return x; };
     let pushTimer = null;
+    // Saving online takes a moment, and moving to the next page can cut it short. A save that hasn't reached the
+    // account yet is noted here, sent again on the next page, and never overwritten by an older online copy.
+    const UNSENT = "pp.unsent", unsent = () => PP.read(UNSENT, null);
+    const isUnsent = email => (unsent() || {}).email === email;
     async function pushNow(u) {
       const client = await sb(); const { data } = await client.auth.getSession();
       const session = data.session; if (!session || session.user.email !== u.email) return;
-      await client.from("profiles").upsert({ id: session.user.id, email: u.email, state: strip(u), updated_at: new Date().toISOString() });
+      const sending = unsent();
+      const { error } = await client.from("profiles").upsert({ id: session.user.id, email: u.email, state: strip(u), updated_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+      const now = unsent();
+      if (now && now.email === u.email && sending && now.id === sending.id) PP.write(UNSENT, null);
     }
-    PP.saveUser = u => { localSave(u); clearTimeout(pushTimer); pushTimer = setTimeout(() => pushNow(u).catch(console.error), 400); };
+    PP.saveUser = u => { localSave(u); PP.write(UNSENT, { email: u.email, id: Math.random() }); clearTimeout(pushTimer); pushTimer = setTimeout(() => pushNow(u).catch(console.error), 400); };
+    const waiting = PP.currentUser();
+    if (waiting && isUnsent(waiting.email)) pushNow(waiting).catch(console.error);
     PP.signUp = async data => {
       const client = await sb();
       const email = data.email.trim().toLowerCase();
@@ -65,7 +75,7 @@
       }
       const { data: prof } = await client.from("profiles").select("state").eq("id", res.user.id).maybeSingle();
       const all = PP.allUsers();
-      let u = prof && prof.state && prof.state.email ? prof.state : all[email];
+      let u = prof && prof.state && prof.state.email && !(isUnsent(email) && all[email]) ? prof.state : all[email];
       if (!u) { // first sign-in after confirming the email on another device
         await localSignUp({ email, password, name: (res.user.user_metadata || {}).name || email.split("@")[0], role: (res.user.user_metadata || {}).role || "learner" });
         u = PP.allUsers()[email];
@@ -94,7 +104,7 @@
       if (error) throw new Error(error.message);
       return data.user;
     };
-    PP.signOut = async () => { try { const c = await sb(); await c.auth.signOut(); } catch (e) { /* ignore */ } localSignOut(); };
+    PP.signOut = async () => { const u = PP.currentUser(); if (u && isUnsent(u.email)) await pushNow(u).catch(console.error); try { const c = await sb(); await c.auth.signOut(); } catch (e) { /* ignore */ } localSignOut(); };
     PP.deleteAccount = async u => { await callFn("delete-account"); localDelete(u); };
   }
 

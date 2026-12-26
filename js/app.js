@@ -240,7 +240,7 @@
     if (foot) {
       foot.className = "site";
       foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612261700" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612261700" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="https://www.linkedin.com/company/provenpath-india/" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 

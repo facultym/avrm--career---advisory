@@ -149,6 +149,11 @@ details.faq summary { cursor: pointer; font-weight: 600; }
 details.faq p { margin: 8px 0 0; color: var(--muted); }
 .founder { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; }
 .founder img.photo { width: 220px; height: 220px; object-fit: cover; object-position: top; border-radius: 14px; }
+/* The logo in running text, in place of the word ProvenPath (js/app.js, logoWords). Sized by the text around it. */
+.pp-word { white-space: nowrap; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--navy); }
+.pp-word::before { content: ""; display: inline-block; width: .86em; height: 1.1em; margin-right: .2em; vertical-align: -.14em; background: url(../assets/provenpath-mark.png) center / contain no-repeat; }
+.pp-word b { font-weight: 700; color: #b97f10; }
+.chip-word { background: #fff; border-radius: .35em; padding: .08em .34em .1em .28em; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-brand img { height: 34px; }
 .footer-brand img.pp-logo { height: 76px; }

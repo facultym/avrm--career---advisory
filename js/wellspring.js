@@ -98,7 +98,7 @@
       <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job, follow a study guide, and write to a mentor when you are stuck. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
-      <figure class="crew"><img src="assets/students/library.jpg?v=202612261400" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
+      <figure class="crew"><img src="assets/students/library.jpg?v=202612261700" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
     </div></section>
     <div class="wrap hd-answer hidden" id="answer" aria-live="polite"></div>
     <section class="section" style="padding-top:36px"><div class="wrap">

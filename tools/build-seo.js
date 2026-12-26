@@ -25,7 +25,8 @@ const organization = {
   description: "A career-development programme for MBA students and early-career professionals in India: a free career-fit assessment, The Wellspring study service, courses and job preparation.",
   parentOrganization: { "@type": "Organization", name: "AVRM Career Advisory" }, founder: { "@id": PERSON },
   email: "handhold@provenpath.co.in", telephone: "+91-98860-40649",
-  address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN"
+  address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN",
+  sameAs: ["https://www.linkedin.com/company/provenpath-india/"]
 };
 const person = {
   "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", sameAs: ["https://www.linkedin.com/in/dr-mahadev"], jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },

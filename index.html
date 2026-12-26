@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612260630">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612260630">
   <link rel="stylesheet" href="css/style.css?v=202612260630">
+  <link rel="stylesheet" href="css/home.css?v=202612260700">
   <!-- seo:start (written by tools/build-seo.js) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ProvenPath">
@@ -32,15 +33,10 @@
       <div>
         <div class="eyebrow" style="color:var(--gold-light)">Your steps. Your future.</div>
         <h1>Discover your career.<br>Etch the path to your dream start.</h1>
-        <p class="lead">A free career-fit assessment, a plan built around you, and proof of skill employers can check. Now with <a href="wellspring.html" style="color:var(--gold-light)">The Wellspring</a>, our study service for every role. Free during beta.</p>
+        <p class="lead">Not sure where you fit? Let's find out. Take a free career-fit assessment, get a plan built around you, and earn proof of skill that employers can check. Now with <a href="wellspring.html" style="color:var(--gold-light)">The Wellspring</a>, our study service for every role. Free during beta.</p>
         <div class="row">
           <a class="btn accent lg" href="assessment.html">Start free assessment</a>
-          <a class="btn lg" href="#how">How it works</a>
-        </div>
-        <div class="hero-stats">
-          <div><b id="n-areas"><!--pre-->7<!--/pre--></b><span>career areas</span></div>
-          <div><b id="n-roles"><!--pre-->57<!--/pre--></b><span>roles</span></div>
-          <div><b>20</b><span>minutes to your fit report</span></div>
+          <a class="try-link" href="#try">Try one quick question</a>
         </div>
       </div>
       <figure class="portrait">
@@ -50,19 +46,51 @@
     </div>
   </section>
 
+  <section class="try" id="try">
+    <canvas id="trail" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div id="ask">
+        <h2 id="ask-title" tabindex="-1">Which would you enjoy most?</h2>
+        <p>One tap. Go with your first instinct.</p>
+        <div class="picks" role="group" aria-labelledby="ask-title">
+          <button class="pick" type="button" data-areas="sales marketing" data-say="You like winning people over.">Closing a deal</button>
+          <button class="pick" type="button" data-areas="analytics finance" data-say="You like working things out.">Solving a puzzle</button>
+          <button class="pick" type="button" data-areas="marketing digital" data-say="You like making things people notice.">Making an ad everyone talks about</button>
+          <button class="pick" type="button" data-areas="hr sales" data-say="You like helping people do well.">Helping someone do their best</button>
+          <button class="pick" type="button" data-areas="operations analytics" data-say="You like making things run better.">Turning a messy day into a smooth one</button>
+          <button class="pick" type="button" data-areas="finance analytics" data-say="You like following the money.">Finding out where the money went</button>
+        </div>
+      </div>
+      <div id="reply" hidden>
+        <h2 id="reply-title" tabindex="-1" data-plain></h2>
+        <p>There is plenty of work like that in these areas:</p>
+        <div class="places" id="places"></div>
+        <p>One tap can't choose a career, but it's a good first step. The free assessment looks at the whole of you, in about 20 minutes.</p>
+        <div class="row">
+          <a class="btn accent lg" href="assessment.html">Keep going</a>
+          <button class="again" id="again" type="button">Pick another</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="how">
     <div class="wrap center">
-      <div class="eyebrow">How it works</div>
-      <h2>Five steps to your first job</h2>
-      <div class="steps" id="steps"><!--pre--><div class="step"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></div><h3>Discover Yourself</h3><p>Free 20-minute fit assessment</p></div><div class="step"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span>2</span></div><h3>Choose Your Target Job</h3><p>Everything after this builds towards it</p></div><div class="step"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path><path d="M8 15h3"></path></svg><span>3</span></div><h3>Plan</h3><p>A week-by-week plan for that job</p></div><div class="step"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>4</span></div><h3>Learn</h3><p>Short avatar lessons and quizzes</p></div><div class="step"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>5</span></div><h3>Get Hired</h3><p>Certificate, resume and job matches</p></div><!--/pre--></div>
+      <h2>From “not sure” to your first job</h2>
+      <p class="sub">Five steps. You only have to think about the next one.</p>
+      <div class="path" id="path">
+        <svg class="line" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
+        <svg class="line walked" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
+        <div class="steps" id="steps"><!--pre--><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></div><h3>Discover Yourself</h3><p>See what you enjoy and what you're good at. It takes about 20 minutes</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span>2</span></div><h3>Choose Your Target Job</h3><p>Pick one job to aim for. You can change your mind</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path><path d="M8 15h3"></path></svg><span>3</span></div><h3>Plan</h3><p>Get a week-by-week plan that fits the time you have</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>4</span></div><h3>Learn</h3><p>Take short lessons, with a quiz to check yourself</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>5</span></div><h3>Get Hired</h3><p>Apply with a certificate and a resume that show what you can do</p></div><!--/pre--></div>
+      </div>
     </div>
   </section>
 
   <section class="section alt" id="tracks">
     <div class="wrap center">
-      <div class="eyebrow">Career areas</div>
-      <h2>Pick your path</h2>
-      <div class="domain-tiles" id="track-list"><!--pre--><a class="domain-tile" href="career-sales.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg></div><div><b>Sales</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-marketing.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M16 8a5 5 0 0 1 0 8"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg></div><div><b>Marketing</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-digital.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path><path d="M7 13l3-3 2 2 4-4"></path></svg></div><div><b>Digital Marketing</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-finance.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div><div><b>Finance</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-hr.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.5A5 5 0 0 1 21 19"></path></svg></div><div><b>Human Resources</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-operations.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></div><div><b>Operations and Supply Chain</b><small>Explore roles →</small></div></a><a class="domain-tile" href="career-analytics.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div><div><b>Business Analytics</b><small>Explore roles →</small></div></a><!--/pre--></div>
+      <h2>Which of these sounds like you?</h2>
+      <p class="sub"><span id="n-areas"><!--pre-->7<!--/pre--></span> career areas and <span id="n-roles"><!--pre-->57<!--/pre--></span> roles to explore.</p>
+      <div class="domain-tiles" id="track-list"><!--pre--><a class="domain-tile" data-area="sales" href="career-sales.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg></div><div><b>Sales</b><small>You like meeting people and winning them over</small></div></a><a class="domain-tile" data-area="marketing" href="career-marketing.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M16 8a5 5 0 0 1 0 8"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg></div><div><b>Marketing</b><small>You wonder why people buy what they buy</small></div></a><a class="domain-tile" data-area="digital" href="career-digital.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path><path d="M7 13l3-3 2 2 4-4"></path></svg></div><div><b>Digital Marketing</b><small>You notice what makes people stop and click</small></div></a><a class="domain-tile" data-area="finance" href="career-finance.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div><div><b>Finance</b><small>You want to know what the numbers really say</small></div></a><a class="domain-tile" data-area="hr" href="career-hr.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.5A5 5 0 0 1 21 19"></path></svg></div><div><b>Human Resources</b><small>People come to you to talk things through</small></div></a><a class="domain-tile" data-area="operations" href="career-operations.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></div><div><b>Operations and Supply Chain</b><small>You like things to run smoothly and on time</small></div></a><a class="domain-tile" data-area="analytics" href="career-analytics.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div><div><b>Business Analytics</b><small>You look for the pattern behind a problem</small></div></a><a class="domain-tile unsure" href="assessment.html"><div><b>A bit of everything? Or none of them?</b><small>That's fine. The free assessment will help you see where you fit.</small></div></a><!--/pre--></div>
     </div>
   </section>
 
@@ -112,7 +140,7 @@
 
   <section class="cta-band">
     <div class="wrap center">
-      <h2>Ready to find where you fit?</h2>
+      <h2>Not sure where you fit? Let's find out.</h2>
       <a class="btn accent lg" href="assessment.html">Start free assessment</a>
       <p class="cta-links">No sign-up needed to start. Free during beta.</p>
     </div>
@@ -125,16 +153,7 @@
   <script src="js/config.js?v=202612260630"></script>
   <script src="js/app.js?v=202612260630"></script>
   <script src="js/cloud.js?v=202612260630"></script>
-  <script>
-    PP.renderChrome("index");
-    PP.renderTestimonials(PP.$("#testimonial-list"));
-    const svg = PP.icon;
-    const STEPS = [["assess", "Discover yourself", "Free 20-minute fit assessment"], ["target", "Choose your target job", "Everything after this builds towards it"], ["plan", "Plan", "A week-by-week plan for that job"], ["learn", "Learn", "Short avatar lessons and quizzes"], ["hired", "Get hired", "Certificate, resume and job matches"]];
-    PP.$("#steps").innerHTML = STEPS.map(([k, t, d], i) => `<div class="step"><div class="step-icon">${svg(k)}<span>${i + 1}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
-    PP.$("#n-areas").textContent = PP.D.DOMAINS.length; PP.$("#n-roles").textContent = PP.D.PATHS.length;
-    PP.$("#track-list").innerHTML = PP.D.DOMAINS.map(dm => {
-      return `<a class="domain-tile" href="career-${dm.id}.html"><div class="tile-icon">${svg(dm.id)}</div><div><b>${PP.esc(dm.title)}</b><small>Explore roles →</small></div></a>`;
-    }).join("");
-  </script>
+  <script src="js/scene.js?v=202612260700"></script>
+  <script src="js/home.js?v=202612260700"></script>
 </body>
 </html>

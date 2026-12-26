@@ -1,0 +1,84 @@
+/* ProvenPath — home page. Shares its lettering and its trail with the assessment, so the two feel like one walk. */
+@font-face { font-family: Gabarito; font-weight: 400 900; font-display: swap; src: url(../assets/fonts/gabarito-latin.woff2) format("woff2"); }
+:root { --display: Gabarito, "Trebuchet MS", system-ui, sans-serif; --cream: #fbf4df; --lamp: #e8b547; --out: cubic-bezier(.2, .8, .2, 1); }
+section[id] { scroll-margin-top: 60px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+h1, h2, .step h3, .domain-tile b { font-family: var(--display); text-wrap: balance; }
+main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; }
+.hero-v2 h1 { line-height: 1.06; }
+.hero-v2 { padding: 56px 0 64px; }
+.hero-v2 .try-link { color: #fff; font-weight: 600; text-underline-offset: 4px; padding: 14px 0; margin: 12px 0 0 8px; }
+
+/* One quick question, asked on the trail. The walker moves on and the sun comes up when it is answered. */
+.try { position: relative; overflow: hidden; background: #0a241a; color: var(--cream); }
+.try canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.try::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(6, 26, 18, .82), rgba(6, 26, 18, .6) 55%, transparent 78%); }
+.try .wrap { position: relative; z-index: 2; padding-top: 52px; padding-bottom: 150px; }
+.try h2 { color: #fff; font-size: clamp(1.9rem, 5vw, 2.9rem); margin-bottom: 6px; }
+.try h2:focus { outline: 0; }
+.try p { font-size: 1.1rem; max-width: 34em; margin-bottom: 20px; }
+.try #ask, .try #reply { max-width: 720px; min-height: 250px; }
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pick { font: 600 1.08rem/1.25 var(--display); text-align: left; min-height: 64px; padding: 12px 18px; border: 0; border-radius: 16px; background: var(--cream); color: var(--navy); cursor: pointer; transition: transform .2s var(--out), background .2s; }
+.pick:hover { background: #fff; transform: translateY(-3px); }
+.pick:active, .pick.on { transform: scale(.97); background: var(--lamp); color: #221700; }
+.try :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+.try #reply { animation: arrive .5s var(--out); }
+.try .places { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.try .places a { color: #fff; border: 1.5px solid var(--lamp); border-radius: 99px; padding: 9px 18px; font-weight: 600; text-decoration: none; background: rgba(6, 26, 18, .5); }
+.try .places a:hover { background: var(--lamp); color: #221700; }
+.try .row { gap: 8px 20px; }
+.try .again { font: inherit; background: none; border: 0; color: #fff; text-decoration: underline; text-underline-offset: 4px; min-height: 48px; cursor: pointer; }
+@keyframes arrive { from { opacity: 0; transform: translateX(36px); } }
+
+/* Five steps along a path that draws itself as the page scrolls. --go runs from 0 to 1; without script it is complete. */
+.path { --go: 1; position: relative; margin-top: 36px; }
+.path .line { position: absolute; left: 0; top: 0; width: 100%; height: 160px; fill: none; stroke-linecap: round; }
+.path .line path { vector-effect: non-scaling-stroke; stroke: #d9c48f; stroke-width: 2.5; stroke-dasharray: 1 9; }
+.path .line.walked { clip-path: inset(0 calc(100% - var(--go) * 100%) 0 0); }
+.path .line.walked path { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.path .steps { margin-top: 0; }
+.path .steps::before { display: none; }
+.path .step:nth-child(even) { padding-top: 52px; }
+.path .step-icon { transition: background .5s, transform .5s var(--out); }
+.path .step.ahead .step-icon { background: #7d9488; transform: scale(.86); }
+.path .step.ahead .step-icon span { background: #7d9488; }
+.path .step-icon span { transition: background .5s; }
+
+/* Career areas answer to a touch, and remember what was picked in the question above. */
+.sub { color: var(--muted); font-size: 1.05rem; }
+.domain-tile small { font-size: .95rem; line-height: 1.35; }
+.tile-icon { transition: background .25s, color .25s; }
+.domain-tile:is(:hover, :focus-visible, :active) .tile-icon { background: var(--accent); color: #fff; }
+.domain-tile:is(:hover, :focus-visible, :active) .tile-icon svg { animation: nod .5s var(--out); }
+.domain-tile:active { transform: scale(.98); }
+.domain-tile.yours { border-color: var(--accent); background: var(--accent-soft); }
+.domain-tile.yours .tile-icon { background: var(--accent); color: #fff; }
+.domain-tile.unsure { grid-column: span 2; background: var(--navy); border-color: var(--navy); }
+.domain-tile.unsure b { color: #fff; }
+.domain-tile.unsure small { color: var(--on-dark-muted); }
+@keyframes nod { 30% { transform: rotate(-12deg) scale(1.12); } 65% { transform: rotate(9deg) scale(1.08); } }
+
+@media (max-width: 800px) {
+  .hero-v2 { padding: 40px 0 48px; }
+  .hero-v2 .try-link { margin: 0; }
+  .try::before { background: linear-gradient(rgba(6, 26, 18, .8), rgba(6, 26, 18, .62) 62%, transparent 86%); }
+  .try .wrap { padding-top: 40px; padding-bottom: 215px; }
+  .try #ask, .try #reply { min-height: 330px; }
+  .picks { gap: 10px; }
+  .pick { font-size: 1rem; min-height: 72px; padding: 10px 14px; }
+  .path { text-align: left; }
+  .path .line { display: none; }
+  .path::before, .path::after { content: ""; position: absolute; left: 31px; top: 32px; bottom: 60px; width: 0; border-left: 3px dotted #d9c48f; }
+  .path::after { border-left: 4px solid var(--accent); transform: scaleY(var(--go)); transform-origin: top; }
+  .path .steps { grid-template-columns: 1fr; row-gap: 26px; }
+  .path .step, .path .step:nth-child(even), .path .step:last-child { display: grid; grid-template-columns: 64px 1fr; column-gap: 18px; grid-column: auto; padding: 0; }
+  .path .step-icon { width: 64px; height: 64px; margin: 0; grid-row: span 2; }
+  .path .step-icon svg { width: 28px; height: 28px; }
+  .path .step h3 { align-self: end; }
+  .path .step p { margin: 0; max-width: none; }
+  .domain-tiles { grid-template-columns: 1fr; gap: 12px; }
+  .domain-tile { flex-direction: row; text-align: left; padding: 16px; gap: 14px; }
+  .domain-tile.unsure { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .try *, .path *, .domain-tile, .domain-tile * { animation: none !important; transition: none !important; } }

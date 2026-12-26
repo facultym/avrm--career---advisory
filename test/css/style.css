@@ -149,15 +149,22 @@ details.faq summary { cursor: pointer; font-weight: 600; }
 details.faq p { margin: 8px 0 0; color: var(--muted); }
 .founder { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; }
 .founder img.photo { width: 220px; height: 220px; object-fit: cover; object-position: top; border-radius: 14px; }
+/* The logo in running text, in place of the word ProvenPath (js/app.js, logoWords). Sized by the text around it. */
+.pp-word { white-space: nowrap; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--navy); }
+.pp-word::before { content: ""; display: inline-block; width: .86em; height: 1.1em; margin-right: .2em; vertical-align: -.14em; background: url(../assets/provenpath-mark.png) center / contain no-repeat; }
+.pp-word b { font-weight: 700; color: #b97f10; }
+.chip-word { background: #fff; border-radius: .35em; padding: .08em .34em .1em .28em; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-brand img { height: 34px; }
 .footer-brand img.pp-logo { height: 76px; }
 
 /* Testimonials */
 .testimonials { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.testimonials > .testimonial:only-child { grid-column: 1 / -1; max-width: 640px; }
 .testimonial { margin: 0; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent); }
 .testimonial blockquote { margin: 0 0 16px; font-size: 1.02rem; line-height: 1.6; }
 .testimonial figcaption { display: flex; gap: 12px; align-items: center; font-size: .9rem; }
+.testimonial figcaption .btn { margin-top: 10px; color: var(--navy); border-color: var(--navy-2); }
 .testimonial figcaption img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .testimonial-empty { margin-top: 16px; border: 2px dashed #d9dee5; box-shadow: none; max-width: 760px; }
 
@@ -446,3 +453,55 @@ body[data-domain] main { padding: 0; margin: 0; }
 /* Same gold as the "Take the free career-fit assessment" button. */
 .role-card .job-btn { background: var(--accent); border-color: var(--accent); color: #000; }
 .role-card .job-btn:hover, .role-card .job-btn:focus-visible { background: #b97f10; border-color: #b97f10; color: #000; }
+
+/* About: philosophy of learning */
+.philosophy { background: var(--navy); color: #fff; }
+.philosophy .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
+.philosophy figure { margin: 0; }
+.philosophy figcaption { margin-top: 8px; font-size: .9rem; color: var(--on-dark-muted); }
+.philosophy img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.philosophy .eyebrow { color: var(--gold-light); }
+.philosophy h2 { color: #fff; font-size: 2.3rem; margin-bottom: 18px; }
+.philosophy .values { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.philosophy .values span { border: 1.5px solid var(--gold-light); border-radius: 99px; padding: 6px 18px; font-size: 1.1rem; font-weight: 600; }
+.philosophy ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; font-size: 1.15rem; }
+.philosophy li::before { content: "✓"; color: var(--gold-light); font-weight: 700; margin-right: 10px; }
+.philosophy blockquote { margin: 0; font-size: 1.05rem; color: var(--on-dark-muted); }
+.philosophy cite { display: block; font-style: normal; font-size: .9rem; margin-top: 4px; }
+@media (max-width: 860px) {
+  .philosophy .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .philosophy h2 { font-size: 1.9rem; }
+}
+
+/* ---------- The Wellspring: emblem, and its section on the home page ---------- */
+.hd-spring { width: 68px; height: 68px; flex: none; fill: none; stroke: var(--gold-light); stroke-width: 2.5; }
+.hd-spring .drop { fill: var(--gold-light); stroke: none; }
+.hd-spring .r2 { opacity: .65; }
+.hd-spring .r3 { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .hd-spring ellipse { animation: hd-ripple 4s ease-in-out infinite; }
+  .hd-spring .r2 { animation-delay: .4s; }
+  .hd-spring .r3 { animation-delay: .8s; }
+}
+@keyframes hd-ripple { 50% { opacity: 1; } }
+.service { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%); color: #fff; }
+.service .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.service .eyebrow { color: var(--gold-light); }
+.service h2 { color: #fff; font-size: 2.1rem; margin: 0; }
+.service-name { display: flex; align-items: center; gap: 16px; margin: 6px 0 14px; }
+.service p { color: var(--on-dark-muted); font-size: 1.08rem; margin: 0 0 20px; }
+.service-list { list-style: none; margin: 0; padding: 0; }
+.service-list li { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .18); color: var(--on-dark-muted); }
+.service-list li:first-child { border-top: 0; }
+.service-list b { display: block; color: #fff; font-size: 1.1rem; margin-bottom: 2px; }
+@media (max-width: 760px) { .service .wrap { grid-template-columns: 1fr; gap: 20px; } .service h2 { font-size: 1.8rem; } }
+
+/* ---------- Photos of students (assets/students, sources in docs/PHOTOS.md) ----------
+   .crew-stand: a green band with a photo beside its text. .crew-head: a page heading with a photo beside it. */
+.crew { margin: 0; position: relative; }
+.crew img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 14px 36px rgba(6, 26, 18, .28); }
+.crew-stand .wrap, .crew-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.crew-head { text-align: left; margin-bottom: 32px; }
+@media (max-width: 800px) {
+  .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

@@ -24,15 +24,15 @@ window.PP_CONFIG = {
     // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.
     // Invoices use the rate saved on invoices.html, so keep the two the same.
     gst: { rate: 18, mode: "added" },     // Dr, 26 Dec: GST is added on top of ₹499
-    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 58882 / 471882 paise, GST included): keep the prices below the same.
+    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 58882 / 589882 paise, GST included): keep the prices below the same.
     // With mode "subscription" a Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
         features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },
       { id: "monthly", name: "Monthly", price: 499, period: "month", blurb: "Learn at your own pace.",
         features: ["Everything in Free", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "No automatic renewal"] },
-      { id: "annual", name: "Yearly", price: 3999, period: "year", blurb: "Best value for placement season.", badge: "Save about 33%",
-        features: ["Everything in Monthly", "12 months for the price of 8"] }
+      { id: "annual", name: "Yearly", price: 4999, period: "year", blurb: "Best value for placement season.", badge: "Save about 17%",
+        features: ["Everything in Monthly", "12 months for about the price of 10"] }
     ]
   },
   pdfjsUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",

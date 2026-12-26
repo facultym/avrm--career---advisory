@@ -28,7 +28,7 @@ const organization = {
   address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN"
 };
 const person = {
-  "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },
+  "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", sameAs: ["https://www.linkedin.com/in/dr-mahadev"], jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },
   image: SITE + "assets/dr-avr-mahadev.jpg", url: SITE + "about.html", knowsLanguage: ["en", "hi", "kn", "ta", "te"],
   knowsAbout: ["Sales", "Marketing", "Career development", "MBA placements", "Psychometric career profiling"]
 };

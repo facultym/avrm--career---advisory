@@ -81,10 +81,11 @@
     </div>
   </div></section>
 
-  <section class="cta-band"><div class="wrap center">
+  <section class="cta-band crew-stand"><div class="wrap"><div>
     <h2>Which job are you preparing for?</h2>
     <a class="btn accent lg" href="wellspring.html">Find its study guide</a>
-    <p class="cta-links">Not sure yet? <a href="assessment.html" style="color:var(--gold-light)">Take the free career-fit assessment</a>.</p>
+    <p class="cta-links">Not sure yet? <a href="assessment.html" style="color:var(--gold-light)">Take the free career-fit assessment</a>.</p></div>
+    <img class="crew" src="assets/students/ready.svg?v=202612261000" alt="Illustration: cheerful students, one holding a book, ready for their interviews" width="708" height="440">
   </div></section>`;
   PP.renderChrome("wellspring");
 })();

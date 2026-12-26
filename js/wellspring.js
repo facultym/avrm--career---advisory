@@ -92,12 +92,13 @@
   function home() {
     const u = PP.currentUser(), mine = u && u.chosenPath && roleOf(u.chosenPath);
     app.innerHTML = `
-    <section class="hero hd-hero"><div class="wrap">
+    <section class="hero hd-hero crew-stand"><div class="wrap"><div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
       <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job, follow a study guide, and write to a mentor when you are stuck. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
-      <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
+      <img class="crew" src="assets/students/aha.svg?v=202612261000" alt="Illustration: students reading and listening, and one who has just found the answer" width="708" height="440">
     </div></section>
     <div class="wrap hd-answer hidden" id="answer" aria-live="polite"></div>
     <section class="section" style="padding-top:36px"><div class="wrap">

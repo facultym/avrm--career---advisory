@@ -29,6 +29,10 @@
 #hud::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(rgba(6, 26, 18, .78), rgba(6, 26, 18, .55) 60%, transparent); }
 #tease { color: #ffdc8e; }
 
+/* Encouragement, spoken by the walker. */
+#cheer { position: absolute; width: max-content; text-wrap: balance; z-index: 2; margin: 0; padding: 7px 13px 8px; border-radius: 14px 14px 14px 3px; background: var(--cream); color: var(--navy); font: 700 1rem/1.2 var(--display); pointer-events: none; opacity: 0; transform: translateY(-100%) scale(.7); transform-origin: 0 100%; transition: opacity .25s, transform .4s var(--out); }
+#cheer.on { opacity: 1; transform: translateY(-100%); }
+
 /* ---------- the question sheet ---------- */
 #sheet { position: absolute; inset: var(--top) 0 0; padding: 0; background: var(--sheet); color: var(--ink); border-radius: 26px 26px 0 0; overflow: hidden auto; overscroll-behavior: contain; box-shadow: 0 -10px 40px rgba(4, 17, 12, .35); transition: transform .7s var(--out), top .5s var(--out), visibility .7s; }
 #stage:not([data-mode=ask]) #sheet { transform: translateY(105%); visibility: hidden; }
@@ -142,6 +146,12 @@
 #view details p { font-size: .92rem; }
 #view .start:has(details[open]) { background: #071d15; border-radius: 18px; padding: 16px; }
 
+a.go { display: grid; place-items: center; text-align: center; text-decoration: none; }
+a.plain { display: grid; place-items: center; }
+.areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.areas span { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 12px; background: var(--cream); color: var(--navy); font: 700 1.02rem var(--display); }
+.areas svg { width: 22px; height: 22px; fill: none; stroke: #a06f0c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- computers: landscape on the left, question on the right ---------- */
 @media (min-width: 900px) {
   #sheet, #stage.tall #sheet { inset: 0 0 0 40%; border-radius: 34px 0 0 34px; }
@@ -156,6 +166,7 @@
   #hud { right: 60%; padding: 26px 24px 0; }
   #view { padding-top: 13vh; padding-bottom: 5vh; }
   #view .onward { grid-template-columns: 1fr auto; align-items: center; gap: 10px 24px; }
+  #view .glimpse { grid-template-columns: 1fr; justify-items: start; }
   #view .start { grid-template-columns: 1fr; justify-items: start; }
   #view ul { grid-column: 1 / -1; }
   .opts .opt:hover { border-color: var(--navy); }

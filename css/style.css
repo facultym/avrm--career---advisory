@@ -155,9 +155,11 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 
 /* Testimonials */
 .testimonials { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.testimonials > .testimonial:only-child { grid-column: 1 / -1; max-width: 640px; }
 .testimonial { margin: 0; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent); }
 .testimonial blockquote { margin: 0 0 16px; font-size: 1.02rem; line-height: 1.6; }
 .testimonial figcaption { display: flex; gap: 12px; align-items: center; font-size: .9rem; }
+.testimonial figcaption .btn { margin-top: 10px; color: var(--navy); border-color: var(--navy-2); }
 .testimonial figcaption img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .testimonial-empty { margin-top: 16px; border: 2px dashed #d9dee5; box-shadow: none; max-width: 760px; }
 
@@ -465,3 +467,26 @@ body[data-domain] main { padding: 0; margin: 0; }
   .philosophy .wrap { grid-template-columns: 1fr; gap: 28px; }
   .philosophy h2 { font-size: 1.9rem; }
 }
+
+/* ---------- The Wellspring: emblem, and its section on the home page ---------- */
+.hd-spring { width: 68px; height: 68px; flex: none; fill: none; stroke: var(--gold-light); stroke-width: 2.5; }
+.hd-spring .drop { fill: var(--gold-light); stroke: none; }
+.hd-spring .r2 { opacity: .65; }
+.hd-spring .r3 { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .hd-spring ellipse { animation: hd-ripple 4s ease-in-out infinite; }
+  .hd-spring .r2 { animation-delay: .4s; }
+  .hd-spring .r3 { animation-delay: .8s; }
+}
+@keyframes hd-ripple { 50% { opacity: 1; } }
+.service { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%); color: #fff; }
+.service .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.service .eyebrow { color: var(--gold-light); }
+.service h2 { color: #fff; font-size: 2.1rem; margin: 0; }
+.service-name { display: flex; align-items: center; gap: 16px; margin: 6px 0 14px; }
+.service p { color: var(--on-dark-muted); font-size: 1.08rem; margin: 0 0 20px; }
+.service-list { list-style: none; margin: 0; padding: 0; }
+.service-list li { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .18); color: var(--on-dark-muted); }
+.service-list li:first-child { border-top: 0; }
+.service-list b { display: block; color: #fff; font-size: 1.1rem; margin-bottom: 2px; }
+@media (max-width: 760px) { .service .wrap { grid-template-columns: 1fr; gap: 20px; } .service h2 { font-size: 1.8rem; } }

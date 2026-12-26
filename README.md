@@ -32,6 +32,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | 8 | `certificate.html?id=…` | Module and course certificates, checked against the learner's course records; anyone can verify by ID |
 | 9 | `resume.html` | Resume that updates itself from course records, every field editable, live readiness, Download PDF (print) |
 | 10 | `jobs.html` | Jobs ranked 60% skills, 25% path, 15% location, with the matched job pinned; **Close a skill gap**; resume tailoring with before and after for each change; apply; tracker (Saved, Applied, Interview, Offer) |
+| — | `wellspring.html` | The Wellspring (study service): ask about a term, topic or job, or open a study guide for any role, with outside material to read, watch and hear. See [docs/WELLSPRING.md](docs/WELLSPRING.md) |
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
 | — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
@@ -52,15 +53,15 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 
 ## Adding student testimonials
 
-The home and About pages have a testimonials section. Until it has entries, it shows an invitation for past students to send their story. To add one, edit `TESTIMONIALS` in `js/data.js`:
+The home and About pages have a testimonials section. It stays hidden while there are no entries. To add one, edit `TESTIMONIALS` in `js/data.js`, then run `node tools/build-seo.js`:
 
 ```js
 const TESTIMONIALS = [
-  { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their own words…", photo: "assets/testimonials/full-name.jpg" }
+  { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their own words…", linkedin: "https://www.linkedin.com/in/full-name", photo: "assets/testimonials/full-name.jpg" }
 ];
 ```
 
-Use only real quotes, with each student's written permission (and separate permission for a photo). `photo` is optional.
+Use only real quotes, with each student's written permission (and separate permission for a photo). `linkedin` and `photo` are optional.
 
 ## Hosting at provenpath.co.in
 

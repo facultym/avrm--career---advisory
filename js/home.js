@@ -4,14 +4,22 @@ const $ = PP.$, $$ = PP.$$, esc = PP.esc, D = PP.D;
 PP.renderChrome("index");
 PP.renderTestimonials($("#testimonial-list"));
 
+// Each step: icon, name, what it means for the student, a small example, and where to go next.
+const list = (items, right = -1) => items.map((t, n) => `<i style="--n:${n}"${n === right ? ' class="right"' : ""}>${t}</i>`).join("");
 const STEPS = [
-  ["assess", "Discover yourself", "See what you enjoy and what you're good at. It takes about 20 minutes"],
-  ["target", "Choose your target job", "Pick one job to aim for. You can change your mind"],
-  ["plan", "Plan", "Get a week-by-week plan that fits the time you have"],
-  ["learn", "Learn", "Take short lessons, with a quiz to check yourself"],
-  ["hired", "Get hired", "Apply with a certificate and a resume that show what you can do"]
+  ["assess", "Discover yourself", "Answer short questions about what you enjoy, how you think and how you are with people. In about 20 minutes you'll see your strengths in plain words.",
+    `<small>A question from the assessment</small><b>Would you enjoy this? Convince a group to back your idea</b><div class="faces">${list(["", "", "", "", ""], 3)}</div>`, ["assessment.html", "Start now"]],
+  ["target", "Choose your target job", "See how well you fit the jobs in each career area, and why. Then pick one to aim for. You can always change your mind.",
+    `<small>For example</small><b>Jobs in Sales</b>${list(["Sales / BD Executive", "Key Account Manager", "Pre-Sales Consultant"], 0)}`, ["#tracks", "See the career areas"]],
+  ["plan", "Plan", "Tell us how many hours you have in a week and when you want to be ready. You get a plan that says what to do each week.",
+    `<small>For example</small><b>Your first two weeks</b>${list(["Week 1: What selling really is", "Week 1: Why people buy", "Week 2: The art of persuasion"])}`],
+  ["learn", "Learn", "Take one short lesson at a time, then check yourself with a quiz. If something isn't clear, pause and ask.",
+    `<small>A quiz question</small><b>An objection usually shows:</b>${list(["No interest", "Interest with a concern", "Anger"], 1)}`, ["courses.html", "See the courses"]],
+  ["hired", "Get hired", "Employers make the choice, but you'll walk in ready: with a certificate, a resume that updates as you learn, and jobs matched to your skills.",
+    `<small>What you take with you</small><b>Proof of what you can do</b>${list(["✓ Your certificate", "✓ Your resume", "✓ Jobs that suit your skills"])}`]
 ];
-$("#steps").innerHTML = STEPS.map(([k, t, d], i) => `<div class="step"><div class="step-icon">${PP.icon(k)}<span>${i + 1}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
+$("#steps").innerHTML = STEPS.map(([k, t, d, sample, link], i) => `<div class="step" style="--i:${i}"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-${k}"><span class="step-icon">${PP.icon(k)}<span>${i + 1}</span></span>${t}</button></h3>
+  <div class="callout" id="step-${k}"><div><p>${d}</p>${link ? `<p><a href="${link[0]}">${link[1]}</a></p>` : ""}</div><div class="sample">${sample}</div></div></div>`).join("");
 
 const SOUNDS = {
   sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
@@ -48,17 +56,42 @@ $("#again").onclick = () => {
   $("#ask-title").focus({ preventScroll: true });
 };
 
-// ---------- the path draws itself ----------
+// ---------- the five steps: call-outs, and the path that draws itself ----------
 const path = $("#path"), steps = $$(".step", path);
+const show = (s, on) => { s.classList.toggle("open", on); $(".step-btn", s).setAttribute("aria-expanded", on); };
+const open = s => steps.forEach(x => show(x, x === s));
+steps.forEach(s => {
+  const b = $(".step-btn", s);
+  b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && wide.matches) open(s); });
+  // On a computer one call-out is always open. On a phone each opens and closes by itself, so the tapped step never jumps away.
+  b.addEventListener("click", () => wide.matches ? open(s) : show(s, !s.classList.contains("open")));
+});
+open(steps[0]);
+wide.addEventListener("change", () => { if (wide.matches) open($(".step.open", path) || steps[0]); });
+
+// ---------- The Wellspring: a taste of what it answers, taken from its own library ----------
+const H = window.PP_HELP;
+const DIPS = [["What is ROAS?", "dm_paid", "ROAS"], ["What is a break-even point?", "fin_budget", "Break-even point"], ["What is the STAR method?", "ess_interview", "STAR"], ["What is the bullwhip effect?", "ops_scm", "Bullwhip effect"]];
+$("#n-guides").textContent = Object.keys(H.ROLES).length; $("#n-topics").textContent = Object.keys(H.TOPICS).length;
+$("#dip-asks").innerHTML = DIPS.map(([q]) => `<button type="button">${q}</button>`).join("");
+const asks = $$("#dip-asks button");
+const dip = i => {
+  const [, id, word] = DIPS[i], t = H.TOPICS[id];
+  asks.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  $("#dip-answer").innerHTML = `<div><p>${esc(t.terms.find(([w]) => w === word)[1])}</p>
+    <ul>${[["Read", t.read], ["Watch", t.watch], ["Listen", t.listen]].map(([k, m]) => `<li><b>${k}</b><span>${esc(m.title)}</span></li>`).join("")}</ul>
+    <a href="wellspring.html#topic-${id}">Open this topic</a></div>`;
+};
+asks.forEach((b, i) => b.addEventListener("click", () => dip(i)));
+dip(0);
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let queued = false;
   const draw = () => {
     queued = false;
-    const r = path.getBoundingClientRect(), h = innerHeight;
-    // It starts as the path comes into view, and is complete once all of it can be seen.
-    const go = PP.clamp((h * .85 - r.top) / (wide.matches ? r.height + h * .15 : r.height), 0, 1);
+    // On a computer the path starts as it comes into view and is complete once all five steps can be seen.
+    const go = PP.clamp((innerHeight * .85 - path.getBoundingClientRect().top) / (innerHeight * .15 + 260), 0, 1);
     path.style.setProperty("--go", go);
-    steps.forEach((s, i) => s.classList.toggle("ahead", go < (wide.matches ? i * .2 + .1 : i * .22)));
+    steps.forEach((s, i) => s.classList.toggle("ahead", wide.matches ? go < i * .2 + .1 : s.getBoundingClientRect().top > innerHeight * .75));
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); draw();

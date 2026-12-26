@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612260630">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612260630">
   <link rel="stylesheet" href="css/style.css?v=202612260630">
-  <link rel="stylesheet" href="css/home.css?v=202612260700">
+  <link rel="stylesheet" href="css/home.css?v=202612260900">
   <!-- seo:start (written by tools/build-seo.js) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ProvenPath">
@@ -33,11 +33,12 @@
       <div>
         <div class="eyebrow" style="color:var(--gold-light)">Your steps. Your future.</div>
         <h1>Discover your career.<br>Etch the path to your dream start.</h1>
-        <p class="lead">Not sure where you fit? Let's find out. Take a free career-fit assessment, get a plan built around you, and earn proof of skill that employers can check. Now with <a href="wellspring.html" style="color:var(--gold-light)">The Wellspring</a>, our study service for every role. Free during beta.</p>
+        <p class="lead">Not sure where you fit? Let's find out. Take a free career-fit assessment, get a plan built around you, and earn proof of skill that employers can check. Free during beta.</p>
         <div class="row">
           <a class="btn accent lg" href="assessment.html">Start free assessment</a>
           <a class="try-link" href="#try">Try one quick question</a>
         </div>
+        <a class="spring-pill" href="#wellspring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c5 6.5 7.5 9.8 7.5 13.5a7.5 7.5 0 0 1-15 0C4.5 11.8 7 8.5 12 2z"/></svg><span><b>The Wellspring</b> Our study service for every role</span></a>
       </div>
       <figure class="portrait">
         <img src="assets/dr-avr-mahadev-teaching.jpg?v=202612260630" alt="Dr. AVR Mahadev teaching a class, both hands raised, in front of a green chalkboard" width="1000" height="1000">
@@ -77,11 +78,39 @@
   <section class="section" id="how">
     <div class="wrap center">
       <h2>From “not sure” to your first job</h2>
-      <p class="sub">Five steps. You only have to think about the next one.</p>
+      <p class="sub">Five steps. Choose one to see what it means for you.</p>
       <div class="path" id="path">
         <svg class="line" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
         <svg class="line walked" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
-        <div class="steps" id="steps"><!--pre--><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></div><h3>Discover Yourself</h3><p>See what you enjoy and what you're good at. It takes about 20 minutes</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span>2</span></div><h3>Choose Your Target Job</h3><p>Pick one job to aim for. You can change your mind</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path><path d="M8 15h3"></path></svg><span>3</span></div><h3>Plan</h3><p>Get a week-by-week plan that fits the time you have</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>4</span></div><h3>Learn</h3><p>Take short lessons, with a quiz to check yourself</p></div><div class="step ahead"><div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>5</span></div><h3>Get Hired</h3><p>Apply with a certificate and a resume that show what you can do</p></div><!--/pre--></div>
+        <div class="steps" id="steps"><!--pre--><div class="step open ahead" style="--i:0"><h3><button class="step-btn" type="button" aria-expanded="true" aria-controls="step-assess"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></span>Discover Yourself</button></h3>
+  <div class="callout" id="step-assess"><div><p>Answer short questions about what you enjoy, how you think and how you are with people. In about 20 minutes you'll see your strengths in plain words.</p><p><a href="assessment.html">Start now</a></p></div><div class="sample"><small>A question from the assessment</small><b>Would you enjoy this? Convince a group to back your idea</b><div class="faces"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3" class="right"></i><i style="--n:4"></i></div></div></div></div><div class="step ahead" style="--i:1"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-target"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span>2</span></span>Choose Your Target Job</button></h3>
+  <div class="callout" id="step-target"><div><p>See how well you fit the jobs in each career area, and why. Then pick one to aim for. You can always change your mind.</p><p><a href="#tracks">See the career areas</a></p></div><div class="sample"><small>For example</small><b>Jobs in Sales</b><i style="--n:0" class="right">Sales / BD Executive</i><i style="--n:1">Key Account Manager</i><i style="--n:2">Pre-Sales Consultant</i></div></div></div><div class="step ahead" style="--i:2"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-plan"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path><path d="M8 15h3"></path></svg><span>3</span></span>Plan</button></h3>
+  <div class="callout" id="step-plan"><div><p>Tell us how many hours you have in a week and when you want to be ready. You get a plan that says what to do each week.</p></div><div class="sample"><small>For example</small><b>Your first two weeks</b><i style="--n:0">Week 1: What selling really is</i><i style="--n:1">Week 1: Why people buy</i><i style="--n:2">Week 2: The art of persuasion</i></div></div></div><div class="step ahead" style="--i:3"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-learn"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>4</span></span>Learn</button></h3>
+  <div class="callout" id="step-learn"><div><p>Take one short lesson at a time, then check yourself with a quiz. If something isn't clear, pause and ask.</p><p><a href="courses.html">See the courses</a></p></div><div class="sample"><small>A quiz question</small><b>An objection usually shows:</b><i style="--n:0">No interest</i><i style="--n:1" class="right">Interest with a concern</i><i style="--n:2">Anger</i></div></div></div><div class="step ahead" style="--i:4"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-hired"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>5</span></span>Get Hired</button></h3>
+  <div class="callout" id="step-hired"><div><p>Employers make the choice, but you'll walk in ready: with a certificate, a resume that updates as you learn, and jobs matched to your skills.</p></div><div class="sample"><small>What you take with you</small><b>Proof of what you can do</b><i style="--n:0">✓ Your certificate</i><i style="--n:1">✓ Your resume</i><i style="--n:2">✓ Jobs that suit your skills</i></div></div></div><!--/pre--></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spring" id="wellspring">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Also from ProvenPath, our study service</div>
+        <div class="spring-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h2>The Wellspring</h2></div>
+        <p>Pick a job, and see what you need to know to walk into the interview prepared. Ask a question, follow the guide, and write to a mentor when you get stuck.</p>
+        <ul class="spring-facts">
+          <li><b id="n-guides"><!--pre--><!--/pre--></b> <span>study guides, one for every role</span></li>
+          <li><b id="n-topics"><!--pre--><!--/pre--></b> <span>topics, each with something to read, watch and listen to</span></li>
+        </ul>
+        <div class="row">
+          <a class="btn primary lg" href="about-wellspring.html">See what's inside</a>
+          <a class="spring-open" href="wellspring.html">Open The Wellspring</a>
+        </div>
+      </div>
+      <div class="dip">
+        <h3 data-plain>Would you know this in an interview?</h3>
+        <div class="dip-asks" id="dip-asks"><!--pre--><!--/pre--></div>
+        <div class="dip-answer" id="dip-answer" aria-live="polite"><!--pre--><!--/pre--></div>
       </div>
     </div>
   </section>
@@ -91,22 +120,6 @@
       <h2>Which of these sounds like you?</h2>
       <p class="sub"><span id="n-areas"><!--pre-->7<!--/pre--></span> career areas and <span id="n-roles"><!--pre-->57<!--/pre--></span> roles to explore.</p>
       <div class="domain-tiles" id="track-list"><!--pre--><a class="domain-tile" data-area="sales" href="career-sales.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg></div><div><b>Sales</b><small>You like meeting people and winning them over</small></div></a><a class="domain-tile" data-area="marketing" href="career-marketing.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M16 8a5 5 0 0 1 0 8"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg></div><div><b>Marketing</b><small>You wonder why people buy what they buy</small></div></a><a class="domain-tile" data-area="digital" href="career-digital.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path><path d="M7 13l3-3 2 2 4-4"></path></svg></div><div><b>Digital Marketing</b><small>You notice what makes people stop and click</small></div></a><a class="domain-tile" data-area="finance" href="career-finance.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div><div><b>Finance</b><small>You want to know what the numbers really say</small></div></a><a class="domain-tile" data-area="hr" href="career-hr.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.5A5 5 0 0 1 21 19"></path></svg></div><div><b>Human Resources</b><small>People come to you to talk things through</small></div></a><a class="domain-tile" data-area="operations" href="career-operations.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></div><div><b>Operations and Supply Chain</b><small>You like things to run smoothly and on time</small></div></a><a class="domain-tile" data-area="analytics" href="career-analytics.html"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div><div><b>Business Analytics</b><small>You look for the pattern behind a problem</small></div></a><a class="domain-tile unsure" href="assessment.html"><div><b>A bit of everything? Or none of them?</b><small>That's fine. The free assessment will help you see where you fit.</small></div></a><!--/pre--></div>
-    </div>
-  </section>
-
-  <section class="section service" id="wellspring">
-    <div class="wrap">
-      <div>
-        <div class="eyebrow">Also from ProvenPath</div>
-        <div class="service-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h2>The Wellspring</h2></div>
-        <p>Our study service for students preparing for a job. It helps you understand the work before you face the interview.</p>
-        <a class="btn accent lg" href="wellspring.html">Visit The Wellspring</a>
-      </div>
-      <ul class="service-list">
-        <li><b>Ask a question</b>Get a plain answer about a business term, a topic or a job.</li>
-        <li><b>Follow a study guide</b>Every role has one, with articles, videos and podcasts from outside experts.</li>
-        <li><b>Write to a mentor</b>When a topic still isn't clear, send us your question by email.</li>
-      </ul>
     </div>
   </section>
 
@@ -150,10 +163,11 @@
         <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div><!--/pre--></footer>
   <script src="js/data.js?v=202612260630"></script>
   <script src="js/domains.js?v=202612260630"></script>
+  <script src="js/help-data.js?v=202612260630"></script>
   <script src="js/config.js?v=202612260630"></script>
   <script src="js/app.js?v=202612260630"></script>
   <script src="js/cloud.js?v=202612260630"></script>
   <script src="js/scene.js?v=202612260700"></script>
-  <script src="js/home.js?v=202612260700"></script>
+  <script src="js/home.js?v=202612260900"></script>
 </body>
 </html>

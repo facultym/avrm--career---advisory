@@ -220,7 +220,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261300" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261400" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -239,7 +239,7 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612261300" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612261300" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612261400" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612261400" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
         <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }

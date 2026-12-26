@@ -94,9 +94,17 @@
     const list = D.TESTIMONIALS || [];
     if (!list.length) { const sec = el.closest("section"); if (sec) sec.hidden = true; return; }
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
-      <blockquote>“${esc(t.quote)}”</blockquote>
+      ${t.video ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}">${t.captions ? `<track kind="captions" src="${esc(t.captions)}" srclang="en" label="English" default>` : ""}</video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote ? `<blockquote>“${esc(t.quote)}”</blockquote>` : ""}
       <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
         <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="See full career on LinkedIn: ${esc(t.name)} (opens in a new tab)">See full career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+    // Videos download only when played, and one plays at a time.
+    const players = [...el.querySelectorAll("video")];
+    players.forEach(v => {
+      const frame = v.parentElement;
+      frame.querySelector(".tv-play").addEventListener("click", () => { v.controls = true; v.focus(); v.play().catch(() => {}); });
+      v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
+      v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
+    });
   }
 
   // ---------- catalogue (built-in + studio-published) ----------

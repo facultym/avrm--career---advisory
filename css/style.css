@@ -159,13 +159,20 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .footer-brand img.pp-logo { height: 76px; }
 
 /* Testimonials */
-.testimonials { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.testimonials { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
 .testimonials > .testimonial:only-child { grid-column: 1 / -1; max-width: 640px; }
 .testimonial { margin: 0; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent); }
 .testimonial blockquote { margin: 0 0 16px; font-size: 1.02rem; line-height: 1.6; }
 .testimonial figcaption { display: flex; gap: 12px; align-items: center; font-size: .9rem; }
 .testimonial figcaption .btn { margin-top: 10px; color: var(--navy); border-color: var(--navy-2); }
 .testimonial figcaption img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.tv-frame { position: relative; aspect-ratio: 2 / 3; max-width: 320px; margin: 0 0 16px; border-radius: 10px; overflow: hidden; background: #000; }
+.tv-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-play { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: pointer; display: grid; place-items: end center; padding-bottom: 28px; }
+.tv-play svg { width: 64px; height: 64px; padding: 14px 12px 14px 16px; border-radius: 50%; background: var(--accent); fill: #fff; }
+.tv-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; }
+.tv-length { position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); color: #fff; font-size: .8rem; pointer-events: none; }
+.tv-frame.started .tv-play, .tv-frame.started .tv-length { display: none; }
 .testimonial-empty { margin-top: 16px; border: 2px dashed #d9dee5; box-shadow: none; max-width: 760px; }
 
 /* Auth */

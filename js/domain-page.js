@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261100", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261200", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
   // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
@@ -23,7 +23,7 @@
     operations: "A team checking a folder together",
     analytics: "Three students studying a printed sheet beside a laptop"
   };
-  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261100" alt="${esc(STUDENTS[id])}" width="960" height="640"><figcaption>Stock photo</figcaption></figure>` : "";
+  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261200" alt="${esc(STUDENTS[id])}" width="960" height="640"><figcaption>Stock photo</figcaption></figure>` : "";
 
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);

@@ -1,13 +1,13 @@
 # Student photos
 
-The photos in `assets/students/` are stock photos from [Pexels](https://www.pexels.com/license/): free for commercial use, no credit needed. The licence forbids showing the people in a bad light or implying that they endorse ProvenPath. They are not ProvenPath students, so each carries the caption "Stock photo". Keep it, and never put a name or a quote beside one.
+The photos in `assets/students/` are stock photos from [Pexels](https://www.pexels.com/license/) and [Unsplash](https://unsplash.com/license): free for commercial use, no credit needed. Pexels forbids showing the people in a bad light or implying that they endorse ProvenPath. They are not ProvenPath students, so each carries the caption "Stock photo". Keep it, and never put a name or a quote beside one. Avoid photos of another college's students: they may be recognised.
 
 Each was cropped and resized; nothing in the pictures was changed. When Dr. Mahadev's own student photos arrive, with the students' consent, replace the file, its description and its caption.
 
 | File | Page | Source |
 |---|---|---|
-| first-job.jpg | Home, five steps | https://www.pexels.com/photo/38032723/ |
-| talking.jpg | Home, last section | https://www.pexels.com/photo/37954917/ |
+| presenting.jpg | Home, five steps | https://unsplash.com/photos/men-and-women-having-a-meeting-cW4lLTavU80 |
+| colleagues.jpg | Home, last section | https://www.pexels.com/photo/7581127/ |
 | sales.jpg | Sales | https://www.pexels.com/photo/7580636/ |
 | marketing.jpg | Marketing | https://www.pexels.com/photo/7581110/ |
 | digital.jpg | Digital Marketing | https://www.pexels.com/photo/26834970/ |
@@ -15,7 +15,7 @@ Each was cropped and resized; nothing in the pictures was changed. When Dr. Maha
 | hr.jpg | Human Resources | https://www.pexels.com/photo/4308091/ |
 | operations.jpg | Operations | https://www.pexels.com/photo/7581131/ |
 | analytics.jpg | Business Analytics | https://www.pexels.com/photo/32074907/ |
-| learning.jpg | Courses | https://www.pexels.com/photo/41816745/ |
+| studying.jpg | Courses | https://www.pexels.com/photo/4308095/ |
 | library.jpg | The Wellspring | https://www.pexels.com/photo/40094667/ |
 | ready.jpg | What Is The Wellspring? | https://www.pexels.com/photo/18067562/ |
 | discussing.jpg | Questions | https://www.pexels.com/photo/33845771/ |

@@ -161,17 +161,35 @@
     const all = allUsers(); delete all[u.email]; write(USERS_KEY, all); setSession(null);
   }
 
-  // A visitor can take the assessment before having an account; the result waits here until they sign up or sign in.
+  // Assessments finished before sign-in was needed for the full one wait here until their owner signs up or signs in.
   const PENDING_KEY = "pp.pendingAssessment";
-  function savePending(A) { write(PENDING_KEY, { A, at: new Date().toISOString() }); }
   function hasPending() { return !!read(PENDING_KEY, null); }
   function claimPending(u) {
     const p = read(PENDING_KEY, null);
-    if (!p || !u || u.role !== "learner") return u;
+    if (!p || !u || u.role !== "learner") return claimTrial(u);
     u.assessment = { ...p.A, at: p.at }; if (!u.consent && p.A.consentAt) u.consent = p.A.consentAt; u.fit = computeFit(p.A); u.skills = startingSkills(p.A); u.tourSeen = true;
     if (p.A.goals && p.A.goals.city) u.profile.city = p.A.goals.city;
     logChange(u, "Career-fit assessment completed.", "Your fit report is ready.");
-    saveUser(u); localStorage.removeItem(PENDING_KEY); return u;
+    saveUser(u); store.removeItem(PENDING_KEY); return u;
+  }
+  // Unfinished assessments, one per learner in this browser. "guest" is one begun before sign-in was needed.
+  const DRAFT_KEY = "pp.assessmentDraft", TRIAL_KEY = "pp.trial";
+  function readDraft(who) { const old = read(DRAFT_KEY, null); return read(DRAFT_KEY + ":" + who, null) || (old && old.who === who ? old : null); }
+  function saveDraft(who, d) {
+    const old = read(DRAFT_KEY, null); if (old && old.who === who) store.removeItem(DRAFT_KEY);
+    if (d) write(DRAFT_KEY + ":" + who, { ...d, who }); else store.removeItem(DRAFT_KEY + ":" + who);
+  }
+  // The short trial needs no account. When its owner signs up or signs in, the answers carry over so nothing is asked twice.
+  const readTrial = () => read(TRIAL_KEY, null);
+  const saveTrial = t => t ? write(TRIAL_KEY, t) : store.removeItem(TRIAL_KEY);
+  function claimTrial(u) {
+    if (!u || u.role !== "learner" || u.assessment || readDraft(u.email)) return u;
+    const begun = readDraft("guest"), t = readTrial();
+    const d = begun || (t && t.done ? { v: 2, A: t.A, late: Array(D.APTITUDE.length).fill(false), pos: 0, trial: true } : null);
+    if (!d) return u;
+    saveDraft(u.email, d); if (begun) saveDraft("guest", null); else saveTrial(null);
+    u.tourSeen = true; if (!u.consent && d.A.consentAt) u.consent = d.A.consentAt;
+    saveUser(u); return u;
   }
   // Where should this subscriber be right now?
   function nextStep(u) {
@@ -302,6 +320,18 @@
     const apt = k => ["numerical", "verbal", "logic"].includes(k) ? 5 : 0;
     const strengths = Object.entries(factors).filter(([k]) => D.STRENGTH_TEXT[k]).sort((x, y) => (y[1] - apt(y[0])) - (x[1] - apt(x[0]))).slice(0, 3).map(([k]) => D.STRENGTH_TEXT[k]);
     return { factors, paths, strengths, at: new Date().toISOString() };
+  }
+  // A first look from the trial's few answers: one strength, and two career areas in no particular order.
+  // Roles are compared only on the factors the trial asked about. Nothing is claimed when no answer stands out.
+  function glimpse(a) {
+    const f = {}; D.INTERESTS.forEach((it, i) => { if (a.interests[i] != null) f[it.f] = (a.interests[i] - 1) * 25; });
+    const liked = Object.keys(f).sort((x, y) => f[y] - f[x]), clear = f[liked[0]] > 50 && f[liked[0]] > f[liked[liked.length - 1]];
+    const how = window.PP_PERSONAL.factors(a.pairs.map(v => v ?? 2)); // one question per theme: stretch its lean to the full range
+    for (const k in how) if (how[k] !== 50) f[k] = clamp(50 + (how[k] - 50) * 8, 0, 100); else if (k !== "calm") f[k] = 50;
+    const score = p => { const known = Object.entries(p.weights).filter(([k]) => k in f), w = known.reduce((t, [, v]) => t + v, 0); return w ? known.reduce((t, [k, v]) => t + f[k] * v, 0) / w : 0; };
+    const best = D.DOMAINS.map(d => ({ id: d.id, s: D.PATHS.filter(p => p.domain === d.id).map(score).sort((x, y) => y - x).slice(0, 3).reduce((x, y) => x + y, 0) / 3 }))
+      .sort((x, y) => y.s - x.s).slice(0, 2).map(d => d.id);
+    return { strength: clear ? D.STRENGTH_TEXT[liked[0]] : null, areas: clear ? D.DOMAINS.filter(d => best.includes(d.id)) : [], how: f };
   }
   function startingSkills(a) {
     const s = {}; Object.keys(D.SKILLS).forEach(k => s[k] = 20); s.crm = 10;
@@ -557,7 +587,7 @@
     D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
-    track, savePending, hasPending, claimPending, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
+    track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS
   };
 })();

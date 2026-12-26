@@ -1,4 +1,5 @@
 /* ProvenPath — the career-fit assessment as a walk along a trail.
+   Visitors take a short trial that ends in a first glimpse; the full assessment needs an account.
    One question at a time. Finishing a stretch lights a lantern; three of them open a "discovery" about the learner.
    The questions and the scoring live in data.js, personal.js and app.js; this file only presents them. */
 (function () {
@@ -9,80 +10,99 @@ const D = PP.D, $ = PP.$, $$ = PP.$$, esc = PP.esc, HOW = window.PP_PERSONAL, { 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 
-// The stretches of the trail. secs is a typical time per question, for "about N min left".
-const STRETCHES = [
-  { id: "interests", name: "What draws you", n: D.INTERESTS.length, secs: 5, find: "first" },
-  { id: "aptitude", name: "Quick thinking", n: D.APTITUDE.length, secs: 40 },
-  { id: "pairs", name: "How you work", n: PAIRS.length, secs: 9, find: "second" },
-  { id: "sets", name: "You and other people", n: SETS.length, secs: 15, find: "third" },
-  { id: "situations", name: "Days that test you", n: D.SITUATIONS.length, secs: 35 },
-  { id: "baseline", name: "What you already know", n: D.BASELINE.length, secs: 12 },
-  { id: "goals", name: "Where you're headed", n: 3, secs: 20 }
+// A visitor gets a short trial, then needs an account for the full assessment. The trial asks one question for each
+// interest and four on how they work; those answers carry over, so the full assessment doesn't ask them again.
+const TRIAL = { interests: [0, 4, 3, 8, 11, 7, 9, 1], pairs: [20, 6, 12, 13] };
+const TRIAL_N = TRIAL.interests.length + TRIAL.pairs.length;
+// Begun as a visitor before an account was needed: kept, and carried on after signing in.
+const held = u.guest && !!PP.readDraft("guest"), trial = u.guest && !held;
+const who = u.email || "guest", draft = trial ? PP.readTrial() : PP.readDraft(who);
+const afterTrial = !trial && !!(draft && draft.trial);
+
+// The stretches of the trail.
+const STRETCHES = trial ? [{ id: "trial", name: "First glimpse", goal: "first glimpse" }] : [
+  { id: "interests", name: "What draws you", n: D.INTERESTS.length, find: "first", goal: "first discovery" },
+  { id: "aptitude", name: "Quick thinking", n: D.APTITUDE.length },
+  { id: "pairs", name: "How you work", n: PAIRS.length, find: "second", goal: "second discovery" },
+  { id: "sets", name: "You and other people", n: SETS.length, find: "third", goal: "third discovery" },
+  { id: "situations", name: "Days that test you", n: D.SITUATIONS.length },
+  { id: "baseline", name: "What you already know", n: D.BASELINE.length },
+  { id: "goals", name: "Where you're headed", n: 3 }
 ];
-const Q = STRETCHES.flatMap((s, c) => Array.from({ length: s.n }, (_, i) => ({ c, i, type: s.id })));
+const SECS = { interests: 5, aptitude: 40, pairs: 9, sets: 15, situations: 35, baseline: 12, goals: 20 }; // a typical time per question
+// Every question in order: c = stretch, k = place in the stretch, type and i = which question.
+const Q = STRETCHES.flatMap((s, c) => (trial ? Object.entries(TRIAL).flatMap(([type, list]) => list.map(i => ({ type, i })))
+  : Array.from({ length: s.n }, (_, i) => ({ type: s.id, i })).filter(q => !(afterTrial && TRIAL[q.type] && TRIAL[q.type].includes(q.i)))).map((q, k) => ({ ...q, c, k })));
+STRETCHES.forEach((s, c) => { s.n = Q.filter(q => q.c === c).length; });
 const ends = STRETCHES.map((_, c) => STRETCHES.slice(0, c + 1).reduce((t, s) => t + s.n, 0));
 const N = Q.length;
+const minutes = from => Math.max(1, Math.round(Q.slice(from).reduce((t, q) => t + SECS[q.type], 0) / 60));
 
 // ---------- answers and the draft kept in this browser ----------
 const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null), sets: SETS.map(() => []), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
 const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
 let pos = 0, timer = null, locked = false, turn = 0;
 const isDemo = u.email === "priya.demo@provenpath.example";
-const DRAFT_KEY = "pp.assessmentDraft", who = u.email || "guest";
-const saveDraft = () => PP.write(DRAFT_KEY, { v: 2, who, A, late, pos });
-const clearDraft = () => PP.write(DRAFT_KEY, null);
+const saveDraft = () => trial ? PP.saveTrial({ v: 1, A, pos, done: pos >= N }) : PP.saveDraft(who, { v: 2, A, late, pos, trial: afterTrial });
+const clearDraft = () => trial ? PP.saveTrial(null) : PP.saveDraft(who, null);
 const ranked = r => r.every(v => v != null) && new Set(r).size === 4;
 const answered = q => q.type === "sets" ? A.sets[q.i].length === 3 : q.type === "situations" ? ranked(A.situations[q.i]) : q.type === "goals" ? false : A[q.type][q.i] != null;
-const draft = PP.read(DRAFT_KEY, null);
-const resumed = !!(draft && draft.who === who && (draft.v === 2 ? draft.pos > 0 : draft.step > 0)
-  && ["pairs", "sets", "interests", "situations", "baseline", "aptitude"].every(k => draft.A[k] && draft.A[k].length === A[k].length));
-if (resumed) {
-  Object.assign(A, draft.A); late.splice(0, late.length, ...draft.late);
-  // Drafts from the earlier layout asked the sections in another order: pick up at the first open question.
-  const open = Q.findIndex(q => !answered(q));
-  pos = draft.v === 2 ? Math.min(draft.pos, open, N) : open;
+const usable = !!(draft && ["pairs", "sets", "interests", "situations", "baseline", "aptitude"].every(k => draft.A[k] && draft.A[k].length === A[k].length));
+if (usable) {
+  Object.assign(A, draft.A); if (draft.late) late.splice(0, late.length, ...draft.late);
+  // Pick up at the first open question. Drafts from the first layout asked the sections in another order and have no pos.
+  const open = Q.findIndex(q => !answered(q)), first = open < 0 ? N : open;
+  pos = draft.pos == null ? first : Math.min(draft.pos, first);
   if (u.guest) u.consent = A.consentAt;
 }
+const resumed = usable && pos > 0;
 
 // ---------- screen ----------
 const wide = matchMedia("(min-width: 900px)");
 const stage = $("#stage"), sheet = $("#sheet"), view = $("#view"), hud = $("#hud");
-const lamps = ends.map(e => e / N);
-const at = () => pos / N;
+// The trial walks the first half of the trail, to first light. The full assessment then goes on from there.
+const from = afterTrial ? .5 : 0, to = trial ? .5 : 1, along = n => from + (to - from) * n / N;
+const lamps = ends.map(along);
+const at = () => along(pos);
 const scene = PPScene($("#scene"), { lamps, p: at(), x: wide.matches ? .5 : .32, y: .62, lit: lamps.find(l => l === at()) });
 // Read from the style, not the element, because the sheet may still be sliding there.
 const sheetTop = () => { const v = getComputedStyle(stage).getPropertyValue("--top").trim(), n = parseFloat(v); return v.endsWith("%") ? n / 100 : n / stage.clientHeight; };
 const camera = () => stage.dataset.mode === "ask"
   ? (wide.matches ? { x: .16, y: .74 } : { x: .3, y: sheetTop() - 26 / stage.clientHeight })
-  : { x: wide.matches ? .5 : .34, y: stage.dataset.mode === "open" ? (wide.matches ? .66 : .53) : stage.dataset.mode === "top" ? (wide.matches ? .58 : .4) : stage.clientHeight < 640 ? .66 : .73 };
+  : { x: wide.matches ? .5 : .34, y: stage.dataset.mode === "open" ? (wide.matches ? .66 : .53) : stage.dataset.mode === "top" ? (wide.matches ? (trial ? .5 : .58) : .4) : stage.clientHeight < 640 ? .66 : .73 };
 let resizing; addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => scene.to(camera(), 200), 120); });
 function mode(m, tall) { if (m !== "ask") hideCheer(); stage.dataset.mode = m; stage.classList.toggle("tall", !!tall); sheet.inert = m !== "ask"; hud.inert = m !== "ask"; view.hidden = m === "ask"; scene.to(camera(), 900); }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 function drawHud() {
   const q = Q[pos], s = STRETCHES[q.c];
-  const secs = Q.slice(pos).reduce((t, x) => t + STRETCHES[x.c].secs, 0);
-  const next = STRETCHES.findIndex((x, c) => c >= q.c && x.find), left = (next < 0 ? N : ends[next]) - pos;
-  $("#where").innerHTML = `<b>${s.name}</b><span>${q.i + 1} of ${s.n}</span>`;
-  $("#tease").textContent = next < 0 ? `${plural(left, "step")} to your report` : `${plural(left, "answer")} to your ${STRETCHES[next].find} discovery`;
-  $("#left").textContent = `${Math.max(1, Math.round(secs / 60))} min left`;
+  const next = STRETCHES.findIndex((x, c) => c >= q.c && x.goal), left = (next < 0 ? N : ends[next]) - pos;
+  $("#where").innerHTML = `<b>${s.name}</b><span>${q.k + 1} of ${s.n}</span>`;
+  $("#tease").textContent = next < 0 ? `${plural(left, "step")} to your report` : `${plural(left, "answer")} to your ${STRETCHES[next].goal}`;
+  $("#left").textContent = `${minutes(pos)} min left`;
 }
 
 // ---------- encouragement ----------
-// Short lines beside the walker, keyed by how many questions of the stretch are done. They always match real progress
+// Short lines beside the walker, chosen from how much of the stretch is done. They always match real progress
 // and never comment on an answer. The timed puzzles have none, so nothing distracts from the clock.
-const CHEERS = {
-  interests: { 4: "Good going!", 9: "Halfway to your first discovery.", 14: "Almost there. Just 4 more.", 17: "Last one before your first discovery!" },
-  pairs: { 5: "Good going!", 12: "You've found your rhythm.", 20: "Halfway to your second discovery.", 28: "Over half of all the questions are done.", 35: "Almost there. Just 5 more.", 39: "Last one before your second discovery!" },
-  sets: { 4: "Good going!", 8: "Halfway to your third discovery.", 13: "Almost there. Just 3 more." },
-  situations: { 3: "Only two more of these." },
-  baseline: { 3: "Your report is close now." }
-};
+function cheerFor({ c, k }) {
+  const s = STRETCHES[c], { n, goal } = s, left = n - k, soon = n > 30 ? 5 : n > 13 ? 4 : 3;
+  if (!k || s.id === "aptitude" || s.id === "goals") return "";
+  if (s.id === "situations") return left === 2 ? "Only two more of these." : "";
+  if (s.id === "baseline") return left === 3 ? "Your report is close now." : "";
+  if (left === 1) return `Last one before your ${goal}!`;
+  if (left === soon) return `Almost there. Just ${soon} more.`;
+  if (k === Math.round(n / 2)) return `Halfway to your ${goal}.`;
+  if (n > 11 && k === Math.round(n * .24)) return "Good going!";
+  if (n > 30 && k === Math.round(n * .36)) return "You've found your rhythm.";
+  if (n > 30 && k === Math.round(n * .7) && pos > N / 2) return "Over half of all the questions are done.";
+  return "";
+}
 const cheered = new Set();
 let cheerTimer;
 function hideCheer() { clearTimeout(cheerTimer); $("#cheer").classList.remove("on"); }
 function cheer() {
-  const q = Q[pos], text = (CHEERS[q.type] || {})[q.i], el = $("#cheer");
+  const text = cheerFor(Q[pos]), el = $("#cheer");
   if (!text || cheered.has(pos)) return;
   cheered.add(pos);
   const { x, y } = camera(), foot = y * stage.clientHeight, left = x * stage.clientWidth + 34;
@@ -125,7 +145,7 @@ const ASK = {
     return { small: "Which is closer to what you usually do?", ask,
       body: `<div class="two" id="two"><p><b>A</b>${esc(a)}</p><p><b>B</b>${esc(b)}</p></div>
         <div class="slide5" role="group" aria-label="Your answer">${SCALE.map((t, k) => `<button class="opt" data-k="${k}" aria-label="${t}" aria-pressed="${A.pairs[i] === k}"><i></i><span aria-hidden="true">${names[k]}</span></button>`).join("")}</div>
-        ${i < 2 ? `<p class="hint">Answer for how you are now, not how you would like to be.</p>` : ""}`,
+        ${pos - Q.findIndex(q => q.type === "pairs") < 2 ? `<p class="hint">Answer for how you are now, not how you would like to be.</p>` : ""}`,
       bind() { lean(A.pairs[i]); onPick(k => { lean(k); pickAndGo(v => A.pairs[i] = v)(k); }); } };
   },
   sets(i) {
@@ -212,7 +232,7 @@ async function show(dir = 1) {
 }
 function advance() {
   clearInterval(timer); const was = Q[pos].c; pos++;
-  if (pos === N) return finale();
+  if (pos === N) return trial ? glimpse() : finale();
   if (Q[pos].c !== was) return lantern(was);
   show(1);
 }
@@ -265,18 +285,29 @@ async function lantern(c) {
     <div class="onward">${lines(`<p><b>Next: ${STRETCHES[c + 1].name.replace(/^You\b/, "you")}</b>${w.next}</p>`, `<button class="go" id="on">${w.go}</button>`)}</div>`)) return;
   $("#on").onclick = () => show(1);
 }
+// The end of the trial: half the story, and an honest one.
+const LEANS = { outgoing: ["company gives you energy", "time by yourself restores you"], open: ["you like the big idea before the steps", "you learn by trying the steps first"], agreeable: ["you think of people's feelings first", "you weigh the pros and cons first"], organised: ["you like working to a plan", "you go by what most needs you that day"] };
+async function glimpse() {
+  saveDraft(); PP.track("trial_complete");
+  const g = PP.glimpse(A), k = Object.keys(LEANS).sort((a, b) => Math.abs(g.how[b] - 50) - Math.abs(g.how[a] - 50))[0], lean = g.how[k] === 50 ? "" : LEANS[k][g.how[k] > 50 ? 0 : 1];
+  const rest = D.INTERESTS.length + D.APTITUDE.length + PAIRS.length + SETS.length + D.SITUATIONS.length + D.BASELINE.length + 3 - TRIAL_N;
+  if (!await overlook(`<div class="say">${lines(`<p class="kicker">Your first glimpse</p>`, `<h1 tabindex="-1">${g.strength ? esc(g.strength) + "." : "No single thing stands out yet."}</h1>`, lean ? `<p>It also seems ${lean}.</p>` : "")}</div>
+    <div class="onward glimpse">${lines(g.areas.length ? `<div><p><b>Two areas worth a look</b></p><div class="areas">${g.areas.map(d => `<span>${PP.icon(d.id)}${esc(d.title)}</span>`).join("")}</div></div>` : "",
+      `<p><b>That's only half the story.</b>This is a first look, from ${TRIAL_N} questions. Which jobs suit you, and what should you learn for them? ${rest} more questions will show you.</p>`,
+      `<a class="go" href="login.html?mode=signup&unlock=trial">Create a free account to go on</a>`, `<a class="plain" href="login.html?mode=signin&unlock=trial">I already have an account</a>`)}</div>`, "top")) return;
+}
 async function finale() {
   saveDraft(); A.aptitudeLate = [...late];
   const found = ["interests", "pairs", "sets"].map(k => FIND[k]()[0]);
   if (!await overlook(`<div class="say">${lines(`<h1 tabindex="-1">You made it. What a view.</h1>`)}</div>
-    <div class="onward">${lines(`<ul aria-label="What you uncovered on the way">${found.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`, `<p><b>Still to open: your three strengths, and how you fit ${D.PATHS.length} jobs</b>${u.guest ? "Create a free account to open your report. Your answers are saved and waiting." : "It's all in your report."}</p>`, `<button class="go" id="on">Open my report</button>`)}</div>`, "top")) return;
+    <div class="onward">${lines(`<ul aria-label="What you uncovered on the way">${found.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`, `<p><b>Still to open: your three strengths, and how you fit every job</b>It's all in your report.</p>`, `<button class="go" id="on">Open my report</button>`)}</div>`, "top")) return;
   $("#on").onclick = finish;
 }
 function finish() {
   A.aptitudeLate = [...late];
   A.goals = { target: A.goals.target || "", hours: Number(A.goals.hours) || 4, date: A.goals.date || inFourWeeks(), lang: A.goals.lang || "English", city: (A.goals.city || "").trim() };
   clearDraft();
-  if (u.guest) { PP.savePending(A); PP.track("assessment_complete"); location.href = "login.html?mode=signup&unlock=1"; return; }
+  PP.track("assessment_complete");
   const x = PP.currentUser();
   x.assessment = { ...A, at: new Date().toISOString() }; x.fit = PP.computeFit(A); x.skills = PP.startingSkills(A);
   if (A.goals.city) x.profile.city = A.goals.city;
@@ -287,20 +318,26 @@ function finish() {
 // ---------- start ----------
 function opening() {
   turn++; clearInterval(timer); mode("open"); scene.to({ p: at() }, 500);
-  const q = Q[Math.min(pos, N - 1)], s = STRETCHES[q.c], again = resumed || pos > 0;
-  view.innerHTML = `<div class="say">${again ? lines(`<h1 tabindex="-1">Welcome back.</h1>`, `<p>Your answers are saved. You stopped at <b>${s.name}</b>, ${q.i + 1} of ${s.n}.</p>`)
-    : lines(`<h1 tabindex="-1">Every career starts in the dark. Let's walk till it's light.</h1>`, `<p>${N} quick steps, about 20 minutes. You'll uncover three things about yourself on the way. At the top: your fit across ${D.PATHS.length} jobs.</p>`)}</div>
+  const q = Q[Math.min(pos, N - 1)], s = STRETCHES[q.c], again = pos > 0, saved = `Your answers are saved. You stopped at <b>${s.name}</b>, ${q.k + 1} of ${s.n}.`;
+  const [title, text, go] = held ? ["Welcome back.", `${saved} Create a free account to carry on from there.`, "Create a free account"]
+    : trial && pos >= N ? ["Welcome back.", "Your first glimpse is waiting for you.", "See my first glimpse"]
+    : again ? ["Welcome back.", saved, "Carry on"]
+    : afterTrial ? [`Now for the whole story, ${esc(u.name.split(" ")[0])}.`, `Your first ${TRIAL_N} answers are in. ${N} more, about ${minutes(0)} minutes, and you'll see your strengths and how you fit every job.`, "Carry on"]
+    : ["Every career starts in the dark. Let's walk till it's light.", trial ? `Start with ${N} quick questions. It takes about 2 minutes, with no sign-up. You'll get a first glimpse of one strength and two career areas worth a look.`
+      : `${N} quick questions, about ${minutes(0)} minutes. You'll uncover three things about yourself on the way. At the top: how you fit every job.`, "Take the first step"];
+  view.innerHTML = `<div class="say">${lines(`<h1 tabindex="-1">${title}</h1>`, `<p>${text}</p>`)}</div>
     <div class="onward start">${u.consent ? "" : `<label class="agree"><input type="checkbox" id="consent"><span>I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</span></label><p class="oops" id="oops" role="alert"></p>`}
-      <button class="go" id="on">${again ? "Carry on" : "Take the first step"}</button>${again ? `<button class="plain" id="restart">Start again</button>` : ""}
-      <details><summary>How your answers and data are used</summary><p>Your interests, aptitude, how you work and your choices in work situations are combined into a fit score for ${D.PATHS.length} roles across ${D.DOMAINS.length} career areas. The knowledge questions set your starting skill levels. Your report describes your strengths, personality and behaviour in plain language, without scoring your personality. It guides you and never blocks you: any path can still be chosen.</p><p>Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</p></details></div>`;
+      <button class="go" id="on">${go}</button>${again ? `<button class="plain" id="restart">Start again</button>` : ""}
+      <details><summary>How your answers and data are used</summary><p>Your interests, aptitude, how you work and your choices in work situations are combined into a fit score for every role across ${D.DOMAINS.length} career areas. The knowledge questions set your starting skill levels. Your report describes your strengths, personality and behaviour in plain language, without scoring your personality. ${trial ? "The first glimpse uses only a few answers. They stay in this browser until you create an account. " : ""}It guides you and never blocks you: any path can still be chosen.</p><p>Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</p></details></div>`;
   $("#on").onclick = () => {
+    if (held) { location.href = "login.html?mode=signup&unlock=draft"; return; }
     if (!u.consent) {
       if (!$("#consent").checked) { $("#oops").textContent = "Please tick the box to begin."; $("#consent").focus(); return; }
       const now = new Date().toISOString(); u.consent = now;
       if (u.guest) A.consentAt = now; else { const x = PP.currentUser(); x.consent = now; PP.saveUser(x); }
     }
-    if (u.guest && !again) PP.track("assessment_start");
-    if (pos >= N) finale(); else show(1);
+    if (!pos) PP.track(trial ? "trial_start" : "assessment_start");
+    if (pos >= N) trial ? glimpse() : finale(); else show(1);
   };
   if ($("#restart")) $("#restart").onclick = () => { clearDraft(); location.reload(); };
 }

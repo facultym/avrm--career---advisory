@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
   <link rel="stylesheet" href="css/style.css?v=202612261700">
-  <link rel="stylesheet" href="css/trail.css?v=202612261900">
+  <link rel="stylesheet" href="css/trail.css?v=202612262000">
 </head>
 <body>
   <header id="topbar"></header>
@@ -70,7 +70,7 @@
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/personal.js?v=202612261700"></script>
   <script src="js/config.js?v=202612260740"></script>
-  <script src="js/app.js?v=202612261830"></script>
+  <script src="js/app.js?v=202612262000"></script>
   <script src="js/cloud.js?v=202612261700"></script>
   <script src="js/scene.js?v=202612261700"></script>
   <script>
@@ -114,6 +114,15 @@
       document.body.prepend(sky); document.body.classList.add("sunrise"); PPScene(sky, { p: 1, x: .2, y: .4, lamps: [1], lit: 1 });
       PP.$("#signup h2").textContent = "Your report is ready to open";
       PP.$("#signup h2").nextElementSibling.textContent = "Create a free account to see your three strengths and how you fit each job. Your plan, progress and certificates are saved there too.";
+    }
+
+    // From the short trial, or an assessment begun before an account was needed.
+    const carry = p.get("unlock") === "trial" && PP.readTrial() ? "Your first answers are saved, so you won't be asked them again." : p.get("unlock") === "draft" && PP.readDraft("guest") ? "Your answers are saved, and you carry on from where you stopped." : "";
+    if (carry && !existing) {
+      const sky = document.createElement("canvas"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");
+      document.body.prepend(sky); document.body.classList.add("sunrise"); PPScene(sky, { p: .5, x: .2, y: .4, lamps: [.5], lit: .5 });
+      PP.$("#signup h2").textContent = "Let's finish your story";
+      PP.$("#signup h2").nextElementSibling.textContent = `The full assessment is free with an account. ${carry}`;
     }
 
     PP.$("#signup").onsubmit = async e => {

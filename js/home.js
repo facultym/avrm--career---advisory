@@ -7,7 +7,7 @@ PP.renderTestimonials($("#testimonial-list"));
 // Each step: icon, name, what it means for the student, a small example, and where to go next.
 const list = (items, right = -1) => items.map((t, n) => `<i style="--n:${n}"${n === right ? ' class="right"' : ""}>${t}</i>`).join("");
 const STEPS = [
-  ["assess", "Discover yourself", "Answer short questions about what you enjoy, how you think and how you are with people. In about 20 minutes you'll see your strengths in plain words.",
+  ["assess", "Discover yourself", "Answer short questions about what you enjoy, how you think and how you are with people. Try it for two minutes without signing up. With a free account, the full assessment takes about 20 minutes and shows your strengths in plain words.",
     `<small>A question from the assessment</small><b>Would you enjoy this? Convince a group to back your idea</b><div class="faces">${list(["", "", "", "", ""], 3)}</div>`, ["assessment.html", "Start now"]],
   ["target", "Choose your target job", "See how well you fit the jobs in each career area, and why. Then pick one to aim for. You can always change your mind.",
     `<small>For example</small><b>Jobs in Sales</b>${list(["Sales / BD Executive", "Key Account Manager", "Pre-Sales Consultant"], 0)}`, ["#tracks", "See the career areas"]],

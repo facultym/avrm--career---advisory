@@ -146,6 +146,12 @@
 #view details p { font-size: .92rem; }
 #view .start:has(details[open]) { background: #071d15; border-radius: 18px; padding: 16px; }
 
+a.go { display: grid; place-items: center; text-align: center; text-decoration: none; }
+a.plain { display: grid; place-items: center; }
+.areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.areas span { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 12px; background: var(--cream); color: var(--navy); font: 700 1.02rem var(--display); }
+.areas svg { width: 22px; height: 22px; fill: none; stroke: #a06f0c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- computers: landscape on the left, question on the right ---------- */
 @media (min-width: 900px) {
   #sheet, #stage.tall #sheet { inset: 0 0 0 40%; border-radius: 34px 0 0 34px; }
@@ -160,6 +166,7 @@
   #hud { right: 60%; padding: 26px 24px 0; }
   #view { padding-top: 13vh; padding-bottom: 5vh; }
   #view .onward { grid-template-columns: 1fr auto; align-items: center; gap: 10px 24px; }
+  #view .glimpse { grid-template-columns: 1fr; justify-items: start; }
   #view .start { grid-template-columns: 1fr; justify-items: start; }
   #view ul { grid-column: 1 / -1; }
   .opts .opt:hover { border-color: var(--navy); }

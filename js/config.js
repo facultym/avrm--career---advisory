@@ -13,7 +13,7 @@ window.PP_CONFIG = {
   supabaseJsUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
   razorpayCheckoutUrl: "https://checkout.razorpay.com/v1/checkout.js",
   // false until a proper email service (custom SMTP) is set up in Supabase: hides "Forgot password?".
-  emailReady: false,
+  emailReady: true,
   payments: {
     mode: "order",            // "order" = one payment for each month or year (renew by paying again); "subscription" = Razorpay renews automatically
     enabled: false,           // false = online accounts work, but nobody can pay yet: no prices, no checkout. Switch on with final prices and live keys.

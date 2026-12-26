@@ -9,9 +9,21 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260710", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261200", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
+  // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
+  // Dr. Mahadev's photo has that place. To change one, replace the file and its description here.
+  const STUDENTS = {
+    sales: "Two young professionals smiling as they talk with a colleague over a proposal",
+    marketing: "A team around a planning board while one of them presents",
+    digital: "A team in black suits smiling around a laptop",
+    finance: "Three colleagues in suits discussing a chart on paper",
+    hr: "A woman taking notes in a friendly conversation with a man in a turban",
+    operations: "A team checking a folder together",
+    analytics: "Three students studying a printed sheet beside a laptop"
+  };
+  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261200" alt="${esc(STUDENTS[id])}" width="960" height="640"><figcaption>Stock photo</figcaption></figure>` : "";
 
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);
@@ -52,20 +64,20 @@
           <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
           <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
   $("#app").innerHTML = `
-  <section class="hero">
+  <section class="hero${photo ? "" : " crew-stand"}">
     <div class="wrap${photo ? " about-grid" : ""}"><div>
       <div class="eyebrow" style="color:#e9b949"><a href="index.html#tracks" style="color:inherit">Career areas</a> · ${esc(dm.title)}</div>
       <h1>Careers in ${esc(dm.title)}</h1>
       <p class="lead">${esc(dm.blurb)} Find out whether it suits you, learn what employers ask for, and apply with proof of skill.</p>
       <div class="row">${cta}<a class="btn" href="#roles">See the roles</a></div>
-      </div>${photo ? `<figure class="portrait"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}"><figcaption><b>Dr. AVR Mahadev</b> · Your mentor</figcaption></figure>` : ""}
+      </div>${photo ? `<figure class="portrait"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}"><figcaption><b>Dr. AVR Mahadev</b> · Your mentor</figcaption></figure>` : students}
     </div>
   </section>
 
   <section class="section" id="roles">
     <div class="wrap">
-      <div class="eyebrow">Roles</div>
-      <h2>${roles.length} ${esc(short)} job${roles.length === 1 ? "" : "s"} to aim for after an MBA</h2>
+      <div class="${photo ? "crew-head" : ""}"><div><div class="eyebrow">Roles</div>
+      <h2>${roles.length} ${esc(short)} job${roles.length === 1 ? "" : "s"} to aim for after an MBA</h2></div>${photo ? students : ""}</div>
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>

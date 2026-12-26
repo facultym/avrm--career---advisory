@@ -15,7 +15,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const CAREERS = ["sales", "marketing", "digital", "finance", "hr", "operations", "analytics"].map(d => `career-${d}.html`);
 // Public pages, and the elements their scripts fill in.
-const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
+const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "n-guides", "n-topics", "n-more", "dip-asks", "dip-answer", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
   ...Object.fromEntries(CAREERS.map(c => [c, ["app"]])), "privacy.html": [] };
 
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";

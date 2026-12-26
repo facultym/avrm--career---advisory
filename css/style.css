@@ -495,8 +495,6 @@ body[data-domain] main { padding: 0; margin: 0; }
    .crew-stand: a green band with a photo beside its text. .crew-head: a page heading with a photo beside it. */
 .crew { margin: 0; position: relative; }
 .crew img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 14px 36px rgba(6, 26, 18, .28); }
-.crew figcaption { font-size: .8rem; margin-top: 6px; text-align: right; color: var(--muted); }
-.crew-stand .crew figcaption { color: var(--on-dark-muted); }
 .crew-stand .wrap, .crew-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .crew-head { text-align: left; margin-bottom: 32px; }
 @media (max-width: 800px) {

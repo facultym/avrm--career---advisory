@@ -7,6 +7,24 @@
   PP.renderChrome("");
   if (!dm) { $("#app").innerHTML = `<div class="wrap card"><h1>Career area not found</h1><a href="index.html#tracks">See all career areas</a></div>`; return; }
 
+  // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
+  const PHOTOS = {
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261700", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+  };
+  const photo = PHOTOS[id];
+  // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
+  // Dr. Mahadev's photo has that place. To change one, replace the file and its description here.
+  const STUDENTS = {
+    sales: "Two young professionals smiling as they talk with a colleague over a proposal",
+    marketing: "A team around a planning board while one of them presents",
+    digital: "A team in black suits smiling around a laptop",
+    finance: "Three colleagues in suits discussing a chart on paper",
+    hr: "A woman taking notes in a friendly conversation with a man in a turban",
+    operations: "A team checking a folder together",
+    analytics: "Three students studying a printed sheet beside a laptop"
+  };
+  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261700" alt="${esc(STUDENTS[id])}" width="960" height="640"></figure>` : "";
+
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);
   const tracks = D.TRACKS.filter(t => t.id !== "essentials" && (t.domain === id || roleTracks.includes(t.id)));
@@ -23,11 +41,18 @@
     return (sk.length ? `<div class="course-meta"><b>Skills you'll learn</b><div>${sk.map(k => `<span class="chip">${esc(D.SKILLS[k])}</span>`).join("")}</div></div>` : "") +
       (roles.length ? `<div class="course-meta"><b>Jobs it prepares you for</b><div>${roles.map(r => `<span class="chip gold">${esc(r.title)}</span>`).join("")}</div></div>` : ""); };
   const lessonsOf = t => D.MODULES.filter(m => m.track === t.id).flatMap(m => m.lessons).map(l => D.LESSONS[l]).filter(Boolean);
+  // Plain answers to what people ask about this area, written from the same data as the page.
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const liveTracks = tracks.filter(t => PP.trackStatus(t.id) === "live");
+  const questions = [
+    [`What ${dm.title} jobs can I get after an MBA?`, `ProvenPath covers ${roles.length} ${dm.title} roles: ${roles.map(r => r.title).join("; ")}.`],
+    [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The free ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
+    [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials. They are free during beta.`]
+  ];
   const others = D.DOMAINS.filter(d => d.id !== id);
 
-  document.title = `${dm.title} Careers for MBA Students · ProvenPath`;
-  const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.content = `${dm.title} careers for MBA students: roles, skills, courses and jobs on ProvenPath. ${dm.blurb}`;
+  const short = id === "hr" ? "HR" : dm.title;
+  document.title = `Jobs After MBA in ${short}: Roles and Skills · ProvenPath`;
 
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
@@ -37,21 +62,22 @@
   const roleTitle = id => (roles.find(r => r.id === id) || {}).title || "";
   const jobCard = (j, showRole) => `<div class="card" id="job-${esc(j.id)}">${showRole ? `<small class="eyebrow" style="display:block;margin-bottom:4px">${esc(roleTitle(j.path))}</small>` : ""}<h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
           <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
-          <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
+          <div class="course-meta"><b data-no-logo>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
   $("#app").innerHTML = `
-  <section class="hero">
-    <div class="wrap">
+  <section class="hero${photo ? "" : " crew-stand"}">
+    <div class="wrap${photo ? " about-grid" : ""}"><div>
       <div class="eyebrow" style="color:#e9b949"><a href="index.html#tracks" style="color:inherit">Career areas</a> · ${esc(dm.title)}</div>
       <h1>Careers in ${esc(dm.title)}</h1>
       <p class="lead">${esc(dm.blurb)} Find out whether it suits you, learn what employers ask for, and apply with proof of skill.</p>
       <div class="row">${cta}<a class="btn" href="#roles">See the roles</a></div>
+      </div>${photo ? `<figure class="portrait"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}"><figcaption><b>Dr. AVR Mahadev</b> · Your mentor</figcaption></figure>` : students}
     </div>
   </section>
 
   <section class="section" id="roles">
     <div class="wrap">
-      <div class="eyebrow">Roles</div>
-      <h2>${roles.length} role${roles.length === 1 ? "" : "s"} you can aim for</h2>
+      <div class="${photo ? "crew-head" : ""}"><div><div class="eyebrow">Roles</div>
+      <h2>${roles.length} ${esc(short)} job${roles.length === 1 ? "" : "s"} to aim for after an MBA</h2></div>${photo ? students : ""}</div>
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
@@ -105,14 +131,23 @@
     </div>
   </section>` : ""}
 
-  <section class="section">
+  <section class="section" id="questions">
+    <div class="wrap" style="max-width:860px">
+      <div class="eyebrow">Questions</div>
+      <h2>${esc(dm.title)} careers: common questions</h2>
+      ${questions.map(([q, a]) => `<h3 style="margin-top:20px">${esc(q)}</h3><p>${esc(a)}</p>`).join("")}
+      <p class="muted">More answers on the <a href="faq.html">questions page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section alt">
     <div class="wrap row between">
       <div><h2>Ready to find where you fit?</h2><p class="muted">A free 20-minute assessment compares you with every role across all seven career areas.</p></div>
       ${cta}
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section">
     <div class="wrap">
       <div class="eyebrow">Explore other career areas</div>
       <div class="chips">${others.map(d => `<a class="chip" href="career-${d.id}.html">${esc(d.title)}</a>`).join("")}</div>

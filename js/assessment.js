@@ -56,7 +56,7 @@ const camera = () => stage.dataset.mode === "ask"
   ? (wide.matches ? { x: .16, y: .74 } : { x: .3, y: sheetTop() - 26 / stage.clientHeight })
   : { x: wide.matches ? .5 : .34, y: stage.dataset.mode === "open" ? (wide.matches ? .66 : .53) : stage.dataset.mode === "top" ? (wide.matches ? .58 : .4) : stage.clientHeight < 640 ? .66 : .73 };
 let resizing; addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => scene.to(camera(), 200), 120); });
-function mode(m, tall) { stage.dataset.mode = m; stage.classList.toggle("tall", !!tall); sheet.inert = m !== "ask"; hud.inert = m !== "ask"; view.hidden = m === "ask"; scene.to(camera(), 900); }
+function mode(m, tall) { if (m !== "ask") hideCheer(); stage.dataset.mode = m; stage.classList.toggle("tall", !!tall); sheet.inert = m !== "ask"; hud.inert = m !== "ask"; view.hidden = m === "ask"; scene.to(camera(), 900); }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 function drawHud() {
@@ -66,6 +66,31 @@ function drawHud() {
   $("#where").innerHTML = `<b>${s.name}</b><span>${q.i + 1} of ${s.n}</span>`;
   $("#tease").textContent = next < 0 ? `${plural(left, "step")} to your report` : `${plural(left, "answer")} to your ${STRETCHES[next].find} discovery`;
   $("#left").textContent = `${Math.max(1, Math.round(secs / 60))} min left`;
+}
+
+// ---------- encouragement ----------
+// Short lines beside the walker, keyed by how many questions of the stretch are done. They always match real progress
+// and never comment on an answer. The timed puzzles have none, so nothing distracts from the clock.
+const CHEERS = {
+  interests: { 4: "Good going!", 9: "Halfway to your first discovery.", 14: "Almost there. Just 4 more.", 17: "Last one before your first discovery!" },
+  pairs: { 5: "Good going!", 12: "You've found your rhythm.", 20: "Halfway to your second discovery.", 28: "Over half of all the questions are done.", 35: "Almost there. Just 5 more.", 39: "Last one before your second discovery!" },
+  sets: { 4: "Good going!", 8: "Halfway to your third discovery.", 13: "Almost there. Just 3 more." },
+  situations: { 3: "Only two more of these." },
+  baseline: { 3: "Your report is close now." }
+};
+const cheered = new Set();
+let cheerTimer;
+function hideCheer() { clearTimeout(cheerTimer); $("#cheer").classList.remove("on"); }
+function cheer() {
+  const q = Q[pos], text = (CHEERS[q.type] || {})[q.i], el = $("#cheer");
+  if (!text || cheered.has(pos)) return;
+  cheered.add(pos);
+  const { x, y } = camera(), foot = y * stage.clientHeight, left = x * stage.clientWidth + 34;
+  // On very short screens there is no room beside the walker, so the line under the title carries it.
+  if (foot < 130) { $("#tease").textContent = text; return; }
+  el.textContent = text; el.style.left = left + "px"; el.style.top = foot - 14 + "px";
+  el.style.maxWidth = (wide.matches ? sheet.offsetLeft : stage.clientWidth) - left - 14 + "px";
+  el.classList.add("on"); clearTimeout(cheerTimer); cheerTimer = setTimeout(hideCheer, 3200);
 }
 
 // ---------- questions ----------
@@ -179,7 +204,7 @@ async function show(dir = 1) {
   box.innerHTML = `<p class="small">${s.small}</p><h1 id="ask" tabindex="-1">${esc(s.ask)}</h1>${s.body}${isDemo ? `<button class="demo" id="demo">Fill demo answers for this part</button>` : ""}`;
   sheet.scrollTop = 0; box.className = dir > 0 ? "in" : "in back";
   if (first || stage.classList.contains("tall") !== !!s.tall) mode("ask", s.tall);
-  scene.to({ p: at() }, 650);
+  scene.to({ p: at() }, 650); if (dir > 0) cheer();
   s.bind(); if ($("#next")) $("#next").onclick = () => { if (!locked) advance(); };
   if ($("#demo")) $("#demo").onclick = fillDemo;
   $("#ask").focus({ preventScroll: true });

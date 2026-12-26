@@ -23,8 +23,8 @@ window.PP_CONFIG = {
     currency: "₹",
     // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.
     // Invoices use the rate saved on invoices.html, so keep the two the same.
-    gst: { rate: 18, mode: "included" },
-    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 49900 / 399900 paise): keep the prices below the same.
+    gst: { rate: 18, mode: "added" },     // Dr, 26 Dec: GST is added on top of ₹499
+    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 58882 / 471882 paise, GST included): keep the prices below the same.
     // With mode "subscription" a Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",

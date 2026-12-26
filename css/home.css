@@ -84,7 +84,7 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 .spring .hd-spring .drop { fill: var(--navy); }
 .spring p { font-size: 1.12rem; }
 .spring-facts { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 8px; }
-.spring-facts li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 10px; align-items: baseline; }
+.spring-facts li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 10px; align-items: baseline; }
 .spring-facts b { font: 800 1.9rem/1 var(--display); }
 .spring-open { color: #14281f; font-weight: 600; text-underline-offset: 4px; padding: 14px 8px; }
 .spring :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
@@ -94,7 +94,7 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 .dip-asks button { font: 600 1rem/1.2 var(--display); min-height: 44px; padding: 8px 16px; border: 0; border-radius: 99px; background: var(--navy-soft); color: var(--navy); cursor: pointer; transition: background .2s, color .2s; }
 .dip-asks button:hover { background: #cfddd5; }
 .dip-asks button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.dip-answer { min-height: 222px; }
+.dip-answer { min-height: 251px; }
 .dip-answer > div { animation: pop .35s var(--out); }
 .dip-answer p { font-size: 1.15rem; margin: 0 0 16px; }
 .dip-answer ul { list-style: none; margin: 0 0 16px; padding: 0; }

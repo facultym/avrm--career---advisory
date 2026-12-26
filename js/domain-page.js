@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260630", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612260710", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
 
@@ -39,7 +39,8 @@
   ];
   const others = D.DOMAINS.filter(d => d.id !== id);
 
-  document.title = `${dm.title} Careers for MBA Students · ProvenPath`;
+  const short = id === "hr" ? "HR" : dm.title;
+  document.title = `Jobs After MBA in ${short}: Roles and Skills · ProvenPath`;
 
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
@@ -64,7 +65,7 @@
   <section class="section" id="roles">
     <div class="wrap">
       <div class="eyebrow">Roles</div>
-      <h2>${roles.length} role${roles.length === 1 ? "" : "s"} you can aim for</h2>
+      <h2>${roles.length} ${esc(short)} job${roles.length === 1 ? "" : "s"} to aim for after an MBA</h2>
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>

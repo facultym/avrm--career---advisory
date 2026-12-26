@@ -15,7 +15,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const CAREERS = ["sales", "marketing", "digital", "finance", "hr", "operations", "analytics"].map(d => `career-${d}.html`);
 // Public pages, and the elements their scripts fill in.
-const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"],
+const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
   ...Object.fromEntries(CAREERS.map(c => [c, ["app"]])), "privacy.html": [] };
 
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
@@ -103,6 +103,7 @@ const server = http.createServer((q, r) => {
       const PPD = window.PP && PP.D, text = el => el.textContent.replace(/\s+/g, " ").trim();
       return {
         inner: Object.fromEntries(ids.filter(id => id !== "faq").map(id => [id, document.getElementById(id).innerHTML.replace(/<!--\/?pre-->/g, "")])),
+        jobs: (document.querySelector("[data-jobs]") || {}).innerHTML,
         areas: (document.querySelector("[data-areas]") || {}).innerHTML,
         footer: (document.getElementById("footer") || {}).innerHTML,
         faq: [...document.querySelectorAll("#faq h3")].map(h => [text(h), text(h.nextElementSibling)]),
@@ -120,7 +121,7 @@ const server = http.createServer((q, r) => {
     r.title = unattr(/<title>(.*?)<\/title>/.exec(html)[1]);
     r.description = unattr(/<meta name="description" content="(.*?)">/.exec(html)[1]);
     for (const id of ids) if (id !== "faq") html = setInner(html, id, r.inner[id]);
-    if (file === "faq.html") html = html.replace(/(<span data-areas>)[\s\S]*?(<\/span>)/, (m, a, b) => a + r.areas + b);
+    if (file === "faq.html") for (const k of ["areas", "jobs"]) html = html.replace(new RegExp(`(<span data-${k}>)[\\s\\S]*?(</span>)`), (m, a, b) => a + r[k] + b);
     if (r.footer) html = setInner(html, "footer", r.footer.replace(/<!--\/?pre-->/g, ""));
     html = setHead(html, file, r);
     if (html !== before) write(file, html);
@@ -142,7 +143,7 @@ ProvenPath (provenpath.co.in) is for MBA students and early-career professionals
 
 ## Main pages
 
-${["about.html", "faq.html", "assessment.html", "courses.html", "wellspring.html"].map(f => `- [${results[f].title.split(" · ")[0]}](${url(f)}): ${results[f].description}`).join("\n")}
+${["about.html", "faq.html", "assessment.html", "courses.html", "wellspring.html", "about-wellspring.html"].map(f => `- [${results[f].title.split(" · ")[0]}](${url(f)}): ${results[f].description}`).join("\n")}
 
 ## Career areas and roles
 

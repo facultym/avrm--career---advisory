@@ -491,20 +491,14 @@ body[data-domain] main { padding: 0; margin: 0; }
 .service-list b { display: block; color: #fff; font-size: 1.1rem; margin-bottom: 2px; }
 @media (max-width: 760px) { .service .wrap { grid-template-columns: 1fr; gap: 20px; } .service h2 { font-size: 1.8rem; } }
 
-/* ---------- Groups of students (assets/students, drawn by tools/draw-students.js) ----------
-   .crew-stand: a green band whose students stand on its lower edge. .crew-head: a page heading with students beside it. */
-.crew { display: block; width: 100%; height: auto; }
-.crew-stand .wrap, .crew-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-.crew-stand, .hero.crew-stand { padding-bottom: 0; }
-.crew-stand .wrap > div { padding-bottom: 56px; }
-.crew-stand .crew { align-self: end; }
-.crew-head { text-align: left; border-bottom: 2px solid var(--accent); margin-bottom: 28px; }
-.crew-head > div { padding: 12px 0 20px; }
-.crew-head .crew { max-width: 420px; justify-self: end; align-self: end; }
+/* ---------- Photos of students (assets/students, sources in docs/PHOTOS.md) ----------
+   .crew-stand: a green band with a photo beside its text. .crew-head: a page heading with a photo beside it. */
+.crew { margin: 0; position: relative; }
+.crew img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 14px 36px rgba(6, 26, 18, .28); }
+.crew figcaption { font-size: .8rem; margin-top: 6px; text-align: right; color: var(--muted); }
+.crew-stand .crew figcaption { color: var(--on-dark-muted); }
+.crew-stand .wrap, .crew-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.crew-head { text-align: left; margin-bottom: 32px; }
 @media (max-width: 800px) {
-  .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .crew-stand .wrap > div { padding-bottom: 28px; }
-  .crew-head > div { padding-bottom: 12px; }
-  .crew { max-width: 440px; margin: 0 auto; }
-  .crew-head .crew { justify-self: center; }
+  .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }

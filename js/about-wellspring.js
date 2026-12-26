@@ -85,7 +85,7 @@
     <h2>Which job are you preparing for?</h2>
     <a class="btn accent lg" href="wellspring.html">Find its study guide</a>
     <p class="cta-links">Not sure yet? <a href="assessment.html" style="color:var(--gold-light)">Take the free career-fit assessment</a>.</p></div>
-    <img class="crew" src="assets/students/ready.svg?v=202612261000" alt="Illustration: cheerful students, one holding a book, ready for their interviews" width="708" height="440">
+    <figure class="crew"><img src="assets/students/ready.jpg?v=202612261100" alt="Five young women in formal blue shirts working together on a laptop" width="960" height="640" loading="lazy"><figcaption>Stock photo</figcaption></figure>
   </div></section>`;
   PP.renderChrome("wellspring");
 })();

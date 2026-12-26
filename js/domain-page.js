@@ -9,21 +9,21 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261000", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261100", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
-  // A group of students for each area, drawn by tools/draw-students.js. It stands beside the heading, or by the roles where Dr. Mahadev's photo has that place.
-  // To use a photo instead, change the file name and the description here.
+  // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
+  // Dr. Mahadev's photo has that place. To change one, replace the file and its description here.
   const STUDENTS = {
-    sales: "one student talks on the phone, another gives a thumbs up, and the group smiles",
-    marketing: "one student speaks through a megaphone while the others laugh and look surprised by an idea",
-    digital: "students laugh together over their phones and a laptop",
-    finance: "one student works on a calculator, one shows a rising chart and another looks amazed",
-    hr: "students listen warmly to one another while one takes notes",
-    operations: "one student ticks a checklist and another carries a box, laughing",
-    analytics: "one student holds a magnifying glass while the others puzzle and point"
+    sales: "Two young professionals smiling as they talk with a colleague over a proposal",
+    marketing: "A team around a planning board while one of them presents",
+    digital: "A team in black suits smiling around a laptop",
+    finance: "Three colleagues in suits discussing a chart on paper",
+    hr: "A woman taking notes in a friendly conversation with a man in a turban",
+    operations: "A team checking a folder together",
+    analytics: "Three students studying a printed sheet beside a laptop"
   };
-  const students = STUDENTS[id] ? `<img class="crew" src="assets/students/${id}.svg?v=202612261000" alt="Illustration: ${esc(STUDENTS[id])}" width="708" height="440">` : "";
+  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261100" alt="${esc(STUDENTS[id])}" width="960" height="640"><figcaption>Stock photo</figcaption></figure>` : "";
 
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);

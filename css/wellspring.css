@@ -68,3 +68,45 @@
   .hd-line { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .hd-links { justify-content: flex-start; }
 }
+
+/* ---------- the page that explains it (about-wellspring.html) ---------- */
+.ws-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; }
+.ws-count { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; }
+.ws-count div { display: flex; flex-direction: column-reverse; justify-content: flex-end; border-left: 3px solid var(--gold-light); padding-left: 14px; }
+.ws-count dd { margin: 0; font-size: 2.5rem; font-weight: 800; line-height: 1; color: #fff; }
+.ws-count dt { color: var(--on-dark-muted); margin-top: 6px; }
+.ws-intro { margin-bottom: 22px; }
+.ws-sample { display: grid; grid-template-columns: 1.6fr 1fr; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.ws-sample > div { padding: 26px 28px; }
+.ws-sample h3 { font-size: 1.35rem; margin-top: 0; }
+.ws-sample .hd-test { margin-bottom: 0; }
+.ws-deeper { background: var(--navy-soft); }
+.ws-deeper h4 { margin: 4px 0 16px; font-size: 1.05rem; }
+.ws-deeper p { display: grid; grid-template-columns: 58px 1fr; gap: 10px; margin: 0 0 16px; }
+.ws-deeper p b { color: var(--navy); }
+.ws-deeper small { display: block; color: var(--muted); }
+.ws-map { columns: 3 280px; column-gap: 36px; }
+.ws-map details { break-inside: avoid; padding-bottom: 26px; }
+.ws-map summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; margin-bottom: 6px; border-bottom: 2px solid var(--accent); cursor: pointer; list-style: none; }
+.ws-map summary::-webkit-details-marker { display: none; }
+.ws-map h3 { margin: 0; }
+.ws-map small { color: var(--muted); white-space: nowrap; }
+.ws-map ul { list-style: none; margin: 0; padding: 0; }
+.ws-map a { display: block; padding: 7px 0; color: var(--ink); text-decoration: none; }
+.ws-map a:hover { color: var(--navy); text-decoration: underline; text-decoration-color: var(--accent); }
+.ws-two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; }
+.ws-two h2 { margin-top: 0; }
+.ws-steps { margin: 0; padding-left: 22px; }
+.ws-steps li { padding: 0 0 14px 6px; }
+.ws-steps li::marker { color: var(--accent); font-weight: 700; }
+@media (max-width: 760px) {
+  .ws-hero, .ws-sample, .ws-two { grid-template-columns: 1fr; gap: 32px; }
+  .ws-sample { gap: 0; }
+  .ws-sample > div { padding: 20px; }
+  .ws-count dd { font-size: 2.1rem; }
+  .ws-map a { padding: 10px 0; }
+  .ws-map details { padding-bottom: 10px; }
+  .ws-map summary { min-height: 48px; align-items: center; }
+  .ws-map summary small::after { content: " +"; font-size: 1.1rem; }
+  .ws-map details[open] summary small::after { content: " \2212"; }
+}

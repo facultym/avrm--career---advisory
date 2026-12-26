@@ -149,6 +149,11 @@ details.faq summary { cursor: pointer; font-weight: 600; }
 details.faq p { margin: 8px 0 0; color: var(--muted); }
 .founder { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; }
 .founder img.photo { width: 220px; height: 220px; object-fit: cover; object-position: top; border-radius: 14px; }
+/* The logo in running text, in place of the word ProvenPath (js/app.js, logoWords). Sized by the text around it. */
+.pp-word { white-space: nowrap; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--navy); }
+.pp-word::before { content: ""; display: inline-block; width: .86em; height: 1.1em; margin-right: .2em; vertical-align: -.14em; background: url(../assets/provenpath-mark.png) center / contain no-repeat; }
+.pp-word b { font-weight: 700; color: #b97f10; }
+.chip-word { background: #fff; border-radius: .35em; padding: .08em .34em .1em .28em; }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-brand img { height: 34px; }
 .footer-brand img.pp-logo { height: 76px; }
@@ -490,3 +495,13 @@ body[data-domain] main { padding: 0; margin: 0; }
 .service-list li:first-child { border-top: 0; }
 .service-list b { display: block; color: #fff; font-size: 1.1rem; margin-bottom: 2px; }
 @media (max-width: 760px) { .service .wrap { grid-template-columns: 1fr; gap: 20px; } .service h2 { font-size: 1.8rem; } }
+
+/* ---------- Photos of students (assets/students, sources in docs/PHOTOS.md) ----------
+   .crew-stand: a green band with a photo beside its text. .crew-head: a page heading with a photo beside it. */
+.crew { margin: 0; position: relative; }
+.crew img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 14px 36px rgba(6, 26, 18, .28); }
+.crew-stand .wrap, .crew-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.crew-head { text-align: left; margin-bottom: 32px; }
+@media (max-width: 800px) {
+  .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

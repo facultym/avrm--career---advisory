@@ -15,7 +15,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const CAREERS = ["sales", "marketing", "digital", "finance", "hr", "operations", "analytics"].map(d => `career-${d}.html`);
 // Public pages, and the elements their scripts fill in.
-const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
+const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "n-guides", "n-topics", "n-more", "dip-asks", "dip-answer", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
   ...Object.fromEntries(CAREERS.map(c => [c, ["app"]])), "privacy.html": [] };
 
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
@@ -25,10 +25,11 @@ const organization = {
   description: "A career-development programme for MBA students and early-career professionals in India: a free career-fit assessment, The Wellspring study service, courses and job preparation.",
   parentOrganization: { "@type": "Organization", name: "AVRM Career Advisory" }, founder: { "@id": PERSON },
   email: "handhold@provenpath.co.in", telephone: "+91-98860-40649",
-  address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN"
+  address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN",
+  sameAs: ["https://www.linkedin.com/company/provenpath-india/"]
 };
 const person = {
-  "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },
+  "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", sameAs: ["https://www.linkedin.com/in/dr-mahadev"], jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },
   image: SITE + "assets/dr-avr-mahadev.jpg", url: SITE + "about.html", knowsLanguage: ["en", "hi", "kn", "ta", "te"],
   knowsAbout: ["Sales", "Marketing", "Career development", "MBA placements", "Psychometric career profiling"]
 };
@@ -100,6 +101,8 @@ const server = http.createServer((q, r) => {
     await page.route(u => !u.href.startsWith(base), r => r.abort());
     await page.goto(base + file, { waitUntil: "load" });
     results[file] = await page.evaluate(ids => {
+      // The saved pages keep the plain word ProvenPath; js/app.js turns it into the logo in the browser.
+      document.querySelectorAll(".pp-word").forEach(w => w.replaceWith("ProvenPath"));
       const PPD = window.PP && PP.D, text = el => el.textContent.replace(/\s+/g, " ").trim();
       return {
         inner: Object.fromEntries(ids.filter(id => id !== "faq").map(id => [id, document.getElementById(id).innerHTML.replace(/<!--\/?pre-->/g, "")])),

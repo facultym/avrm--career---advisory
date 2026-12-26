@@ -170,7 +170,7 @@
     u.assessment = { ...p.A, at: p.at }; if (!u.consent && p.A.consentAt) u.consent = p.A.consentAt; u.fit = computeFit(p.A); u.skills = startingSkills(p.A); u.tourSeen = true;
     if (p.A.goals && p.A.goals.city) u.profile.city = p.A.goals.city;
     logChange(u, "Career-fit assessment completed.", "Your fit report is ready.");
-    saveUser(u); store.removeItem(PENDING_KEY); return u;
+    window.PP.saveUser(u); store.removeItem(PENDING_KEY); return u;
   }
   // Unfinished assessments, one per learner in this browser. "guest" is one begun before sign-in was needed.
   const DRAFT_KEY = "pp.assessmentDraft", TRIAL_KEY = "pp.trial";
@@ -189,7 +189,7 @@
     if (!d) return u;
     saveDraft(u.email, d); if (begun) saveDraft("guest", null); else saveTrial(null);
     u.tourSeen = true; if (!u.consent && d.A.consentAt) u.consent = d.A.consentAt;
-    saveUser(u); return u;
+    window.PP.saveUser(u); return u;
   }
   // Where should this subscriber be right now?
   function nextStep(u) {

@@ -47,8 +47,10 @@
       const email = data.email.trim().toLowerCase();
       const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
       if (error) throw new Error(error.message);
-      const all = PP.allUsers(); delete all[email]; PP.write("pp.users", all); // a fresh cloud account replaces any old local one
-      const u = await localSignUp(data);
+      // An account from before online accounts, kept only in this browser: carry its progress into the online one.
+      const all = PP.allUsers(), old = all[email]; delete all[email]; PP.write("pp.users", all);
+      let u = await localSignUp(data);
+      if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash }; localSave(u); }
       if (!res.session) { PP.setSession(null); throw new Error("Almost there: we've emailed you a link to confirm your address. Click it, then sign in."); }
       await pushNow(u); return u;
     };
@@ -129,6 +131,7 @@
     const u = PP.currentUser(); const plan = planById(planId);
     if (!u) { location.href = "login.html?mode=signup&next=" + encodeURIComponent("pricing.html?plan=" + planId); return; }
     if (!plan || !plan.price) throw new Error("Unknown plan.");
+    if (cloudOn && !PAY.enabled) throw new Error("Paid plans are not open yet. Everything you can see on ProvenPath now is free.");
     if (!cloudOn) { // demo: no gateway, no money
       const x = PP.currentUser();
       x.subscription = { id: "demo_" + Date.now().toString(36), plan: planId, status: "demo", currentEnd: addPeriod(planId) };
@@ -185,7 +188,19 @@
   PP.billing = { cloudOn, sb, callFn, config: PAY, plans: PAY.plans, planById, access, lessonAllowed, refresh, checkout, cancel, paywallHtml };
 
   // Pricing link in the header when switched on.
-  if (PAY.showPricing) {
+  // Someone still signed in with a browser-only account from before: invite them to move it online.
+  if (cloudOn && !/login\.html|reset\.html/.test(location.pathname)) {
+    const invite = async () => {
+      const u = PP.currentUser(); if (!u || /\.example$/.test(u.email)) return;
+      const { data } = await (await sb()).auth.getSession();
+      if (data.session || document.getElementById("move-online")) return;
+      const app = document.getElementById("app") || document.querySelector("main"); if (!app) return;
+      app.insertAdjacentHTML("afterbegin", `<div class="note" id="move-online" style="margin-bottom:16px"><b>Keep your progress safe.</b> Your account is saved only in this browser. <a href="login.html?mode=signup">Create your online account</a> with the same email (${PP.esc(u.email)}) to keep everything and sign in from any device.</div>`);
+    };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => setTimeout(() => invite().catch(() => {}), 300)) : setTimeout(() => invite().catch(() => {}), 300);
+  }
+
+  if (PAY.showPricing && (PAY.enabled || !cloudOn)) {
     const add = () => { const nav = document.querySelector("#topbar .nav"); if (nav && !nav.querySelector('a[href="pricing.html"]')) nav.insertAdjacentHTML("beforeend", `<a href="pricing.html">Pricing</a>`); };
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", add) : setTimeout(add, 0);
   }

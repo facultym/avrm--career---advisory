@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · ProvenPath</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251445">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251445">
-  <link rel="stylesheet" href="css/style.css?v=202612251445">
-  <link rel="stylesheet" href="css/trail.css?v=202612251445">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
+  <link rel="stylesheet" href="css/style.css?v=202612261700">
+  <link rel="stylesheet" href="css/trail.css?v=202612261700">
 </head>
 <body>
   <header id="topbar"></header>
@@ -66,13 +66,13 @@
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/data.js?v=202612251445"></script>
-  <script src="js/domains.js?v=202612251445"></script>
-  <script src="js/personal.js?v=202612251445"></script>
-  <script src="js/config.js?v=202612251445"></script>
-  <script src="js/app.js?v=202612251445"></script>
-  <script src="js/cloud.js?v=202612251445"></script>
-  <script src="js/scene.js?v=202612251445"></script>
+  <script src="js/data.js?v=202612261700"></script>
+  <script src="js/domains.js?v=202612261700"></script>
+  <script src="js/personal.js?v=202612261700"></script>
+  <script src="js/config.js?v=202612260700"></script>
+  <script src="js/app.js?v=202612261700"></script>
+  <script src="js/cloud.js?v=202612261700"></script>
+  <script src="js/scene.js?v=202612261700"></script>
   <script>
     PP.renderChrome("");
     const p = PP.params();
@@ -81,7 +81,9 @@
     // Someone who chose a plan goes straight back to pay; otherwise "next" waits until onboarding is done.
     const nextUrl = u => next && u.role === "learner" && (next.startsWith("pricing.html") || PP.nextStep(u) === "dashboard.html") ? next : PP.nextStep(u);
     const existing = PP.currentUser();
-    if (existing) location.replace(nextUrl(existing));
+    // With online accounts on, a browser-only account can still open sign-up, to move itself online.
+    const moving = existing && PP.resetPassword && p.get("mode") === "signup";
+    if (existing && !moving) location.replace(nextUrl(existing));
 
     function setMode(m) {
       PP.$$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
@@ -90,7 +92,7 @@
       PP.$("#forgot").classList.toggle("hidden", m !== "forgot");
     }
     // "Forgot password?" works only with online accounts; browser-only accounts have no email to reset through.
-    if (PP.resetPassword) PP.$("#forgot-link").classList.remove("hidden");
+    if (PP.resetPassword && window.PP_CONFIG.emailReady) PP.$("#forgot-link").classList.remove("hidden");
     PP.$("#forgot-open").onclick = () => { PP.$("#fp-email").value = PP.$("#si-email").value; setMode("forgot"); PP.$("#fp-email").focus(); };
     PP.$("#forgot-back").onclick = () => setMode("signin");
     PP.$("#forgot").onsubmit = async e => {
@@ -102,6 +104,7 @@
     };
     PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
     setMode(p.get("mode") === "signup" ? "signup" : "signin");
+    if (moving) { PP.$("#su-name").value = existing.name || ""; PP.$("#su-email").value = existing.email; PP.$("#su-pass").focus(); }
     if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
     if (p.get("reset") === "1") PP.$("#si-err").innerHTML = '<span style="color:var(--green, #1d7a4f)">Password changed. Sign in with your new password.</span>';
     if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");

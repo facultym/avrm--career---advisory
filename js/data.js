@@ -398,8 +398,11 @@ window.PP_DATA = (function () {
   ];
 
   // Student testimonials. Add real quotes only, with each student's permission.
-  // { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their words…", photo: "assets/testimonials/name.jpg" (optional) }
-  const TESTIMONIALS = [];
+  // { name: "Full name", batch: "MBA 2019–21, CMS Business School", role: "Area Sales Manager, Company", quote: "In their words…", linkedin: "https://www.linkedin.com/in/name" (optional), photo: "assets/testimonials/name.jpg" (optional) }
+  const TESTIMONIALS = [
+    // From the student's video message, tidied for grammar and shortened.
+    { name: "Venkata Rao Mynampati", batch: "MBA student, 2009–2011", linkedin: "https://www.linkedin.com/in/venkata-rao-mynampati", quote: "You really helped me gain knowledge, both personally and professionally. The main thing I learned from you is persistence and resilience: not to lose them at any point, and to keep learning. That helped us really well. Thank you so much." }
+  ];
 
   const TOUR = [
     { icon: "🧭", title: "Welcome to ProvenPath", text: "We take you from 'which sales job is right for me?' to 'I've applied for it, with proof of skill'." },

@@ -35,13 +35,18 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   // ---------- analytics (off until IDs are set) ----------
-  // Google Tag Manager container (GA4 and other tags are set up inside GTM). ga4/metaPixel load directly only if set and GTM isn't used for them.
+  // The Tag Manager container already carries the Google Analytics property (G-MBN5W4ZXEG), so leave ga4 null or visits count twice.
+  // ga4/metaPixel load directly only if set and GTM isn't used for them.
   const ANALYTICS = { gtm: "GTM-5TGRWSF8", ga4: null, metaPixel: null };
   (function loadAnalytics() {
     if (typeof document === "undefined") return;
+    // Only the live site is counted: not previews, local copies or the /test/ copy.
+    if (!/(^|\.)provenpath\.co\.in$/.test(location.hostname) || location.pathname.startsWith("/test/")) return;
     if (ANALYTICS.gtm) {
       window.dataLayer = window.dataLayer || []; window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(ANALYTICS.gtm); document.head.appendChild(g);
+      // Analytics inside the container only picks up events sent in gtag's form, not plain { event } objects.
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     }
     if (ANALYTICS.ga4) {
       const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS.ga4); document.head.appendChild(s);
@@ -56,7 +61,6 @@
   // Sends an event to whichever analytics are switched on. sign_up maps to Meta's CompleteRegistration.
   function track(name, params = {}) {
     try {
-      if (ANALYTICS.gtm && window.dataLayer) window.dataLayer.push({ event: name, ...params });
       if (window.gtag) window.gtag("event", name, params);
       if (window.fbq) window.fbq(name === "sign_up" ? "track" : "trackCustom", name === "sign_up" ? "CompleteRegistration" : name, params);
     } catch (e) { /* analytics must never break the page */ }
@@ -92,7 +96,7 @@
     el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
       <blockquote>“${esc(t.quote)}”</blockquote>
       <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
-        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="See full career on LinkedIn: ${esc(t.name)} (opens in a new tab)">See full career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
   }
 
   // ---------- catalogue (built-in + studio-published) ----------
@@ -211,12 +215,12 @@
     const head = $("#topbar");
     if (head) {
       let links = [];
-      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
+      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"], ["wellspring", "The Wellspring"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
-      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["about", "About us"]];
+      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612251600" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
         ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
         <div class="userbox">${u ? `
@@ -235,8 +239,8 @@
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612251600" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612251600" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612261700" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612261700" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
+        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
     }
   }
 
@@ -516,10 +520,37 @@
     const fixed = parts.map(titleText).join(" · ");
     if (fixed !== t) document.title = fixed;
   }
+
+  // ---------- the logo in place of the word ProvenPath (Dr's request, 2026-12-26) ----------
+  // The letters stay as text, so search engines and screen readers still get the name; style.css (.pp-word) adds the mark and colours.
+  // The logo is dark and gold, so where the text around it is light it sits on a white chip.
+  // Fields, email links, tables, invoices and the learner's own resume keep the word.
+  const NO_LOGO = "script, style, noscript, textarea, select, button, svg, code, .brand, .home, .inv, .resume, table, [contenteditable], .logo-chip, .pp-word, a[href^='mailto:'], [data-no-logo]";
+  function lightText(el) {
+    const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g).map(Number);
+    return .299 * r + .587 * g + .114 * b > 140;
+  }
+  function logoWords(root) {
+    if (root.nodeType !== 1 && root.nodeType !== 3) return;
+    const base = root.nodeType === 3 ? root.parentElement : root;
+    if (!base || !base.closest("body") || base.closest(NO_LOGO)) return;
+    const found = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = root.nodeType === 3 ? root : walker.nextNode(); n; n = walker.nextNode()) if (/\bProvenPath\b/.test(n.nodeValue) && !n.parentElement.closest(NO_LOGO)) found.push(n);
+    found.forEach(n => {
+      const chip = lightText(n.parentElement) || n.parentElement.closest(".spring");
+      const parts = n.nodeValue.split(/\bProvenPath\b/), out = document.createDocumentFragment();
+      parts.forEach((t, i) => {
+        if (i) { const w = document.createElement("span"); w.className = chip ? "pp-word chip-word" : "pp-word"; w.innerHTML = "Proven<b>Path</b>"; out.append(w); }
+        if (t) out.append(t);
+      });
+      n.replaceWith(out);
+    });
+  }
+
   if (typeof MutationObserver !== "undefined") {
-    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(titleCaseIn)); titleCaseDoc(); })
+    new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { titleCaseIn(n); logoWords(n); })); titleCaseDoc(); })
       .observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener("DOMContentLoaded", () => { titleCaseIn(document.body); titleCaseDoc(); });
+    document.addEventListener("DOMContentLoaded", () => { titleCaseIn(document.body); logoWords(document.body); titleCaseDoc(); });
   }
 
   window.PP = {

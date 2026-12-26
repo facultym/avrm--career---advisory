@@ -1,0 +1,28 @@
+# ProvenPath
+
+> ProvenPath by AVRM Career Advisory, Bengaluru: a free career-fit assessment for MBA students, The Wellspring study service for 57 roles, free courses in sales, marketing, finance, HR, operations and analytics, and sample jobs.
+
+ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
+
+## Main pages
+
+- [Dr. AVR Mahadev, Career Mentor in Bengaluru](https://provenpath.co.in/about.html): Career guidance for MBA students from Dr. AVR Mahadev and AVRM Career Advisory, Bengaluru: 28 years in sales, teaching and placements.
+- [MBA Career Questions, Answered](https://provenpath.co.in/faq.html): Which MBA specialisation suits you? What jobs can you get after an MBA? Plain answers on MBA careers, the free career test and how ProvenPath works.
+- [Free Career Test for MBA Students](https://provenpath.co.in/assessment.html): Not sure which MBA specialisation suits you? Take a free 20-minute career test of aptitude, interests and working style, matched to 57 roles.
+- [Free Courses for MBA Students and Careers](https://provenpath.co.in/courses.html): Free short courses for MBA students in sales, marketing, digital marketing, finance, HR, operations and business analytics, plus resume and interview skills.
+- [The Wellspring: A Study Service for Every Career](https://provenpath.co.in/wellspring.html): The ProvenPath study service. Ask about a business term, topic or job and get a plain answer. Free study guides for 57 roles, with articles, videos and podcasts for each topic.
+- [What Is The Wellspring? Free Study Guides for 57 Jobs](https://provenpath.co.in/about-wellspring.html): The Wellspring is the ProvenPath study service: 80 topics explained in plain words, a study guide for each of 57 jobs, and articles, videos and podcasts to go deeper.
+
+## Career areas and roles
+
+- [Sales](https://provenpath.co.in/career-sales.html): Win and grow customers: consultative selling, distribution, enterprise and tech sales, retail, and banking and financial services sales. Roles: Sales / BD Executive; FMCG Sales Officer; Retail Store Manager (trainee); SDR / Account Executive; Channel Sales Executive; Solution Consultant / Pre-Sales Specialist; Key Account Manager; Financial Products Sales Officer; Bank Relationship Manager.
+- [Marketing](https://provenpath.co.in/career-marketing.html): Brands, positioning, market research and product management that shape what people buy. Roles: Product Marketing Manager; Brand Manager; Category Manager; Marketing Strategy Manager; Market Research / Consumer Insights Manager; Marketing Analytics Manager; Advertising / Media Manager; PR / Corporate Communications Manager; Retail / Trade Marketing Manager; Associate Product Manager.
+- [Digital Marketing](https://provenpath.co.in/career-digital.html): SEO and content, performance ads, social media and web analytics that grow brands online. Roles: Digital Marketing Manager; Performance Marketing Manager; Growth Marketing Manager; Content Marketing Manager / Strategist; CRM and Lifecycle / Marketing Automation Manager; E-Commerce / Marketplace Marketing Manager; Social Media and Creator / Affiliate Marketing Manager; SEO / SEM Specialist.
+- [Finance](https://provenpath.co.in/career-finance.html): Corporate finance, equity and portfolio markets, risk management, credit appraisal and accounting. Roles: Financial Analyst; Corporate Finance / IB Analyst; Equity Research Analyst; Portfolio / Investment Analyst; Risk Analyst; Credit Appraisal / Rating Analyst; Accounts and Reporting Executive; Audit and Assurance Associate; Credit Analyst.
+- [Human Resources](https://provenpath.co.in/career-hr.html): Hiring, people development and employee relations. Roles: HR Business Partner (HRBP); Talent Acquisition / Recruitment Manager; Learning and Development (L&D) Manager; Compensation and Benefits (Total Rewards) Specialist; Organisation Development (OD) and Change Management Consultant; People Analytics / HRIS Manager; Employee Relations (ER) / Industrial Relations (IR) Manager.
+- [Operations and Supply Chain](https://provenpath.co.in/career-operations.html): Processes, supply chains, inventory and quality. Roles: Supply Chain Manager; Operations Manager; Procurement / Strategic Sourcing Manager; Demand Planning / Inventory Manager; Logistics and Distribution Manager; Project / Program Manager; Quality Assurance / Lean Six Sigma Manager.
+- [Business Analytics](https://provenpath.co.in/career-analytics.html): Turning data into decisions with Excel, SQL, statistics and dashboards, and consulting and strategy roles that advise leaders. Roles: Business Analyst (BA); Data / Product Analyst; Management / Strategy Consultant (Analytics Track); Business Intelligence (BI) Manager; Operations / Supply Chain Analyst; Risk / Credit Analytics Manager; Customer / Marketing Analyst.
+
+## Contact
+
+- Email: handhold@provenpath.co.in

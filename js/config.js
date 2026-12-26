@@ -12,16 +12,19 @@ window.PP_CONFIG = {
   supabaseAnonKey: "sb_publishable_aFQFxw_Hd4LoorQHnFLr6g_5NTFwY4_", // publishable key: safe to publish
   supabaseJsUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
   razorpayCheckoutUrl: "https://checkout.razorpay.com/v1/checkout.js",
+  // false until a proper email service (custom SMTP) is set up in Supabase: hides "Forgot password?".
+  emailReady: false,
   payments: {
     mode: "order",            // "order" = one payment for each month or year (renew by paying again); "subscription" = Razorpay renews automatically
+    enabled: false,           // false = online accounts work, but nobody can pay yet: no prices, no checkout. Switch on with final prices and live keys.
     paywall: false,           // true = lessons after the free ones need a subscription. Switch on only after a live test payment works.
     showPricing: false,       // true = show "Pricing" in the site menu
     freeLessons: 3,           // lessons every learner can take before subscribing
     currency: "₹",
     // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.
     // Invoices use the rate saved on invoices.html, so keep the two the same.
-    gst: { rate: 18, mode: "included" },
-    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 49900 / 399900 paise): keep the prices below the same.
+    gst: { rate: 18, mode: "added" },     // Dr, 26 Dec: GST is added on top of ₹499
+    // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 58882 / 471882 paise, GST included): keep the prices below the same.
     // With mode "subscription" a Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
       { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",

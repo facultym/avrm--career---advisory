@@ -80,8 +80,8 @@ export const toIso = (unix?: number | null) => (unix ? new Date(unix * 1000).toI
 // One-time payments (Razorpay Orders). The server decides what is charged, in paise, GST included.
 // Change a price with the Supabase secret ORDER_PRICE_MONTHLY or ORDER_PRICE_ANNUAL (paise); keep js/config.js the same.
 export const ORDER_PLANS: Record<string, { priceEnv: string; defaultPaise: number; months: number }> = {
-  monthly: { priceEnv: "ORDER_PRICE_MONTHLY", defaultPaise: 49900, months: 1 },
-  annual: { priceEnv: "ORDER_PRICE_ANNUAL", defaultPaise: 399900, months: 12 },
+  monthly: { priceEnv: "ORDER_PRICE_MONTHLY", defaultPaise: 58882, months: 1 },  // ₹499 + 18% GST
+  annual: { priceEnv: "ORDER_PRICE_ANNUAL", defaultPaise: 471882, months: 12 }, // ₹3,999 + 18% GST (yearly price still a placeholder)
 };
 export const orderPrice = (plan: string): number => {
   const p = ORDER_PLANS[plan];

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · ProvenPath</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612251445">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612251445">
+  <link rel="stylesheet" href="css/style.css?v=202612251445">
+  <link rel="stylesheet" href="css/invoice.css?v=202612251445">
+</head>
+<body>
+  <div class="test-banner" style="background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.4 system-ui,sans-serif">TEST COPY · Razorpay test mode · no real money · not for students</div>
+  <header id="topbar"></header>
+  <main><div class="wrap" id="app"><p class="muted">Loading…</p></div></main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612251445"></script>
+  <script src="js/domains.js?v=202612251445"></script>
+  <script src="js/config.js?v=202612251445"></script>
+  <script src="js/app.js?v=202612251445"></script>
+  <script src="js/cloud.js?v=202612251445"></script>
+  <script src="js/invoice.js?v=202612251445"></script>
+  <script src="js/reports.js?v=202612251445"></script>
+  <script>
+  if (PP.guard()) (async () => {
+    PP.renderChrome("");
+    const I = PP.invoices, R = PP.reports, B = PP.billing, $ = PP.$, esc = PP.esc, app = $("#app"), rs = I.rupees;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const demo = !B.cloudOn;
+    let fy = R.yearOf(today), month = "", rep, c, info = null, years = [];
+    async function all(query) { // Supabase returns at most 1,000 rows at a time
+      const out = [];
+      for (;;) { const page = I.must(await query().range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; }
+    }
+    async function load() {
+      years = I.must(await c.from("acc_years").select("*").order("fy", { ascending: false }));
+      info = years.find(y => y.fy === fy) || null;
+      const of = (t, k) => all(() => c.from(t).select("*").eq("fy", fy).order(k));
+      const [income, expenses, bank, questions, invoices] = await Promise.all([of("acc_income", "number"), of("acc_expenses", "number"), of("acc_bank", "row"), of("acc_questions", "row"),
+        all(() => c.from("invoices").select("number,issued_on,buyer,seller,taxable,gst_rate,cgst,sgst,igst,round_off,total").gte("issued_on", `${fy}-04-01`).lt("issued_on", `${fy + 1}-04-01`).order("created_at").order("id"))]);
+      // A payment for this year's invoice can arrive in the next year, so later payments count too.
+      const later = await all(() => c.from("acc_bank").select("*").gt("fy", fy).order("fy").order("row"));
+      const own = new Set([...income, ...expenses].map(r => r.number));
+      rep = R.compute({ income, expenses, bank: bank.concat(later.filter(b => own.has(b.pays_for))), invoices, questions, reverseRate: info ? Number(info.reverse_rate) : 18 }, fy, today);
+    }
+    const table = (head, rows, foot) => `<div class="inv-scroll"><table><thead><tr>${head.map((h, i) => `<th class="${i ? "num" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.concat(foot ? [foot.map(x => `<b>${x}</b>`)] : []).map(r => `<tr>${r.map((x, i) => `<td class="${i ? "num" : ""}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const card = (t, body) => `<div class="card"><h3>${t}</h3>${body}</div>`, stat = (t, v, s = "") => `<div class="card"><small>${t}</small><div class="rep-n">${v}</div>${s ? `<small>${s}</small>` : ""}</div>`;
+    function render(note = "", bad = "") {
+      const t = rep.total, seen = rep.months.filter(m => m.key <= today.slice(0, 7)), months = seen.length ? seen : rep.months.slice(0, 1);
+      const options = [...new Set([fy, R.yearOf(today), ...years.map(y => y.fy)])].sort((a, b) => b - a);
+      app.innerHTML = `<div class="row"><h1 style="flex:1;margin:0">Reports</h1>${demo ? "" : `<select id="fy" aria-label="Financial year" style="width:auto">${options.map(y => `<option value="${y}" ${y === fy ? "selected" : ""}>April ${y} to March ${y + 1}</option>`).join("")}</select>`}<a class="btn" href="invoices.html">Student invoices</a></div>
+        <p class="muted">Income is before GST. Costs include GST only where it can't be claimed back. Both are counted by invoice or bill date.${info ? ` Accounts workbook loaded ${PP.fmtDateTime(info.loaded_at)}. Student invoices are always current.` : ""}</p>
+        ${demo ? `<div class="note warn"><b>Preview with made-up figures.</b> The private database is not connected yet, so none of these numbers are real.</div>` : info ? "" : `<div class="note warn">No accounts workbook has been loaded for this year, so only student invoices are counted.</div>`}
+        ${note ? `<div class="note" style="margin-top:12px">${esc(note)}</div>` : ""}${bad ? `<div class="note warn" style="margin-top:12px"><b>Not loaded.</b> ${esc(bad)}</div>` : ""}
+        <div class="rep-stats">${stat("Income so far", rs(t.income))}${stat("Costs so far", rs(t.costs))}${stat("Profit before income tax", rs(t.profit))}${stat("Customers still owe", rs(rep.owed), rep.late ? `${rs(rep.late)} is past the due date` : "")}${stat("Bills with no payment recorded", rs(rep.toPay))}</div>
+        ${rep.checks.length ? card("Please check", `<ul>${rep.checks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : info ? `<p class="muted">Checks: no number is used twice, GST matches each invoice's rate, and every payment matches an invoice or bill.</p>` : ""}
+        ${card("Income, costs and profit by month", table(["Month", ...R.LINES, "Total income", "Costs", "Profit", "Money in (bank)", "Money out (bank)"], months.map(m => [m.name, ...m.lines.map(rs), rs(m.income), rs(m.costs), rs(m.profit), rs(m.moneyIn), rs(m.moneyOut)]), ["Total", ...t.lines.map(rs), rs(t.income), rs(t.costs), rs(t.profit), rs(t.moneyIn), rs(t.moneyOut)]))}
+        ${card("GST by month", `<p class="muted">A working estimate. Your accountant files the returns and has the final say.</p>` + table(["Month", "CGST charged", "SGST charged", "IGST charged", "Claimable on bills", "Credit used from before", "Reverse charge", "Estimated to pay", "Paid"], months.map(m => [m.name, rs(m.cgst), rs(m.sgst), rs(m.igst), rs(m.claimable), rs(m.creditIn), rs(m.reverse) + (m.reverseCheck ? `<br><small>${rs(m.reverseCheck)} to confirm</small>` : ""), rs(m.gstDue), rs(m.gstPaid)]), ["Total", rs(t.cgst), rs(t.sgst), rs(t.igst), rs(t.claimable), "", rs(t.reverse), rs(t.gstDue), rs(t.gstPaid)]))}
+        <div class="grid two rep-pair">${card("Customers who still owe", rep.owedToUs.length ? table(["Invoice", "Due", "Owed"], rep.owedToUs.map(r => [`${esc(r.customer)}<br><small>${esc(r.number)}</small>`, (r.due ? I.day(r.due) : "") + (r.late ? `<br><span class="pill red">${r.late} days past due</span>` : ""), rs(r.owed)])) : `<p class="muted">Nothing owed.</p>`)}
+          ${card("Bills with no payment recorded", rep.unpaidBills.length ? table(["Bill", "Date", "To pay"], rep.unpaidBills.map(r => [`${esc(r.supplier)}<br><small>${esc(r.number)}</small>`, I.day(r.date), rs(r.owed)])) : `<p class="muted">None.</p>`)}</div>
+        ${card("Costs by type", rep.byType.length ? table(["Type", "Cost"], rep.byType.map(([k, v]) => [esc(k), rs(v)]), ["Total", rs(t.costs)]) : `<p class="muted">No costs yet.</p>`)}
+        ${t.partnerIn || t.partnerOut ? card("Partner money", `<p>Put in: <b>${rs(t.partnerIn)}</b> · Taken out: <b>${rs(t.partnerOut)}</b></p>`) : ""}
+        ${rep.questions.length ? card("Still to confirm", `<ul>${rep.questions.map(q => `<li>${q.who ? `<b>${esc(q.who)}:</b> ` : ""}${esc(q.question)}</li>`).join("")}</ul>`) : ""}
+        ${card("For the accountant", `<p class="muted">An Excel file with a summary, sales, bills and bank payments.</p><div class="row"><select id="month" aria-label="Period" style="width:auto"><option value="">Whole year</option>${months.map(m => `<option value="${m.key}" ${m.key === (month || today.slice(0, 7)) ? "selected" : ""}>${m.name} ${m.key.slice(0, 4)}</option>`).join("")}</select><button class="btn primary" id="dl">Download</button></div>`)}
+        ${demo ? "" : card("Update from the accounts workbook", `<p class="muted">Choose the latest AVRM accounts workbook. It replaces the copy here for that year. Student invoices come from the website and are not counted twice.</p><input type="file" id="wb" accept=".xlsx" aria-label="Accounts workbook">`)}`;
+      $("#dl").onclick = () => {
+        month = $("#month").value; const a = document.createElement("a"), url = URL.createObjectURL(R.accountantFile(rep, month || null));
+        a.href = url; a.download = `${demo ? "SAMPLE-" : ""}avrm-accounts-${month || `${fy}-${String((fy + 1) % 100).padStart(2, "0")}`}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      };
+      if (demo) return;
+      $("#fy").onchange = async e => { fy = +e.target.value; month = ""; try { await load(); render(); } catch (x) { render("", x.message); } };
+      $("#wb").onchange = async e => {
+        const f = e.target.files[0]; if (!f) return; e.target.disabled = true;
+        try {
+          const w = await R.readWorkbook(f), skipped = I.must(await c.rpc("load_accounts", { p: w }));
+          fy = w.fy; month = ""; await load();
+          render(`Loaded ${w.income.length - skipped} invoices, ${w.expenses.length} bills and ${w.bank.length} bank entries.${skipped ? ` ${skipped} student invoices in the workbook were left out, because the website already counts them.` : ""}`);
+        } catch (x) { render("", x.message); }
+      };
+    }
+
+    try {
+      if (demo) { const s = R.sample(); fy = s.fy; rep = R.compute(s, fy, today); render(); return; }
+      c = await B.sb();
+      if (!I.must(await c.from("admins").select("user_id")).length) { app.innerHTML = `<div class="card"><h2>For the ProvenPath team</h2><p>Your own invoices are on <a href="account.html">your account page</a>.</p></div>`; return; }
+      await load(); render();
+    } catch (e) { app.innerHTML = `<p class="error">Could not load: ${esc(e.message)}</p>`; }
+  })();
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261600", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261700", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
   };
   const photo = PHOTOS[id];
   // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
@@ -23,7 +23,7 @@
     operations: "A team checking a folder together",
     analytics: "Three students studying a printed sheet beside a laptop"
   };
-  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261600" alt="${esc(STUDENTS[id])}" width="960" height="640"></figure>` : "";
+  const students = STUDENTS[id] ? `<figure class="crew"><img src="assets/students/${id}.jpg?v=202612261700" alt="${esc(STUDENTS[id])}" width="960" height="640"></figure>` : "";
 
   const roles = D.PATHS.filter(p => p.domain === id);
   const roleTracks = D.PATHS.filter(p => p.domain === id).flatMap(p => p.tracks);
@@ -62,7 +62,7 @@
   const roleTitle = id => (roles.find(r => r.id === id) || {}).title || "";
   const jobCard = (j, showRole) => `<div class="card" id="job-${esc(j.id)}">${showRole ? `<small class="eyebrow" style="display:block;margin-bottom:4px">${esc(roleTitle(j.path))}</small>` : ""}<h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
           <p style="margin:8px 0 6px">${esc(j.desc)}</p><small><b>${esc(j.salary)}</b></small>
-          <div class="course-meta"><b>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
+          <div class="course-meta"><b data-no-logo>Skills you'll build on ProvenPath</b><ul class="skill-learn">${j.skills.map(k => { const c = PP.courseForSkill(k); return `<li>${esc(D.SKILLS[k])}${c ? ` <small class="muted">· ${esc(c.title)}</small>` : ""}</li>`; }).join("")}</ul></div></div>`;
   $("#app").innerHTML = `
   <section class="hero${photo ? "" : " crew-stand"}">
     <div class="wrap${photo ? " about-grid" : ""}"><div>

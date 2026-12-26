@@ -21,7 +21,7 @@ const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "n-guides", "n-top
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
 const organization = {
   "@type": "EducationalOrganization", "@id": ORG, name: "ProvenPath", alternateName: "ProvenPath by AVRM Career Advisory", url: SITE,
-  logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath.jpg",
+  logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath-dream-start.jpg",
   description: "A career-development programme for MBA students and early-career professionals in India: a free career-fit assessment, The Wellspring study service, courses and job preparation.",
   parentOrganization: { "@type": "Organization", name: "AVRM Career Advisory" }, founder: { "@id": PERSON },
   email: "handhold@provenpath.co.in", telephone: "+91-98860-40649",
@@ -53,19 +53,23 @@ const attr = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repla
 const unattr = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"), write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 
+// The card LinkedIn and WhatsApp show when a page is shared, where it should differ from the search title.
+// LinkedIn keeps a copy of the picture by its address: give a new picture a new file name.
+const SHARE = { "index.html": { title: "Discover your career. Etch the path to your dream start.", description: "Take a free 20-minute career-fit assessment, see which of 57 roles suit you and why, and follow a learning plan for the job you choose." } };
+
 function setHead(html, file, info) {
-  const share = info.title.replace(/^ProvenPath · /, "");
+  const share = SHARE[file] || { title: info.title.replace(/^ProvenPath · /, ""), description: info.description };
   const block = `  <!-- seo:start (written by tools/build-seo.js) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ProvenPath">
   <meta property="og:locale" content="en_IN">
-  <meta property="og:title" content="${attr(share)}">
-  <meta property="og:description" content="${attr(info.description)}">
+  <meta property="og:title" content="${attr(share.title)}">
+  <meta property="og:description" content="${attr(share.description)}">
   <meta property="og:url" content="${url(file)}">
-  <meta property="og:image" content="${SITE}assets/og-provenpath.jpg">
+  <meta property="og:image" content="${SITE}assets/og-provenpath-dream-start.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ProvenPath: Your steps. Your future.">
+  <meta property="og:image:alt" content="ProvenPath: Discover your career. Etch the path to your dream start.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(structuredData(file, info)).replace(/</g, "\\u003c")}</script>
   <!-- seo:end -->

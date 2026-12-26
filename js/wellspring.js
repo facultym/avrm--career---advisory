@@ -1,4 +1,4 @@
-/* ProvenPath — The Wellspring, the study resources page. A student asks a question or picks a job, and gets the topics that job needs with
+/* ProvenPath — The Wellspring, the study service. A student asks a question or picks a job, and gets the topics that job needs with
    something to read, watch and hear for each. The library is js/help-data.js; answers are looked up in it, not generated.
    Views: #role-<id>, #topic-<id>, otherwise the start page. */
 (function () {
@@ -93,8 +93,9 @@
     const u = PP.currentUser(), mine = u && u.chosenPath && roleOf(u.chosenPath);
     app.innerHTML = `
     <section class="hero hd-hero"><div class="wrap">
+      <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
-      <p class="lead">One pool of articles, videos and podcasts for the job you want. Ask about a term, a topic or a job to get a plain answer and what to study next.</p>
+      <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job, follow a study guide, and write to a mentor when you are stuck.</p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     </div></section>
@@ -134,7 +135,7 @@
     const [, kind, id] = /^#(role|topic)-(\w+)$/.exec(location.hash) || [];
     const r = kind === "role" && H.ROLES[id] && roleOf(id), t = kind === "topic" && Object.prototype.hasOwnProperty.call(H.TOPICS, id);
     if (r) roleView(r); else if (t) topicView(id); else home();
-    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "The Wellspring: Study Resources for Every Career"} · ProvenPath`;
+    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : "The Wellspring: A Study Service for Every Career"} · ProvenPath`;
   }
 
   // ---------- clicks ----------

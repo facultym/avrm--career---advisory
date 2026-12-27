@@ -4,6 +4,13 @@ const $ = PP.$, $$ = PP.$$, esc = PP.esc, D = PP.D;
 PP.renderChrome("index");
 PP.renderTestimonials($("#testimonial-list"));
 
+// The demo film downloads only when played. One video plays at a time on the page.
+const film = $("#demo-film"), filmVideo = film.querySelector("video");
+film.querySelector(".tv-play").onclick = () => { filmVideo.controls = true; filmVideo.focus(); filmVideo.play().catch(() => {}); };
+filmVideo.addEventListener("play", () => film.classList.add("started"));
+filmVideo.addEventListener("ended", () => { filmVideo.controls = false; filmVideo.load(); film.classList.remove("started"); });
+$$("video").forEach(v => v.addEventListener("play", () => $$("video").forEach(o => { if (o !== v) o.pause(); })));
+
 // Each step: icon, name, what it means for the student, a small example, and where to go next.
 const list = (items, right = -1) => items.map((t, n) => `<i style="--n:${n}"${n === right ? ' class="right"' : ""}>${t}</i>`).join("");
 const STEPS = [

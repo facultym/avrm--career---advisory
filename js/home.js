@@ -79,10 +79,6 @@ wide.addEventListener("change", () => { if (wide.matches) open($(".step.open", p
 // ---------- The Wellspring: a taste of what it answers, taken from its own library ----------
 const H = window.PP_HELP;
 const DIPS = [["What is ROAS?", "dm_paid", "ROAS"], ["What is a break-even point?", "fin_budget", "Break-even point"], ["What is the STAR method?", "ess_interview", "STAR"], ["What is the bullwhip effect?", "ops_scm", "Bullwhip effect"]];
-$("#n-guides").textContent = Object.keys(H.ROLES).length; $("#n-topics").textContent = Object.keys(H.TOPICS).length;
-// Some sources serve more than one topic, so each is counted once.
-const library = Object.values(H.TOPICS), kinds = f => new Set(library.map(f)).size;
-$("#n-more").textContent = kinds(t => t.read.url) + kinds(t => t.watch.id) + kinds(t => t.listen.url || t.listen.show + "/" + t.listen.episode);
 $("#dip-asks").innerHTML = DIPS.map(([q]) => `<button type="button">${q}</button>`).join("");
 const asks = $$("#dip-asks button");
 const dip = i => {

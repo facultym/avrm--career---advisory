@@ -104,7 +104,7 @@
     <section class="section" style="padding-top:36px"><div class="wrap">
       ${mine ? `<a class="hd-role" style="margin-bottom:28px;border-color:var(--accent)" href="#role-${mine.id}"><span>Your target job: ${esc(mine.title)}</span><small>Open study guide</small></a>` : ""}
       <h2>Choose the job you want</h2>
-      <p class="muted">Each of the ${D.PATHS.length} jobs has a study guide: the topics to understand, in order, with free material from outside experts.</p>
+      <p class="muted">Every job has a study guide: the topics to understand, in order, with free material from outside experts.</p>
       <div class="hd-areas" role="group" aria-label="Career areas">${D.DOMAINS.map(d => `<button type="button" data-area="${d.id}" aria-pressed="${d.id === area}">${esc(d.title)}</button>`).join("")}</div>
       ${D.DOMAINS.map(d => `<div class="hd-area" data-list="${d.id}"${d.id === area ? "" : " hidden"}><h3 class="sr-only">${esc(d.title)}</h3><div class="hd-roles">${D.PATHS.filter(p => p.domain === d.id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}<small>${H.ROLES[p.id].length} topics</small></a>`).join("")}</div></div>`).join("")}
     </div></section>${contact}`;
@@ -136,7 +136,7 @@
     const [, kind, id] = /^#(role|topic)-(\w+)$/.exec(location.hash) || [];
     const r = kind === "role" && H.ROLES[id] && roleOf(id), t = kind === "topic" && Object.prototype.hasOwnProperty.call(H.TOPICS, id);
     if (r) roleView(r); else if (t) topicView(id); else home();
-    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : `The Wellspring: Study Guides for ${D.PATHS.length} MBA Jobs`} · ProvenPath`;
+    document.title = `${r ? r.title + " Study Guide" : t ? nameOf(id) : `The Wellspring: Free Study Guides for MBA Jobs`} · ProvenPath`;
   }
 
   // ---------- clicks ----------

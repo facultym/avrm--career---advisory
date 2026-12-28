@@ -1,12 +1,8 @@
-/* ProvenPath — explains The Wellspring (about-wellspring.html). Every number and topic comes from js/help-data.js,
-   so the page stays true when the library grows. */
+/* ProvenPath — explains The Wellspring (about-wellspring.html). The topics come from js/help-data.js.
+   The library is described in words, not counts, as Dr. Mahadev asked. */
 (function () {
   const D = PP.D, H = window.PP_HELP, esc = PP.esc, all = Object.entries(H.TOPICS);
   const nameOf = id => H.TOPICS[id].name || D.SKILLS[id];
-  const count = f => new Set(all.map(f)).size;
-  const jobs = D.PATHS.length;
-  const terms = all.reduce((n, [, t]) => n + t.terms.length, 0);
-  const material = count(([, t]) => t.read.url) + count(([, t]) => t.watch.id) + count(([, t]) => t.listen.url || t.listen.show + "/" + t.listen.episode);
 
   // Each topic is listed once, under the career area where most jobs need it. Topics that every job needs come first.
   const uses = (id, area) => D.PATHS.filter(p => p.domain === area && H.ROLES[p.id].includes(id)).length;
@@ -31,16 +27,15 @@
       <a class="btn accent lg" href="wellspring.html">Visit The Wellspring</a>
     </div>
     <dl class="ws-count">
-      <div><dt>jobs, each with its own study guide</dt><dd>${jobs}</dd></div>
-      <div><dt>topics explained in plain words</dt><dd>${all.length}</dd></div>
-      <div><dt>business terms made clear</dt><dd>${terms}</dd></div>
-      <div><dt>articles, videos and podcasts</dt><dd>${material}</dd></div>
+      <div><dt>study guides, articles, videos and podcasts for every job</dt><dd>Vast</dd></div>
+      <div><dt>plain words, on any device, with no sign-up</dt><dd>Accessible</dd></div>
+      <div><dt>every resource, for everyone</dt><dd>Free</dd></div>
     </dl>
   </div></section>
 
   <section class="section"><div class="wrap">
     <h2>See what one topic gives you</h2>
-    <p class="muted ws-intro">All ${all.length} topics are laid out like this one, so you always know where to begin.</p>
+    <p class="muted ws-intro">Every topic is laid out like this one, so you always know where to begin.</p>
     <article class="ws-sample">
       <div>
         <h3>${esc(nameOf(sampleId))}</h3>
@@ -59,7 +54,7 @@
   <section class="section alt"><div class="wrap">
     <h2>Everything you can learn here</h2>
     <p class="muted ws-intro">Choose a career area, then any topic to open it.</p>
-    <div class="ws-map">${groups.map(g => `<details${wide || !g.id ? " open" : ""}><summary><h3>${esc(g.title)}</h3><small>${g.ids.length} topics</small></summary><ul>${g.ids.map(id => `<li><a href="wellspring.html#topic-${id}">${esc(nameOf(id))}</a></li>`).join("")}</ul></details>`).join("")}</div>
+    <div class="ws-map">${groups.map(g => `<details${wide || !g.id ? " open" : ""}><summary><h3>${esc(g.title)}</h3></summary><ul>${g.ids.map(id => `<li><a href="wellspring.html#topic-${id}">${esc(nameOf(id))}</a></li>`).join("")}</ul></details>`).join("")}</div>
   </div></section>
 
   <section class="section"><div class="wrap ws-two">

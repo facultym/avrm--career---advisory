@@ -15,7 +15,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const CAREERS = ["sales", "marketing", "digital", "finance", "hr", "operations", "analytics"].map(d => `career-${d}.html`);
 // Public pages, and the elements their scripts fill in.
-const PAGES = { "index.html": ["n-areas", "n-roles", "steps", "dip-asks", "dip-answer", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
+const PAGES = { "index.html": ["steps", "dip-asks", "dip-answer", "track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
   ...Object.fromEntries(CAREERS.map(c => [c, ["app"]])), "privacy.html": [] };
 
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
@@ -55,7 +55,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"), write = (f, s) =>
 
 // The card LinkedIn and WhatsApp show when a page is shared, where it should differ from the search title.
 // LinkedIn keeps a copy of the picture by its address: give a new picture a new file name.
-const SHARE = { "index.html": { title: "Discover your career. Etch the path to your dream start.", description: "Take a free 20-minute career-fit assessment, see which of 57 roles suit you and why, and follow a learning plan for the job you choose." } };
+const SHARE = { "index.html": { title: "Discover your career. Etch the path to your dream start.", description: "Take a free 20-minute career-fit assessment, see which jobs suit you and why, and follow a learning plan for the job you choose." } };
 
 function setHead(html, file, info) {
   const share = SHARE[file] || { title: info.title.replace(/^ProvenPath · /, ""), description: info.description };

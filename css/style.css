@@ -178,9 +178,7 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .photos .testimonial figcaption { order: -1; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
 .photos .testimonial figcaption img { width: 96px; height: 96px; border-radius: 14px; object-position: 50% 30%; flex: none; }
 .photos .testimonial figcaption .btn { white-space: nowrap; }
-.photos .testimonial blockquote { margin-bottom: 12px; }
-.full-words summary { cursor: pointer; font-weight: 600; color: var(--navy-2); padding: 4px 0; }
-.full-words p { margin: 8px 0 0; color: var(--muted); }
+.photos .testimonial blockquote { margin-bottom: 0; }
 /* Home page: one sideways-moving row */
 .ts-controls { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 .testimonials.strip { display: flex; align-items: stretch; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 10px; }

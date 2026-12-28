@@ -66,7 +66,7 @@ Use only real quotes, with each student's written permission (and separate permi
 For a video, add `video`, `poster` (a still), `length` ("0:42") and, if you have the words, `captions` (a `.vtt` file). `quote` is then optional. The About page shows the still, and one sentence (`line`, or the `quote` if there is none) instead of the video. Prepare each phone video first, so it is small, evenly loud and carries no location data:
 
 ```sh
-ffmpeg -i in.mov -map 0:v:0 -map 0:a:0 -map_metadata -1 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 96k -movflags +faststart full-name.mp4
+ffmpeg -i in.mov -map 0:v:0 -map 0:a:0 -map_metadata -1 -vf "scale=480:848,setsar=1,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 27 -profile:v main -level:v 3.1 -bf 0 -g 60 -af "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100:async=1:first_pts=0" -ac 2 -c:a aac -b:a 96k -brand mp42 -movflags +faststart full-name.mp4
 ffmpeg -ss 5 -i in.mov -frames:v 1 -q:v 3 full-name.jpg
 ```
 

@@ -47,7 +47,7 @@ small, .muted { color: var(--muted); }
 .nav a:hover { background: var(--bg); color: var(--ink); }
 .nav a.active { background: var(--navy-soft); color: var(--navy); }
 .userbox { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
-.avatar-chip { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.avatar-chip { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 16px; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }

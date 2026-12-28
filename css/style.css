@@ -184,6 +184,8 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .testimonials.strip { display: flex; align-items: stretch; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 10px; }
 .strip > .testimonial { flex: 0 0 min(440px, 86%); max-width: none; scroll-snap-align: start; justify-content: flex-start; }
 .strip .tv-frame { aspect-ratio: 4 / 5; max-width: none; }
+.tv-note { position: absolute; left: 14px; right: 14px; top: 14px; margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(0, 0, 0, .78); color: #fff; font-size: .92rem; text-align: center; pointer-events: none; }
+.tv-note:empty { display: none; }
 .tv-subs { position: absolute; left: 10px; right: 10px; bottom: 62px; text-align: center; pointer-events: none; font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
 .tv-subs span { padding: 3px 8px; border-radius: 5px; background: rgba(0, 0, 0, .78); color: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tv-subs span:empty { display: none; }

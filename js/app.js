@@ -102,11 +102,41 @@
     players.forEach(v => {
       const frame = v.parentElement;
       frame.querySelector(".tv-play").addEventListener("click", () => { v.controls = true; v.focus(); v.play().catch(() => {}); });
+      retryVideo(v, frame);
       v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
       v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
       subtitles(v, frame);
     });
     if (strip && list.length > 1) moveStrip(el);
+  }
+  // Phones fetch a video in pieces. Our host answers from several machines that can stamp the same file differently,
+  // and an iPhone may then reject it. So if a video fails, we fetch the whole file in one go and play that copy.
+  function retryVideo(v, frame) {
+    const src = v.getAttribute("src"), note = document.createElement("p");
+    note.className = "tv-note"; note.setAttribute("role", "status"); frame.append(note);
+    const say = t => { note.textContent = t; };
+    const giveUp = () => {
+      say("This video didn't load. Tap to try again.");
+      v.controls = false; v.removeAttribute("src"); v.load(); frame.classList.remove("started");
+    };
+    v.addEventListener("playing", () => say(""));
+    frame.querySelector(".tv-play").addEventListener("click", () => { say(""); if (!v.hasAttribute("src")) v.src = src; }, true);
+    v.addEventListener("error", async () => {
+      if (!v.hasAttribute("src")) return;
+      if (v.src.startsWith("blob:")) { URL.revokeObjectURL(v.src); giveUp(); return; }
+      const at = v.currentTime;
+      v.controls = false; say("Loading the video…");
+      try {
+        const res = await fetch(src, { cache: "reload" });
+        if (!res.ok) throw new Error(res.status);
+        v.src = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));
+      } catch (e) { giveUp(); return; }
+      v.controls = true;
+      if (at) v.addEventListener("loadedmetadata", () => { v.currentTime = at; }, { once: true });
+      // The tap that started the video still counts. If another video was started meanwhile, or the phone wants a new tap, wait for one.
+      if ([...document.querySelectorAll("video")].some(o => o !== v && !o.paused)) { say(""); return; }
+      v.play().catch(() => { if (!v.error) say(""); });
+    });
   }
   // Draws the captions on the video ourselves, because phones differ in whether and how they show them.
   // In full screen only the video itself is visible, so there the browser draws them.
@@ -637,7 +667,7 @@
 
   window.PP = {
     D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,
-    read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS

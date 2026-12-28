@@ -1,9 +1,13 @@
-/* ProvenPath: real openings on Naukri for each role. Loaded after js/app.js on jobs.html and the career pages.
-   Naukri's terms (https://www.naukri.com/termsconditions, read 2026-12-28) bar deep links without prior permission from its owner,
-   Info Edge, and bar copying its adverts. So the button copies the role's search words and opens Naukri's home page.
-   Don't link to its search or job pages, or show its adverts here, without written permission. */
+/* ProvenPath: real openings on Naukri and LinkedIn for each role. Loaded after js/app.js on jobs.html and the career pages.
+   Both sites' terms bar deep links without their prior permission (https://www.naukri.com/termsconditions and
+   https://www.linkedin.com/legal/user-agreement, December 2026), and bar copying their adverts. So each button copies the role's
+   search words and opens the site's home page. Don't link to their search or job pages, or show their adverts here, without written permission. */
 (function () {
-  const esc = PP.esc, HOME = "https://www.naukri.com/";
+  const esc = PP.esc;
+  const SITES = {
+    naukri: { name: "Naukri", home: "https://www.naukri.com/", next: 'choose "Fresher" for experience' },
+    linkedin: { name: "LinkedIn", home: "https://www.linkedin.com/", next: 'choose "Jobs". You need to be signed in to LinkedIn' }
+  };
   // Search words for each role (ids from PATHS), pitched at the starting job an MBA fresher would apply for.
   const WORDS = {
     bd: "business development executive", fmcg: "FMCG sales officer", retail: "store manager trainee", sdr: "sales development representative",
@@ -21,20 +25,20 @@
     ba: "business analyst", da: "data analyst", mc: "management consultant", bi: "BI analyst", opsana: "supply chain analyst", riskana: "credit risk analyst", custana: "customer analytics"
   };
 
-  function naukriLink(roleId) {
+  function openingsBox(roleId) {
     const w = WORDS[roleId]; if (!w) return "";
-    return `<div class="note" data-plain><b>Real openings on Naukri</b><br>Search words for this role: <b>${esc(w)}</b>
-      <div class="row" style="margin-top:8px"><a class="btn small primary" href="${HOME}" target="_blank" rel="noopener" data-naukri="${esc(roleId)}">Copy words and open Naukri</a></div>
-      <small class="muted" role="status">Paste the words into Naukri's search box and choose "Fresher" for experience. You apply on Naukri, which is a separate website.</small></div>`;
+    return `<div class="note" data-plain><b>Find real openings</b><br>Search words for this role: <b>${esc(w)}</b>
+      <div class="row" style="margin-top:8px">${Object.entries(SITES).map(([id, s]) => `<a class="btn small primary" href="${s.home}" target="_blank" rel="noopener" data-openings="${id}" data-role="${esc(roleId)}">Copy words and open ${s.name}</a>`).join("")}</div>
+      <small class="muted" role="status">Paste the words into the site's search box. You apply there: Naukri and LinkedIn are separate websites.</small></div>`;
   }
   document.addEventListener("click", e => {
-    const a = e.target.closest("[data-naukri]"); if (!a) return;
-    const words = WORDS[a.dataset.naukri], said = a.closest(".note").querySelector("[role=status]");
-    PP.track("naukri_open", { role: a.dataset.naukri });
+    const a = e.target.closest("[data-openings]"); if (!a) return;
+    const site = SITES[a.dataset.openings], words = WORDS[a.dataset.role], said = a.closest(".note").querySelector("[role=status]");
+    PP.track("openings_open", { site: a.dataset.openings, role: a.dataset.role });
     // The link opens by itself; if copying is refused, the words are still on the page to type.
-    const failed = () => { said.textContent = `Your browser didn't copy the words. Type "${words}" into Naukri's search box.`; };
+    const failed = () => { said.textContent = `Your browser didn't copy the words. Type "${words}" into ${site.name}'s search box, then ${site.next}.`; };
     if (!navigator.clipboard) return failed();
-    navigator.clipboard.writeText(words).then(() => { said.textContent = `Copied. Paste "${words}" into Naukri's search box and choose "Fresher" for experience.`; }, failed);
+    navigator.clipboard.writeText(words).then(() => { said.textContent = `Copied. Paste "${words}" into ${site.name}'s search box, then ${site.next}.`; }, failed);
   });
-  PP.naukriLink = naukriLink;
+  PP.openingsBox = openingsBox;
 })();

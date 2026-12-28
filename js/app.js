@@ -138,29 +138,54 @@
       v.play().catch(() => { if (!v.error) say(""); });
     });
   }
-  // Moves the row one testimonial at a time. It waits while someone is reading, touching or watching, and has a Pause button.
+  // Moves the row one testimonial at a time, either way and without an end: a card from the far side is put
+  // in front of or behind the others as needed. By itself the row keeps the direction of the last arrow used.
+  // It waits while someone is reading, touching or watching, and has a Pause button.
   function moveStrip(el) {
     const row = el.querySelector(".strip"), toggle = el.querySelector('[data-ts="toggle"]'), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let on = !calm, visible = false, quietUntil = 0, goal = null, goalTimer;
-    const step = dir => {
-      const max = row.scrollWidth - row.clientWidth, gap = row.children[1].offsetLeft - row.children[0].offsetLeft;
-      const from = goal ?? row.scrollLeft; // still gliding from the last tap
-      let left = Math.max(0, Math.min(max, (Math.round(from / gap) + dir) * gap));
-      if (dir > 0 && from >= max - 4) left = 0;
-      if (dir < 0 && from <= 4) left = max;
-      goal = left; clearTimeout(goalTimer); goalTimer = setTimeout(() => { goal = null; }, 700);
-      row.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
+    let on = !calm, visible = false, quietUntil = 0, way = 1, touching = false, goal = null, goalTimer, settleTimer;
+    const gapOf = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
+    const maxOf = () => row.scrollWidth - row.clientWidth;
+    // Puts the last card first (dir -1) or the first card last (dir 1), without anything seeming to move.
+    const turn = dir => {
+      const gap = gapOf(), at = row.scrollLeft;
+      row.style.scrollSnapType = "none";
+      if (dir < 0) row.prepend(row.lastElementChild); else row.append(row.firstElementChild);
+      row.scrollLeft = at - dir * gap;
+      row.style.scrollSnapType = "";
+      if (goal !== null) goal -= dir * gap;
     };
+    const step = dir => {
+      const gap = gapOf();
+      if (maxOf() < gap * 1.5) { row.scrollTo({ left: dir > 0 ? maxOf() : 0, behavior: calm ? "auto" : "smooth" }); return; } // too few cards to go round
+      goal = (Math.round((goal ?? row.scrollLeft) / gap) + dir) * gap; // the old goal counts if still gliding from the last tap
+      if (goal < 0) turn(-1); else if (goal > maxOf()) turn(1);
+      clearTimeout(goalTimer); goalTimer = setTimeout(() => { goal = null; }, 700);
+      row.scrollTo({ left: goal, behavior: calm ? "auto" : "smooth" });
+    };
+    // Once the row is still, make sure there is a card to swipe to on both sides.
+    const free = card => !card.contains(document.activeElement) && !card.querySelector(".started");
+    const settle = () => {
+      if (touching || goal !== null) { ready(); return; }
+      const gap = gapOf(), max = maxOf();
+      if (max < gap * 2.5) return;
+      if (row.scrollLeft < gap / 2) { if (free(row.lastElementChild)) turn(-1); }
+      else if (row.scrollLeft > max - gap / 2 && free(row.firstElementChild)) turn(1);
+    };
+    const ready = () => { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); };
     const label = () => { toggle.textContent = on ? "Pause" : "Play"; toggle.setAttribute("aria-label", on ? "Pause the moving testimonials" : "Move the testimonials automatically"); };
     const rest = () => { quietUntil = Date.now() + 12000; };
     label();
     toggle.addEventListener("click", () => { on = !on; quietUntil = 0; label(); });
-    el.querySelector('[data-ts="prev"]').addEventListener("click", () => { rest(); step(-1); });
-    el.querySelector('[data-ts="next"]').addEventListener("click", () => { rest(); step(1); });
+    el.querySelector('[data-ts="prev"]').addEventListener("click", () => { rest(); way = -1; step(-1); });
+    el.querySelector('[data-ts="next"]').addEventListener("click", () => { rest(); way = 1; step(1); });
     ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => row.addEventListener(k, rest, { passive: true }));
-    new IntersectionObserver(([x]) => { visible = x.isIntersecting; }, { threshold: .4 }).observe(row);
+    row.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(k => row.addEventListener(k, e => { touching = e.touches.length > 0; ready(); }, { passive: true }));
+    row.addEventListener("scroll", ready, { passive: true });
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; if (visible) ready(); }, { threshold: .4 }).observe(row);
     setInterval(() => {
-      if (on && visible && !document.hidden && Date.now() > quietUntil && !row.matches(":hover, :focus-within") && !row.querySelector(".started")) step(1);
+      if (on && visible && !document.hidden && Date.now() > quietUntil && !row.matches(":hover, :focus-within") && !row.querySelector(".started")) step(way);
     }, 5000);
   }
 

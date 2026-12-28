@@ -34,9 +34,8 @@ const SOUNDS = {
   hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
   analytics: "You look for the pattern behind a problem"
 };
-$("#n-areas").textContent = D.DOMAINS.length; $("#n-roles").textContent = D.PATHS.length;
 $("#track-list").innerHTML = D.DOMAINS.map(dm => `<a class="domain-tile" data-area="${dm.id}" href="career-${dm.id}.html"><div class="tile-icon">${PP.icon(dm.id)}</div><div><b>${esc(dm.title)}</b><small>${esc(SOUNDS[dm.id] || "Explore roles")}</small></div></a>`).join("")
-  + `<a class="domain-tile unsure" href="assessment.html"><div><b>A bit of everything? Or none of them?</b><small>That's fine. The free assessment will help you see where you fit.</small></div></a>`;
+  + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
 
 // ---------- one quick question ----------
 // Each answer points to the areas where that kind of work is common. Nothing is saved or scored.
@@ -73,16 +72,12 @@ steps.forEach(s => {
   // On a computer one call-out is always open. On a phone each opens and closes by itself, so the tapped step never jumps away.
   b.addEventListener("click", () => wide.matches ? open(s) : show(s, !s.classList.contains("open")));
 });
-open(steps[0]);
+if (wide.matches) open(steps[0]);
 wide.addEventListener("change", () => { if (wide.matches) open($(".step.open", path) || steps[0]); });
 
 // ---------- The Wellspring: a taste of what it answers, taken from its own library ----------
 const H = window.PP_HELP;
 const DIPS = [["What is ROAS?", "dm_paid", "ROAS"], ["What is a break-even point?", "fin_budget", "Break-even point"], ["What is the STAR method?", "ess_interview", "STAR"], ["What is the bullwhip effect?", "ops_scm", "Bullwhip effect"]];
-$("#n-guides").textContent = Object.keys(H.ROLES).length; $("#n-topics").textContent = Object.keys(H.TOPICS).length;
-// Some sources serve more than one topic, so each is counted once.
-const library = Object.values(H.TOPICS), kinds = f => new Set(library.map(f)).size;
-$("#n-more").textContent = kinds(t => t.read.url) + kinds(t => t.watch.id) + kinds(t => t.listen.url || t.listen.show + "/" + t.listen.episode);
 $("#dip-asks").innerHTML = DIPS.map(([q]) => `<button type="button">${q}</button>`).join("");
 const asks = $$("#dip-asks button");
 const dip = i => {

@@ -6,7 +6,7 @@ Each was cropped and resized; nothing in the pictures was changed. When Dr. Maha
 
 | File | Page | Source |
 |---|---|---|
-| presenting.jpg | Not in use (was Home, five steps) | https://unsplash.com/photos/men-and-women-having-a-meeting-cW4lLTavU80 |
+| presenting.jpg | Home, five steps | https://unsplash.com/photos/men-and-women-having-a-meeting-cW4lLTavU80 |
 | colleagues.jpg | Home, last section | https://www.pexels.com/photo/7581127/ |
 | sales.jpg | Sales | https://www.pexels.com/photo/7580636/ |
 | marketing.jpg | Marketing | https://www.pexels.com/photo/7581110/ |

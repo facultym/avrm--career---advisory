@@ -89,11 +89,11 @@
   }
 
   // ---------- testimonials ----------
-  function renderTestimonials(el) {
+  function renderTestimonials(el, { strip = false } = {}) {
     if (!el) return;
     const list = D.TESTIMONIALS || [];
     if (!list.length) { const sec = el.closest("section"); if (sec) sec.hidden = true; return; }
-    el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
+    el.innerHTML = `${strip && list.length > 1 ? `<div class="ts-controls"><button type="button" class="btn small" data-ts="prev" aria-label="Previous testimonial">←</button><button type="button" class="btn small" data-ts="toggle">Pause</button><button type="button" class="btn small" data-ts="next" aria-label="Next testimonial">→</button></div>` : ""}<div class="testimonials${strip ? " strip" : ""}"${strip ? ` tabindex="0" role="group" aria-label="Student testimonials, scroll sideways for more"` : ""}>${list.map(t => `<figure class="card testimonial">
       ${t.video ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}">${t.captions ? `<track kind="captions" src="${esc(t.captions)}" srclang="en" label="English" default>` : ""}</video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote ? `<blockquote>“${esc(t.quote)}”</blockquote>` : ""}
       <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
         <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="See full career on LinkedIn: ${esc(t.name)} (opens in a new tab)">See full career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
@@ -105,6 +105,32 @@
       v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
       v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
     });
+    if (strip && list.length > 1) moveStrip(el);
+  }
+  // Moves the row one testimonial at a time. It waits while someone is reading, touching or watching, and has a Pause button.
+  function moveStrip(el) {
+    const row = el.querySelector(".strip"), toggle = el.querySelector('[data-ts="toggle"]'), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let on = !calm, visible = false, quietUntil = 0, goal = null, goalTimer;
+    const step = dir => {
+      const max = row.scrollWidth - row.clientWidth, gap = row.children[1].offsetLeft - row.children[0].offsetLeft;
+      const from = goal ?? row.scrollLeft; // still gliding from the last tap
+      let left = Math.max(0, Math.min(max, (Math.round(from / gap) + dir) * gap));
+      if (dir > 0 && from >= max - 4) left = 0;
+      if (dir < 0 && from <= 4) left = max;
+      goal = left; clearTimeout(goalTimer); goalTimer = setTimeout(() => { goal = null; }, 700);
+      row.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
+    };
+    const label = () => { toggle.textContent = on ? "Pause" : "Play"; toggle.setAttribute("aria-label", on ? "Pause the moving testimonials" : "Move the testimonials automatically"); };
+    const rest = () => { quietUntil = Date.now() + 12000; };
+    label();
+    toggle.addEventListener("click", () => { on = !on; quietUntil = 0; label(); });
+    el.querySelector('[data-ts="prev"]').addEventListener("click", () => { rest(); step(-1); });
+    el.querySelector('[data-ts="next"]').addEventListener("click", () => { rest(); step(1); });
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => row.addEventListener(k, rest, { passive: true }));
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; }, { threshold: .4 }).observe(row);
+    setInterval(() => {
+      if (on && visible && !document.hidden && Date.now() > quietUntil && !row.matches(":hover, :focus-within") && !row.querySelector(".started")) step(1);
+    }, 5000);
   }
 
   // ---------- catalogue (built-in + studio-published) ----------

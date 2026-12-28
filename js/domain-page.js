@@ -166,9 +166,10 @@
     box.innerHTML = `<div class="modal-back" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="Sample jobs: ${esc(r.title)}">
       <div class="row between" style="align-items:flex-start"><div><small class="muted">${esc(dm.title)}${r.vertical ? " · " + esc(r.vertical) : ""}</small><h2 style="margin:2px 0 0">${esc(r.title)}</h2></div><button class="btn small ghost" type="button" data-close>Back to roles</button></div>
       <p class="muted" style="margin-top:6px">${esc(r.blurb)}</p>
+      <div style="margin-top:14px">${PP.openingsBox(r.id)}</div>
       <h3 style="margin-top:14px">Sample job${js.length === 1 ? "" : "s"} for this role</h3>
       <div class="grid" style="gap:12px">${js.map(j => jobCard(j, false)).join("")}</div>
-      <p class="muted" style="margin-top:12px"><small>Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
+      <p class="muted" style="margin-top:12px"><small>Sample jobs are not real openings. Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
     box.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeJobs(); }));
     history.replaceState(null, "", "#jobs-" + id);
     const btn = box.querySelector("button[data-close]"); if (btn) btn.focus();

@@ -18,6 +18,7 @@
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/config.js?v=202612260740"></script>
   <script src="js/app.js?v=202612262000"></script>
+  <script src="js/openings.js?v=202612281345"></script>
   <script src="js/cloud.js?v=202612261700"></script>
   <script>
   const u0 = PP.guard("planned");
@@ -26,6 +27,7 @@
     const D = PP.D, esc = PP.esc, $ = PP.$;
     const STAGES = ["Saved", "Applied", "Interview", "Offer"];
     const me = () => PP.currentUser();
+    let searchRole = PP.pathById(u0.chosenPath) ? u0.chosenPath : D.PATHS[0].id;
     function modal(html) { $("#modal").innerHTML = `<div class="modal-back"><div class="modal">${html}</div></div>`; PP.$$("[data-close]").forEach(b => b.onclick = () => $("#modal").innerHTML = ""); }
 
     function render() {
@@ -33,14 +35,19 @@
       const gaps = R ? R.building : [];
       const lessonFor = k => [...u.plan.map(p => p.id), ...Object.keys(D.LESSONS)].find(id => PP.getLesson(id).skills.includes(k) && !u.done[id]);
       const apps = u.applications || {};
-      $("#app").innerHTML = `<div class="row between"><div><h1 style="margin:0">Best-fit jobs</h1>
-        <p class="muted">Ranked for your path: 60% skills, 25% career path, 15% location. The job you were matched to stays pinned on top.</p></div>
+      $("#app").innerHTML = `<div class="row between"><div><h1 style="margin:0">Your jobs</h1>
+        <p class="muted">Search real openings on Naukri or LinkedIn, then use the sample jobs to see your fit and practise applying.</p></div>
         ${R ? `<div class="pill green" style="font-size:.9rem;padding:6px 12px">Readiness ${R.score} · ${esc(R.label)}</div>` : ""}</div>
-        <div class="grid side" style="margin-top:12px">
-          <div>${ranked.map(({ job: j, fit, reason, pinned }) => {
+        <section class="card" style="margin-top:12px"><h2 style="margin-top:0">Real openings</h2>
+          <label for="nrole">Role to search for</label>
+          <select id="nrole" style="margin:4px 0 12px">${D.DOMAINS.map(d => `<optgroup label="${esc(d.title)}">${D.PATHS.filter(p => p.domain === d.id).map(p => `<option value="${p.id}" ${p.id === searchRole ? "selected" : ""}>${esc(p.title)}${p.id === u.chosenPath ? " (your target job)" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
+          <div id="nlink">${PP.openingsBox(searchRole)}</div></section>
+        <div class="grid side" style="margin-top:20px">
+          <div><h2 style="margin:0">Sample jobs</h2><p class="muted">These are not real openings, and company names are made up. Ranked for your path: 60% skills, 25% career path, 15% location. The job you were matched to stays pinned on top.</p>
+          ${ranked.map(({ job: j, fit, reason, pinned }) => {
             const a = apps[j.id];
             return `<div class="job ${pinned ? "pinned" : ""}">
-              <div class="row between"><div>${pinned ? `<span class="pill orange">📌 Matched on your fit report</span> ` : ""}${j.partner ? `<span class="pill">Partner employer</span>` : `<span class="pill grey">External listing</span>`}
+              <div class="row between"><div>${pinned ? `<span class="pill orange">📌 Matched on your fit report</span> ` : ""}<span class="pill grey">Sample job</span>
                 <h3 style="margin:6px 0 0">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)} · ${esc(j.salary)}</small></div>
                 <div style="text-align:right"><div class="big-score" style="font-size:1.8rem">${fit}</div><small class="muted">fit</small></div></div>
               <p style="margin:8px 0 6px;font-size:.92rem">${esc(reason)}</p>
@@ -49,11 +56,11 @@
               <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.9rem">Job details</summary><p style="font-size:.9rem;margin-top:6px">${esc(j.desc)}</p></details>
               <div class="row" style="margin-top:10px">
                 <button class="btn small" data-tailor="${j.id}">${u.tailored[j.id] ? "✓ Tailored · edit" : "Tailor resume"}</button>
-                ${a && a.status !== "Saved" ? `<span class="pill green">${esc(a.status)}</span>` : `<button class="btn small primary" data-apply="${j.id}">Apply</button>`}
+                ${a && a.status !== "Saved" ? `<span class="pill green">${esc(a.status)}</span>` : `<button class="btn small primary" data-apply="${j.id}">Practise applying</button>`}
                 ${a ? "" : `<button class="btn small ghost" data-save="${j.id}">Save</button>`}
               </div></div>`;
           }).join("")}
-          <p class="muted" style="font-size:.82rem;margin-top:10px">Listings shown are seeded partner jobs with fictional company names. Live job search can be switched on with a job-feed API key.</p></div>
+          <p class="muted" style="font-size:.82rem;margin-top:10px">Applying here is practice: nothing is sent to an employer.</p></div>
           <div class="stack">
             <div class="card"><h3>Close a skill gap</h3>
               ${gaps.length ? gaps.map(k => { const l = lessonFor(k); const inPlan = l && u.plan.some(p => p.id === l);
@@ -68,6 +75,7 @@
             </div>
           </div>
         </div>`;
+      $("#nrole").onchange = e => { searchRole = e.target.value; $("#nlink").innerHTML = PP.openingsBox(searchRole); };
       PP.$$("[data-tailor]").forEach(b => b.onclick = () => tailor(b.dataset.tailor));
       PP.$$("[data-apply]").forEach(b => b.onclick = () => apply(b.dataset.apply));
       PP.$$("[data-save]").forEach(b => b.onclick = () => { const x = me(); x.applications[b.dataset.save] = { status: "Saved", at: new Date().toISOString() }; PP.saveUser(x); render(); });
@@ -127,8 +135,7 @@
       x.applications[jobId] = { status: "Applied", at: new Date().toISOString(), tailored };
       PP.logChange(x, `Applied: ${job.title} at ${job.company}.`, tailored ? "With your tailored resume." : "With your standard resume.");
       PP.saveUser(x);
-      if (!job.partner && job.url) window.open(job.url, "_blank", "noopener");
-      modal(`<h2>Application ${job.partner ? "sent" : "recorded"} ✓</h2><p>${job.partner ? `Your ${tailored ? "tailored " : ""}resume, certificates and readiness score were sent to ${esc(job.company)}.` : "The original advert has opened in a new tab. Finish applying there; we've added it to your tracker."}</p>
+      modal(`<h2>Practice application recorded ✓</h2><p>This is a sample job, so nothing was sent to an employer. We've added it to your tracker with your ${tailored ? "tailored" : "standard"} resume.</p>
         <p class="muted">Track it through Saved, Applied, Interview and Offer.</p><button class="btn primary" data-close>Done</button>`);
       render();
     }

@@ -48,7 +48,7 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 - **AI outline** in the studio uses a local outliner unless `aiOutlineEndpoint` in `js/config.js` points to an AI service (for example Amazon Bedrock behind an API).
 - **Lesson doubts** answer by quoting the most relevant parts of the lesson. Connect an AI tutor to answer in full sentences.
 - **Avatar video and live avatar** are shown as presenter + slide with the browser's voice. Connect the avatar video service to render real presenter video and live sessions.
-- **Jobs** are seeded listings with fictional company names. Plug in a live job feed with an API key.
+- **Jobs** are samples with fictional company names, and applying to them is practice. For real openings, `js/openings.js` gives search words for each role and opens the Naukri or LinkedIn home page. Their terms bar deep links and copied adverts without permission. Add search words there when you add a role.
 - **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The "How you work" questions and descriptions are original and not yet validated with learners. The 40 pairs count towards the fit score; the 16 ranking sets only shape the written description. Personality is shown in words, never as a score.
 
 ## Adding student testimonials

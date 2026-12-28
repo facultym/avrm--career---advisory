@@ -63,7 +63,7 @@ const TESTIMONIALS = [
 
 Use only real quotes, with each student's written permission (and separate permission for a photo). `linkedin` and `photo` are optional.
 
-For a video, add `video`, `poster` (a still), `length` ("0:42") and, if you have the words, `captions` (a `.vtt` file). `quote` is then optional. Prepare each phone video first, so it is small, evenly loud and carries no location data:
+For a video, add `video`, `poster` (a still), `length` ("0:42") and, if you have the words, `captions` (a `.vtt` file). `quote` is then optional. The About page shows the still, the quote and, if given, the full `transcript` instead of the video. Prepare each phone video first, so it is small, evenly loud and carries no location data:
 
 ```sh
 ffmpeg -i in.mov -map 0:v:0 -map 0:a:0 -map_metadata -1 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 96k -movflags +faststart full-name.mp4

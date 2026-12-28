@@ -94,7 +94,7 @@
     const list = D.TESTIMONIALS || [];
     if (!list.length) { const sec = el.closest("section"); if (sec) sec.hidden = true; return; }
     el.innerHTML = `${strip && list.length > 1 ? `<div class="ts-controls"><button type="button" class="btn small" data-ts="prev" aria-label="Previous testimonial">←</button><button type="button" class="btn small" data-ts="toggle">Pause</button><button type="button" class="btn small" data-ts="next" aria-label="Next testimonial">→</button></div>` : ""}<div class="testimonials${strip ? " strip" : ""}${photos ? " photos" : ""}"${strip ? ` tabindex="0" role="group" aria-label="Student testimonials, scroll sideways for more"` : ""}>${list.map(t => `<figure class="card testimonial">
-      ${t.video && !photos ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}">${t.captions ? `<track kind="captions" src="${esc(t.captions)}" srclang="en" label="English" default>` : ""}</video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote ? `<blockquote>“${esc(photos && t.line || t.quote)}”</blockquote>` : ""}
+      ${t.video && !photos ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}">${t.captions ? `<track kind="captions" src="${esc(t.captions)}" srclang="en" label="English">` : ""}</video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote && !(strip && t.captions) ? `<blockquote>“${esc(photos && t.line || t.quote)}”</blockquote>` : ""}
       <figcaption>${t.photo || (photos && t.poster) ? `<img src="${esc(t.photo || t.poster)}" alt="${photos ? esc(t.name) : ""}" loading="lazy">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
         <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="${photos ? "F" : "See f"}ull career on LinkedIn: ${esc(t.name)} (opens in a new tab)">${photos ? "F" : "See f"}ull career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
     // Videos download only when played, and one plays at a time.
@@ -104,8 +104,26 @@
       frame.querySelector(".tv-play").addEventListener("click", () => { v.controls = true; v.focus(); v.play().catch(() => {}); });
       v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
       v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
+      subtitles(v, frame);
     });
     if (strip && list.length > 1) moveStrip(el);
+  }
+  // Draws the captions on the video ourselves, because phones differ in whether and how they show them.
+  // In full screen only the video itself is visible, so there the browser draws them.
+  function subtitles(v, frame) {
+    const track = v.textTracks[0];
+    if (!track) return;
+    const box = document.createElement("div"), line = document.createElement("span");
+    box.className = "tv-subs"; box.setAttribute("aria-hidden", "true"); box.append(line); frame.append(box);
+    const show = () => { const cue = track.activeCues && track.activeCues[0]; line.textContent = cue ? cue.text : ""; };
+    const full = on => { track.mode = on ? "showing" : "hidden"; };
+    full(false);
+    track.addEventListener("cuechange", show);
+    v.addEventListener("play", () => { if (track.mode === "disabled") full(false); });
+    v.addEventListener("ended", () => { line.textContent = ""; });
+    document.addEventListener("fullscreenchange", () => full(document.fullscreenElement === v));
+    v.addEventListener("webkitbeginfullscreen", () => full(true));
+    v.addEventListener("webkitendfullscreen", () => full(false));
   }
   // Moves the row one testimonial at a time. It waits while someone is reading, touching or watching, and has a Pause button.
   function moveStrip(el) {

@@ -18,7 +18,7 @@
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/config.js?v=202612260740"></script>
   <script src="js/app.js?v=202612262000"></script>
-  <script src="js/openings.js?v=202612281345"></script>
+  <script src="js/openings.js?v=202612281430"></script>
   <script src="js/cloud.js?v=202612261700"></script>
   <script>
   const u0 = PP.guard("planned");
@@ -34,14 +34,14 @@
       const u = me(), ranked = PP.rankJobs(u), R = PP.readiness(u);
       const gaps = R ? R.building : [];
       const lessonFor = k => [...u.plan.map(p => p.id), ...Object.keys(D.LESSONS)].find(id => PP.getLesson(id).skills.includes(k) && !u.done[id]);
-      const apps = u.applications || {};
+      const apps = u.applications || {}, openings = PP.openingsBox(searchRole); // empty while the Naukri and LinkedIn buttons are off
       $("#app").innerHTML = `<div class="row between"><div><h1 style="margin:0">Your jobs</h1>
-        <p class="muted">Search real openings on Naukri or LinkedIn, then use the sample jobs to see your fit and practise applying.</p></div>
+        <p class="muted">${openings ? "Search real openings on Naukri or LinkedIn, then use" : "Use"} the sample jobs to see your fit and practise applying.</p></div>
         ${R ? `<div class="pill green" style="font-size:.9rem;padding:6px 12px">Readiness ${R.score} · ${esc(R.label)}</div>` : ""}</div>
-        <section class="card" style="margin-top:12px"><h2 style="margin-top:0">Real openings</h2>
+        ${openings && `<section class="card" style="margin-top:12px"><h2 style="margin-top:0">Real openings</h2>
           <label for="nrole">Role to search for</label>
           <select id="nrole" style="margin:4px 0 12px">${D.DOMAINS.map(d => `<optgroup label="${esc(d.title)}">${D.PATHS.filter(p => p.domain === d.id).map(p => `<option value="${p.id}" ${p.id === searchRole ? "selected" : ""}>${esc(p.title)}${p.id === u.chosenPath ? " (your target job)" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
-          <div id="nlink">${PP.openingsBox(searchRole)}</div></section>
+          <div id="nlink">${openings}</div></section>`}
         <div class="grid side" style="margin-top:20px">
           <div><h2 style="margin:0">Sample jobs</h2><p class="muted">These are not real openings, and company names are made up. Ranked for your path: 60% skills, 25% career path, 15% location. The job you were matched to stays pinned on top.</p>
           ${ranked.map(({ job: j, fit, reason, pinned }) => {
@@ -75,7 +75,7 @@
             </div>
           </div>
         </div>`;
-      $("#nrole").onchange = e => { searchRole = e.target.value; $("#nlink").innerHTML = PP.openingsBox(searchRole); };
+      if (openings) $("#nrole").onchange = e => { searchRole = e.target.value; $("#nlink").innerHTML = PP.openingsBox(searchRole); };
       PP.$$("[data-tailor]").forEach(b => b.onclick = () => tailor(b.dataset.tailor));
       PP.$$("[data-apply]").forEach(b => b.onclick = () => apply(b.dataset.apply));
       PP.$$("[data-save]").forEach(b => b.onclick = () => { const x = me(); x.applications[b.dataset.save] = { status: "Saved", at: new Date().toISOString() }; PP.saveUser(x); render(); });

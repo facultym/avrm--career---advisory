@@ -3,6 +3,9 @@
    https://www.linkedin.com/legal/user-agreement, December 2026), and bar copying their adverts. So each button copies the role's
    search words and opens the site's home page. Don't link to their search or job pages, or show their adverts here, without written permission. */
 (function () {
+  // Switched off on 28 December 2026 at Dr. Mahadev's request, until Naukri answers the permission request.
+  // To switch on: set to true, bump this file's ?v= on jobs.html and the career pages, and mention it again in faq.html.
+  const ON = false;
   const esc = PP.esc;
   const SITES = {
     naukri: { name: "Naukri", home: "https://www.naukri.com/", next: 'choose "Fresher" for experience' },
@@ -26,7 +29,7 @@
   };
 
   function openingsBox(roleId) {
-    const w = WORDS[roleId]; if (!w) return "";
+    const w = ON && WORDS[roleId]; if (!w) return "";
     return `<div class="note" data-plain><b>Find real openings</b><br>Search words for this role: <b>${esc(w)}</b>
       <div class="row" style="margin-top:8px">${Object.entries(SITES).map(([id, s]) => `<a class="btn small primary" href="${s.home}" target="_blank" rel="noopener" data-openings="${id}" data-role="${esc(roleId)}">Copy words and open ${s.name}</a>`).join("")}</div>
       <small class="muted" role="status">Paste the words into the site's search box. You apply there: Naukri and LinkedIn are separate websites.</small></div>`;

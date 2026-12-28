@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Makes a student's testimonial video for the site, with the subtitles in the picture.
 
-  python3 tools/make-testimonial.py original.mov assets/testimonials/full-name.vtt assets/testimonials/full-name.mp4
+  python3 tools/make-testimonial.py original.mov assets/testimonials/full-name.vtt assets/testimonials/full-name.mp4 [crop]
+
+A square or wide video keeps its middle 2:3. To choose the part yourself, for example when the face is low
+in the picture and the words would cover it, add the crop as width:height:x:y in the original's pixels, such as 400:600:445:120.
 
 The words are part of the picture because phones differ in whether they show separate subtitles,
 and an iPhone refused videos that had a subtitle track. Needs ffmpeg with libass, and the font Inter.
@@ -12,7 +15,10 @@ source, vtt, target = sys.argv[1:4]
 size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", source], text=True)
 w, h = map(int, size.strip().split(",")[:2])
 crop = ""
-if h < w * 1.5:  # a square or wide video: keep the middle 2:3, or the words would be cut off at the sides
+if len(sys.argv) > 4:
+    w, h = map(int, sys.argv[4].split(":")[:2])
+    crop = f"crop={sys.argv[4]},"
+elif h < w * 1.5:  # a square or wide video: keep the middle 2:3, or the words would be cut off at the sides
     w = int(h / 1.5) // 2 * 2
     crop = f"crop={w}:{h},"
 W = 720

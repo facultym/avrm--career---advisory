@@ -97,15 +97,15 @@
       ${t.video && !photos ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}"></video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote && !(strip && t.captions) ? `<blockquote>“${esc(photos && t.line || t.quote)}”</blockquote>` : ""}
       <figcaption>${t.photo || (photos && t.poster) ? `<img src="${esc(t.photo || t.poster)}" alt="${photos ? esc(t.name) : ""}" loading="lazy">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
         <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="${photos ? "F" : "See f"}ull career on LinkedIn: ${esc(t.name)} (opens in a new tab)">${photos ? "F" : "See f"}ull career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+    // The subtitles are part of the picture (tools/make-testimonial.py), so every phone shows them, in full screen too.
     // Videos download only when played, and one plays at a time.
-    const players = [...el.querySelectorAll("video")], captions = list.filter(t => t.video).map(t => t.captions);
-    players.forEach((v, i) => {
+    const players = [...el.querySelectorAll("video")];
+    players.forEach(v => {
       const frame = v.parentElement;
       frame.querySelector(".tv-play").addEventListener("click", () => { v.controls = true; v.focus(); v.play().catch(() => {}); });
       retryVideo(v, frame);
       v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
       v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
-      if (captions[i]) subtitles(v, frame, captions[i]);
     });
     if (strip && list.length > 1) moveStrip(el);
   }
@@ -136,39 +136,6 @@
       // The tap that started the video still counts. If another video was started meanwhile, or the phone wants a new tap, wait for one.
       if ([...document.querySelectorAll("video")].some(o => o !== v && !o.paused)) { say(""); return; }
       v.play().catch(() => { if (!v.error) say(""); });
-    });
-  }
-  // Reads the captions file and draws the words on the video ourselves. Don't add a <track> to the video:
-  // with one, an iPhone refused to play the video at all (December 2026).
-  function subtitles(v, frame, src) {
-    const box = document.createElement("div"), line = document.createElement("span");
-    box.className = "tv-subs"; box.setAttribute("aria-hidden", "true"); box.append(line); frame.append(box);
-    let cues = null, timer, full;
-    const secs = t => t.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
-    const load = async () => {
-      if (cues) return;
-      cues = [];
-      try {
-        const res = await fetch(src);
-        if (!res.ok) throw new Error(res.status);
-        cues = (await res.text()).replace(/\r/g, "").split(/\n\n+/).map(b => {
-          const m = /([\d:.]+) --> ([\d:.]+).*\n([\s\S]+)/.exec(b);
-          return m && { from: secs(m[1]), to: secs(m[2]), text: m[3].trim() };
-        }).filter(Boolean);
-      } catch (e) { cues = null; } // the next play tries again
-    };
-    const show = () => {
-      const cue = cues && !v.ended && v.currentTime > 0 && cues.find(c => v.currentTime >= c.from && v.currentTime < c.to), text = cue ? cue.text : "";
-      if (line.textContent !== text) line.textContent = text;
-    };
-    v.addEventListener("play", () => { load(); clearInterval(timer); timer = setInterval(show, 100); });
-    v.addEventListener("pause", () => { clearInterval(timer); show(); });
-    ["seeked", "emptied", "ended"].forEach(k => v.addEventListener(k, show));
-    // In full screen on a computer only the video itself is visible, so there the browser draws them.
-    document.addEventListener("fullscreenchange", () => {
-      const on = document.fullscreenElement === v;
-      if (on && !full && cues && cues.length) { full = v.addTextTrack("captions", "English", "en"); cues.forEach(c => full.addCue(new VTTCue(c.from, c.to, c.text))); }
-      if (full) full.mode = on ? "showing" : "hidden";
     });
   }
   // Moves the row one testimonial at a time. It waits while someone is reading, touching or watching, and has a Pause button.

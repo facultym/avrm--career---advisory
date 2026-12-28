@@ -2,7 +2,7 @@
 (function () {
 const $ = PP.$, $$ = PP.$$, esc = PP.esc, D = PP.D;
 PP.renderChrome("index");
-PP.renderTestimonials($("#testimonial-list"));
+PP.renderTestimonials($("#testimonial-list"), { strip: true });
 
 // The demo film downloads only when played. One video plays at a time on the page.
 const film = $("#demo-film"), filmVideo = film.querySelector("video");

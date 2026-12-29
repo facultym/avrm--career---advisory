@@ -11,7 +11,7 @@
 - What a student writes stays on the page. It is not saved or sent, unless they press "Ask a mentor", which puts it in their own email.
 - Each **role** lists its topics in study order. The three Career Essentials topics are added to every role.
 - A question is matched against the library's words in the browser. Nothing is generated, so an answer is always text that someone can review. A question with no match can be emailed to a mentor.
-- **Access** (Dr. Mahadev, 2026-12-29): a ProvenPath account opens everything. A visitor sees every guide and its list of topics, but opens none: Dr. Mahadev wants no free trial (2026-12-29). Don't call ProvenPath or The Wellspring free; "Free" only labels outside material. The check is in the browser only.
+- **Access** (Dr. Mahadev, 2026-12-29): a ProvenPath account opens everything. A visitor sees every guide and its list of topics, but opens none: Dr. Mahadev wants no free trial (2026-12-29). Don't call ProvenPath or The Wellspring free; The outside resources are described as free ("vast, accessible and free resources"). The check is in the browser only.
 - `js/wellspring-link.js` connects it to the rest of the site: the dashboard card, lesson topics and saved progress. Marks here never change skill or readiness scores.
 - "I understand this" is saved with the learner's account.
 

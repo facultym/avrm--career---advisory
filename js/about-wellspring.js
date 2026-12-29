@@ -28,8 +28,8 @@
     </div>
     <dl class="ws-count">
       <div><dt>study guides, articles, videos and podcasts for every job</dt><dd>Vast</dd></div>
-      <div><dt>plain words, on any device, with no sign-up</dt><dd>Accessible</dd></div>
-      <div><dt>every resource, for everyone</dt><dd>Free</dd></div>
+      <div><dt>plain words, on any device, at your own pace</dt><dd>Accessible</dd></div>
+      <div><dt>included with your free ProvenPath account</dt><dd>Free</dd></div>
     </dl>
   </div></section>
 
@@ -72,7 +72,7 @@
       <h2>Where the material comes from</h2>
       <p>The explanations are ProvenPath's own. The articles, videos and podcasts come from outside experts, among them OpenStax university textbooks, Harvard's career centre, SEBI's financial education booklet, HubSpot, Shopify and the Corporate Finance Institute.</p>
       <p>They belong to their publishers and open in their own players or pages. ProvenPath is not connected with them.</p>
-      <p>The Wellspring is free, and you don't need an account to use it.</p>
+      <p>The Wellspring comes with your ProvenPath account, which is free to create. You can try the first topic of any guide without one.</p>
     </div>
   </div></section>
 

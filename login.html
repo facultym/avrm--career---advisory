@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612291300">
+  <link rel="stylesheet" href="css/style.css?v=202612291500">
   <link rel="stylesheet" href="css/trail.css?v=202612262000">
 </head>
 <body>
@@ -70,7 +70,7 @@
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/personal.js?v=202612261700"></script>
   <script src="js/config.js?v=202612260740"></script>
-  <script src="js/app.js?v=202612291345"></script>
+  <script src="js/app.js?v=202612291500"></script>
   <script src="js/cloud.js?v=202612261700"></script>
   <script src="js/scene.js?v=202612261700"></script>
   <script>
@@ -78,8 +78,8 @@
     const p = PP.params();
     // Only pages of this site may be named in ?next=.
     const next = /^[a-z0-9-]+\.html([?#][^:]*)?$/i.test(p.get("next") || "") ? p.get("next") : null;
-    // Someone who chose a plan goes straight back to pay; otherwise "next" waits until onboarding is done.
-    const nextUrl = u => next && u.role === "learner" && (next.startsWith("pricing.html") || PP.nextStep(u) === "dashboard.html") ? next : PP.nextStep(u);
+    // Someone who chose a plan goes straight back to pay, and someone from The Wellspring back to their topic; otherwise "next" waits until onboarding is done.
+    const nextUrl = u => next && u.role === "learner" && (/^(pricing|wellspring)\.html/.test(next) || PP.nextStep(u) === "dashboard.html") ? next : PP.nextStep(u);
     const existing = PP.currentUser();
     // With online accounts on, a browser-only account can still open sign-up, to move itself online.
     const moving = existing && PP.resetPassword && p.get("mode") === "signup";

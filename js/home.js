@@ -21,7 +21,7 @@ const STEPS = [
     `<small>For example</small><b>Jobs in Sales</b>${list(["Sales / BD Executive", "Key Account Manager", "Pre-Sales Consultant"], 0)}`, ["#tracks", "See the career areas"]],
   ["plan", "Plan", "Tell us how many hours you have in a week and when you want to be ready. You get a plan that says what to do each week.",
     `<small>For example</small><b>Your first two weeks</b>${list(["Week 1: What selling really is", "Week 1: Why people buy", "Week 2: The art of persuasion"])}`],
-  ["learn", "Learn", "Take one short lesson at a time, then check yourself with a quiz. If something isn't clear, pause and ask.",
+  ["learn", "Learn", "Take one short lesson at a time, then check yourself with a quiz. If something isn't clear, pause and ask. <a href='wellspring.html'>The Wellspring</a> guides you through every topic your job needs.",
     `<small>A quiz question</small><b>An objection usually shows:</b>${list(["No interest", "Interest with a concern", "Anger"], 1)}`, ["courses.html", "See the courses"]],
   ["hired", "Get hired", "Employers make the choice, but you'll walk in ready: with a certificate, a resume that updates as you learn, and jobs matched to your skills.",
     `<small>What you take with you</small><b>Proof of what you can do</b>${list(["✓ Your certificate", "✓ Your resume", "✓ Jobs that suit your skills"])}`]

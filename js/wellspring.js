@@ -7,20 +7,19 @@
   const EMAIL = "handhold@provenpath.co.in";
   // Players from other sites are blocked inside a preview frame, so only links are offered there.
   const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-  const nameOf = id => H.TOPICS[id].name || D.SKILLS[id];
+  const { nameOf, done, setDone } = PP.spring;
   const roleOf = id => D.PATHS.find(p => p.id === id);
   const areaOf = r => D.DOMAINS.find(d => d.id === r.domain);
   const rolesWith = id => D.PATHS.filter(p => (H.ROLES[p.id] || []).includes(id));
   let area = D.DOMAINS[0].id, show = "all";
 
-  // ---------- what the student has marked as understood ----------
-  const KEY = "pp.help.done";
-  const done = () => { const u = PP.currentUser(); return (u ? u.helpDone : PP.read(KEY, {})) || {}; };
-  function setDone(id, on) {
-    const d = { ...done() }, u = PP.currentUser();
-    if (on) d[id] = 1; else delete d[id];
-    if (u) { u.helpDone = d; PP.saveUser(u); } else PP.write(KEY, d);
-  }
+  // ---------- access: any signed-in ProvenPath account opens everything. A visitor sees every guide and can take its first topic. ----------
+  const TASTE = new Set(Object.values(H.ROLES).map(ids => ids[0]));
+  const canOpen = (id, role) => !!PP.currentUser() || (role ? H.ROLES[role.id][0] === id : TASTE.has(id));
+  const signUp = (hash, mode) => `login.html?mode=${mode}&next=${encodeURIComponent("wellspring.html" + hash)}`;
+  const gate = (id, hash) => `<p class="hd-ask-q"><small>This topic begins by asking</small>${esc(SOC[id].steps[0].q)}</p>
+      <p>Your ProvenPath account opens The Wellspring. It is free, and it keeps your progress beside your plan.</p>
+      <div class="hd-foot"><a class="btn primary" href="${esc(signUp(hash, "signup"))}">Create a free account</a><a class="btn" href="${esc(signUp(hash, "signin"))}">Sign in</a></div>`;
 
   // ---------- pieces ----------
   const mail = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -77,6 +76,21 @@
     return out + (k.compared ? "" : `<button class="hd-skip" type="button" data-reveal="${key}">${key === "ask" ? "Just tell me the answer" : "Skip the questions and read the explanation"}</button>`);
   }
   const verdict = k => { const n = SOC[k.id].look.length, c = k.ticks.length; return c === n ? "You covered it all. You reached this yourself." : c ? "What would you add for the rest? Improve your answer above, then tick again." : "Tick what you covered. If something is missing, how would you say it? Add it to your answer above."; };
+  // A learner whose plan has a lesson on this topic goes to that lesson; anyone else sees the course that teaches it.
+  function lessonLink(id) {
+    const u = PP.currentUser(), has = p => { const l = PP.getLesson(p.id); return l && (l.skills || []).includes(id); };
+    const p = u && u.role === "learner" && u.plan && (u.plan.find(x => has(x) && !(u.done || {})[x.id]) || u.plan.find(has));
+    return p ? `<a href="lesson.html?id=${esc(p.id)}">Lesson in your plan: ${esc(PP.getLesson(p.id).title)}</a>` : "";
+  }
+  // The rest of ProvenPath, from the end of a job's guide.
+  function onward(r) {
+    const u = PP.currentUser(), a = areaOf(r), learner = u && u.role === "learner", mine = learner && u.chosenPath === r.id;
+    const go = learner && u.chosenPath
+      ? [["dashboard.html", "Your plan", mine ? "Lessons and quizzes for this job" : `Built for ${(roleOf(u.chosenPath) || r).title}`], ["jobs.html", "Your jobs", "Practise applying, and close skill gaps"], ...(mine ? [] : [["fit-report.html?choose=1", "Your fit report", "See how this job suits you"]])]
+      : [["assessment.html", "Free assessment", "See whether this job suits you"], ["courses.html", "Courses", "Short lessons with quizzes"], [`career-${a.id}.html#jobs-${r.id}`, "Sample jobs", `What ${r.title} jobs ask for`]];
+    return `<section class="hd-onward"><h2>Take it further with ProvenPath</h2><div class="hd-roles">${go.map(([h, t, d]) => `<a class="hd-go" href="${esc(h)}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>
+      ${u ? "" : `<p class="hd-note">What you have marked is kept on this device, and moves into your account when you <a href="${esc(signUp("#role-" + r.id, "signup"))}">create one</a>.</p>`}</section>`;
+  }
   function explanation(id, role) {
     const t = H.TOPICS[id], course = D.SKILLS[id] && PP.courseForSkill(id), ok = done()[id], k = talks[id];
     const next = ok && role && nextOf(id, role), wrote = k.text.trim();
@@ -92,7 +106,7 @@
       <div class="hd-foot">${next ? `<button class="btn primary" type="button" data-next="${next}">Start ${esc(nameOf(next))}</button>` : ""}<button class="btn ${ok ? "" : "primary"}" type="button" data-done="${id}" aria-pressed="${!!ok}">${ok ? "Marked as understood. Undo" : "I understand this"}</button>
         <button class="btn" type="button" data-again="${id}">Work through the questions</button>
         <a class="btn" data-mentor href="${esc(mail("Help with " + nameOf(id), `Topic: ${nameOf(id)}${role ? "\nJob: " + role.title : ""}\n${wrote ? `\nThe question: ${t.ask}\nMy answer so far: ${wrote}\n` : ""}\nMy question:\n`))}">Ask a mentor</a>
-        ${course ? `<a href="courses.html#${esc(course.id)}">ProvenPath course: ${esc(course.title)}</a>` : ""}</div>`;
+        ${lessonLink(id) || (course ? `<a href="courses.html#${esc(course.id)}">ProvenPath course: ${esc(course.title)}</a>` : "")}</div>`;
   }
   const roleNow = () => { const m = /^#role-(\w+)$/.exec(location.hash); return m && roleOf(m[1]); };
   function talkHtml(key) {
@@ -105,7 +119,8 @@
     const f = document.getElementById(focus);
     if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: "nearest" }); }
   }
-  function topicBody(id) {
+  function topicBody(id, role) {
+    if (!canOpen(id, role)) return `<div class="hd-body">${gate(id, location.hash)}</div>`;
     talk(id, id);
     return `<div class="hd-body" data-talk="${id}">${talkHtml(id)}</div>`;
   }
@@ -148,6 +163,8 @@
     PP.track && PP.track("wellspring_search", { found: !none });
     const intro = you(question);
     if (none) return `${intro}<div class="hd-a"><p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("The Wellspring: my question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p></div>`;
+    if (!PP.currentUser() && strong) return `${intro}<div class="hd-a">${jobs}</div>`;
+    if (lead && !canOpen(lead)) return `${intro}<div class="hd-a"><p>This is part of <b>${esc(nameOf(lead))}</b>.</p>${gate(lead, "#topic-" + lead)}</div>`;
     // A job name gets its study guide. A term or topic gets a question back first, unless the student has already worked through it.
     if (!lead || done()[lead] || (talks[lead] && talks[lead].open)) return `${intro}<div class="hd-a">${(strong ? jobs + facts : facts + jobs) + lib}</div>`;
     talk("ask", lead, true).facts = `<div id="ask-idea" tabindex="-1">${facts + jobs + lib}</div>`;
@@ -161,7 +178,7 @@
     <section class="hero hd-hero crew-stand"><div class="wrap"><div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
-      <p class="lead">Guided learning for the job you want. Pick a job or ask about a topic. We lead you one step at a time, with questions first, so that you reach the idea yourself and remember it. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
+      <p class="lead">Guided learning for the job you want. Pick a job or ask about a topic. We lead you one step at a time, with questions first, so that you reach the idea yourself and remember it. ${u ? "" : "It comes with your free ProvenPath account, and you can try the first topic of any guide now."} <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <figure class="crew"><img src="assets/students/library.jpg?v=202612261700" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
@@ -189,7 +206,8 @@
     area = r.domain;
     app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← All jobs</a>
       <div class="hd-top"><div><small class="muted">${esc(a.title)}</small><h1>${esc(r.title)}</h1><p>${esc(r.blurb)} <a href="career-${a.id}.html#jobs-${r.id}">See a sample job</a></p></div><div id="progress">${progress(r)}</div></div>
-      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}</summary>${topicBody(id)}</details>`).join("")}
+      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}${canOpen(id, r) ? "" : `<small class="hd-lock">With your account</small>`}</summary>${topicBody(id, r)}</details>`).join("")}
+      ${onward(r)}
     </div>${contact}`;
   }
   function topicView(id) {

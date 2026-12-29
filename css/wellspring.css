@@ -69,6 +69,13 @@
 .hd-mine { background: var(--navy-soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; max-width: 760px; }
 .hd-mine p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .hd-topic { scroll-margin-top: 80px; }
+.hd-lock { font-weight: 400; color: var(--muted); margin-left: auto; white-space: nowrap; }
+.hd-topic > summary:has(.hd-lock)::after { margin-left: 0; }
+.hd-onward { margin: 36px 0 0; }
+.hd-go { display: block; background: var(--navy); color: #fff; border-radius: 12px; padding: 16px 18px; text-decoration: none; }
+.hd-go b { display: block; font-size: 1.08rem; }
+.hd-go span { color: var(--on-dark-muted); }
+.hd-go:hover b { text-decoration: underline; text-decoration-color: var(--gold-light); }
 .hd-step { max-width: 760px; margin-bottom: 26px; }
 .hd-ask-q { display: block; font-weight: 700; font-size: 1.12rem; line-height: 1.4; margin: 0 0 12px; color: var(--navy); }
 .hd-ask-q small { display: block; font-weight: 400; font-size: .88rem; margin-bottom: 4px; }
@@ -91,6 +98,8 @@
 
 @media (max-width: 760px) {
   .hd-hero { padding: 32px 0 36px; }
+  .hd-lock { white-space: normal; text-align: right; flex: 0 0 4.6rem; font-size: .8rem; }
+  .hd-topic > summary { gap: 10px; overflow-wrap: anywhere; }
   .hd-hero h1 { font-size: 1.9rem; }
   .hd-top { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hd-body { padding: 0 16px 18px; }

@@ -294,7 +294,7 @@ async function glimpse() {
   if (!await overlook(`<div class="say">${lines(`<p class="kicker">Your first glimpse</p>`, `<h1 tabindex="-1">${g.strength ? esc(g.strength) + "." : "No single thing stands out yet."}</h1>`, lean ? `<p>It also seems ${lean}.</p>` : "")}</div>
     <div class="onward glimpse">${lines(g.areas.length ? `<div><p><b>Two areas worth a look</b></p><div class="areas">${g.areas.map(d => `<span>${PP.icon(d.id)}${esc(d.title)}</span>`).join("")}</div></div>` : "",
       `<p><b>That's only half the story.</b>This is a first look, from ${TRIAL_N} questions. Which jobs suit you, and what should you learn for them? ${rest} more questions will show you.</p>`,
-      `<a class="go" href="login.html?mode=signup&unlock=trial">Create a free account to go on</a>`, `<a class="plain" href="login.html?mode=signin&unlock=trial">I already have an account</a>`)}</div>`, "top")) return;
+      `<a class="go" href="login.html?mode=signup&unlock=trial">Create an account to go on</a>`, `<a class="plain" href="login.html?mode=signin&unlock=trial">I already have an account</a>`)}</div>`, "top")) return;
 }
 async function finale() {
   saveDraft(); A.aptitudeLate = [...late];
@@ -319,11 +319,11 @@ function finish() {
 function opening() {
   turn++; clearInterval(timer); mode("open"); scene.to({ p: at() }, 500);
   const q = Q[Math.min(pos, N - 1)], s = STRETCHES[q.c], again = pos > 0, saved = `Your answers are saved. You stopped at <b>${s.name}</b>, ${q.k + 1} of ${s.n}.`;
-  const [title, text, go] = held ? ["Welcome back.", `${saved} Create a free account to carry on from there.`, "Create a free account"]
+  const [title, text, go] = held ? ["Welcome back.", `${saved} Create an account to carry on from there.`, "Create an account"]
     : trial && pos >= N ? ["Welcome back.", "Your first glimpse is waiting for you.", "See my first glimpse"]
     : again ? ["Welcome back.", saved, "Carry on"]
     : afterTrial ? [`Now for the whole story, ${esc(u.name.split(" ")[0])}.`, `Your first ${TRIAL_N} answers are in. ${N} more, about ${minutes(0)} minutes, and you'll see your strengths and how you fit every job.`, "Carry on"]
-    : ["Every career starts in the dark. Let's walk till it's light.", trial ? `Start with ${N} quick questions. It takes about 2 minutes, with no sign-up. You'll get a first glimpse of one strength and two career areas worth a look.`
+    : ["Every career starts in the dark. Let's walk till it's light.", trial ? `Start with ${N} quick questions. It takes about 2 minutes. You'll get a first glimpse of one strength and two career areas worth a look.`
       : `${N} quick questions, about ${minutes(0)} minutes. You'll uncover three things about yourself on the way. At the top: how you fit every job.`, "Take the first step"];
   view.innerHTML = `<div class="say">${lines(`<h1 tabindex="-1">${title}</h1>`, `<p>${text}</p>`)}</div>
     <div class="onward start">${u.consent ? "" : `<label class="agree"><input type="checkbox" id="consent"><span>I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</span></label><p class="oops" id="oops" role="alert"></p>`}

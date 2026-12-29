@@ -131,7 +131,7 @@
     const u = PP.currentUser(); const plan = planById(planId);
     if (!u) { location.href = "login.html?mode=signup&next=" + encodeURIComponent("pricing.html?plan=" + planId); return; }
     if (!plan || !plan.price) throw new Error("Unknown plan.");
-    if (cloudOn && !PAY.enabled && !(await isAdmin())) throw new Error("Paid plans are not open yet. Everything you can see on ProvenPath now is free.");
+    if (cloudOn && !PAY.enabled && !(await isAdmin())) throw new Error("Payments are not open yet. We'll tell you when they are.");
     if (!cloudOn) { // demo: no gateway, no money
       const x = PP.currentUser();
       x.subscription = { id: "demo_" + Date.now().toString(36), plan: planId, status: "demo", currentEnd: addPeriod(planId) };
@@ -180,7 +180,7 @@
   function paywallHtml(u) {
     const esc = PP.esc, paid = PAY.plans.filter(p => p.price);
     return `<div class="card navy paywall"><div class="eyebrow" style="color:#f3b77c">Subscribe to continue</div>
-      <h2>You've finished your ${PAY.freeLessons} free lessons</h2>
+      <h2>You've finished your first ${PAY.freeLessons} lessons</h2>
       <p class="muted">Subscribe to keep going with your plan, earn certificates and get matched to jobs. Your progress so far is saved.</p>
       <div class="row">${paid.map(p => `<a class="btn ${p.badge ? "accent" : ""}" href="pricing.html?plan=${p.id}">${esc(p.name)} · ${esc(PAY.currency)}${p.price.toLocaleString("en-IN")} a ${esc(p.period)}</a>`).join("")}</div></div>`;
   }

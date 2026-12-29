@@ -1,15 +1,15 @@
 # ProvenPath
 
-> Discover the career that suits you: a free 20-minute career test, The Wellspring with its vast, accessible and free study resources, and courses for MBA students and early-career professionals in India.
+> Discover the career that suits you: a 20-minute career test, The Wellspring with its vast, accessible and free study resources, and courses for MBA students and early-career professionals in India.
 
-ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
+ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
 
 ## Main pages
 
 - [Dr. AVR Mahadev, Career Mentor in Bengaluru](https://provenpath.co.in/about.html): Career guidance for MBA students from Dr. AVR Mahadev and AVRM Career Advisory, Bengaluru: 28 years in sales, teaching and placements.
-- [MBA Career Questions, Answered](https://provenpath.co.in/faq.html): Which MBA specialisation suits you? What jobs can you get after an MBA? Plain answers on MBA careers, the free career test and how ProvenPath works.
-- [Free Career Test for MBA Students](https://provenpath.co.in/assessment.html): Not sure which MBA specialisation suits you? Take a free 20-minute career test of aptitude, interests and working style, matched to 57 roles.
-- [Free Courses for MBA Students and Careers](https://provenpath.co.in/courses.html): Free short courses for MBA students in sales, marketing, digital marketing, finance, HR, operations and business analytics, plus resume and interview skills.
+- [MBA Career Questions, Answered](https://provenpath.co.in/faq.html): Which MBA specialisation suits you? What jobs can you get after an MBA? Plain answers on MBA careers, the career test and how ProvenPath works.
+- [Career Test for MBA Students](https://provenpath.co.in/assessment.html): Not sure which MBA specialisation suits you? Take a 20-minute career test of aptitude, interests and working style, matched to 57 roles.
+- [Courses for MBA Students and Careers](https://provenpath.co.in/courses.html): Short courses for MBA students in sales, marketing, digital marketing, finance, HR, operations and business analytics, plus resume and interview skills.
 - [The Wellspring: Guided Learning for MBA Jobs](https://provenpath.co.in/wellspring.html): Guided learning for business jobs, from brand manager to financial analyst: vast, accessible and free resources, with questions that lead you to each idea, then articles, videos and podcasts.
 - [What Is The Wellspring? Guided Learning for Your Job](https://provenpath.co.in/about-wellspring.html): The Wellspring is guided learning from ProvenPath: vast, accessible and free resources that lead you through what each job needs, one question at a time, with articles, videos and podcasts to go deeper.
 

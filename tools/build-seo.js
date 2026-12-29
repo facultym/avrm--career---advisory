@@ -21,8 +21,8 @@ const PAGES = { "index.html": ["steps", "dip-asks", "dip-answer", "track-list", 
 const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
 const organization = {
   "@type": "EducationalOrganization", "@id": ORG, name: "ProvenPath", alternateName: "ProvenPath by AVRM Career Advisory", url: SITE,
-  logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath-dream-start.jpg",
-  description: "A career-development programme for MBA students and early-career professionals in India: a free career-fit assessment, The Wellspring guided learning service, courses and job preparation.",
+  logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath-career-courses.jpg",
+  description: "A career-development programme for MBA students and early-career professionals in India: a career-fit assessment, The Wellspring guided learning service, courses and job preparation.",
   parentOrganization: { "@type": "Organization", name: "AVRM Career Advisory" }, founder: { "@id": PERSON },
   email: "handhold@provenpath.co.in", telephone: "+91-98860-40649",
   address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" }, areaServed: "IN",
@@ -55,7 +55,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8"), write = (f, s) =>
 
 // The card LinkedIn and WhatsApp show when a page is shared, where it should differ from the search title.
 // LinkedIn keeps a copy of the picture by its address: give a new picture a new file name.
-const SHARE = { "index.html": { title: "Discover your career. Etch the path to your dream start.", description: "Take a free 20-minute career-fit assessment, see which jobs suit you and why, and follow a learning plan for the job you choose." } };
+const SHARE = { "index.html": { title: "Discover your career. Etch the path to your dream start.", description: "Take a 20-minute career-fit assessment, see which jobs suit you and why, and follow a learning plan for the job you choose." } };
 
 function setHead(html, file, info) {
   const share = SHARE[file] || { title: info.title.replace(/^ProvenPath · /, ""), description: info.description };
@@ -66,7 +66,7 @@ function setHead(html, file, info) {
   <meta property="og:title" content="${attr(share.title)}">
   <meta property="og:description" content="${attr(share.description)}">
   <meta property="og:url" content="${url(file)}">
-  <meta property="og:image" content="${SITE}assets/og-provenpath-dream-start.jpg">
+  <meta property="og:image" content="${SITE}assets/og-provenpath-career-courses.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="ProvenPath: Discover your career. Etch the path to your dream start.">
@@ -146,7 +146,7 @@ const server = http.createServer((q, r) => {
 
 > ${home.description}
 
-ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is free during beta. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
+ProvenPath (provenpath.co.in) is for MBA students and early-career professionals in India. The founder is Dr. AVR Mahadev of AVRM Career Advisory, Bengaluru. It is not a placement agency and does not guarantee jobs. Jobs shown on the site are samples with illustrative company names.
 
 ## Main pages
 

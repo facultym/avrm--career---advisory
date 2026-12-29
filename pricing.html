@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pricing · ProvenPath</title>
-  <meta name="description" content="ProvenPath plans: start free with the career-fit assessment, then subscribe monthly or yearly.">
-  <link rel="stylesheet" href="css/style.css?v=202612292100">
+  <meta name="description" content="ProvenPath plans: the career-fit assessment, your learning plan and every lesson, by the month or the year.">
+  <link rel="stylesheet" href="css/style.css?v=202612292230">
 </head>
 <body>
   <header id="topbar"></header>
@@ -13,11 +13,11 @@
     <div class="wrap" id="app"></div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/config.js?v=202612292100"></script>
+  <script src="js/config.js?v=202612292230"></script>
   <script src="js/data.js?v=202612261700"></script>
   <script src="js/domains.js?v=202612261700"></script>
-  <script src="js/app.js?v=202612292100"></script>
-  <script src="js/cloud.js?v=202612292100"></script>
+  <script src="js/app.js?v=202612292230"></script>
+  <script src="js/cloud.js?v=202612292230"></script>
   <script src="js/invoice.js?v=202612261700"></script>
   <script>
   (function () {
@@ -29,36 +29,34 @@
 
     function render() {
       if (!open) { // accounts are online, payments are not open yet
-        $("#app").innerHTML = `<div class="card" style="max-width:720px;margin:0 auto;text-align:center"><div class="eyebrow">Pricing</div><h1>Everything is free for now</h1>
-          <p class="muted">The career-fit assessment, your fit report, your plan and the lessons are free while we finish the paid plans. We'll tell you before anything changes.</p>
-          <div class="row" style="justify-content:center"><a class="btn primary" href="${PP.currentUser() ? PP.nextStep(PP.currentUser()) : "assessment.html"}">Continue free</a></div></div>`;
+        $("#app").innerHTML = `<div class="card" style="max-width:720px;margin:0 auto;text-align:center"><div class="eyebrow">Pricing</div><h1>Our plans are opening soon</h1>
+          <p class="muted">We are getting our plans ready. We'll tell you before anything changes for you.</p>
+          <div class="row" style="justify-content:center"><a class="btn primary" href="${PP.currentUser() ? PP.nextStep(PP.currentUser()) : "assessment.html"}">Continue</a></div></div>`;
         return;
       }
       const u = PP.currentUser(), acc = B.access(u);
-      const current = !u ? null : acc.paid ? acc.sub.plan : "free";
+      const current = !u ? null : acc.paid ? acc.sub.plan : null;
       $("#app").innerHTML = `
         <div style="text-align:center;max-width:720px;margin:0 auto 22px">
           <div class="eyebrow">Pricing</div>
-          <h1>Start free. Subscribe when you're ready to go further.</h1>
-          <p class="muted">The career-fit assessment, your fit report and your personal plan are free for everyone. A subscription unlocks every lesson, certificates, your self-updating resume and job matching.</p>
+          <h1>Choose the plan that suits you.</h1>
+          <p class="muted">Your plan covers the career-fit assessment, your fit report, your personal plan, every lesson, certificates, your self-updating resume and job matching.</p>
         </div>
         ${!B.cloudOn ? `<div class="note warn" style="max-width:900px;margin:0 auto 16px"><b>Preview.</b> Online payments are not switched on yet, so the buttons below run a demo checkout: no money moves. Prices are examples until AVRM Career Advisory confirms them.</div>` : ""}
         ${msg ? `<div class="note" style="max-width:900px;margin:0 auto 16px">${msg}</div>` : ""}
         ${err ? `<div class="note warn" style="max-width:900px;margin:0 auto 16px"><b>Not completed.</b> ${esc(err)}</div>` : ""}
         ${form ? formHtml() : ""}
-        <div class="grid three pricing">
-          ${B.plans.map(p => `<div class="card plan ${p.badge ? "featured" : ""}">
+        <div class="grid two pricing">
+          ${B.plans.filter(p => p.price).map(p => `<div class="card plan ${p.badge ? "featured" : ""}">
             ${p.badge ? `<span class="pill orange">${esc(p.badge)}</span>` : `<span class="pill grey" style="visibility:${current === p.id ? "visible" : "hidden"}">Your plan</span>`}
             <h2 style="margin:8px 0 0">${esc(p.name)}</h2>
             <p class="muted" style="margin:4px 0 10px">${esc(p.blurb)}</p>
-            <div class="price">${p.price ? money(p.price) : "Free"}${p.period ? `<small> / ${esc(p.period)}</small>` : ""}</div>
+            <div class="price">${money(p.price)}${p.period ? `<small> / ${esc(p.period)}</small>` : ""}</div>
             ${p.price ? `<p class="muted" style="margin:-6px 0 8px;font-size:.85rem">${G.mode === "added" ? `+ ${G.rate}% GST, ${I.rupees(I.totalFor(p))} in total` : `including ${G.rate}% GST`}</p>` : ""}
             <ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-            ${p.price
-              ? (current === p.id ? `<button class="btn" disabled>Your current plan</button>`
+            ${(current === p.id ? `<button class="btn" disabled>Your current plan</button>`
                 : acc.paid ? `<a class="btn" href="account.html">Change plan from your account</a>`
-                : `<button class="btn ${p.badge ? "accent" : "primary"}" data-plan="${p.id}" ${busy ? "disabled" : ""}>${busy === p.id ? "Opening checkout…" : (PP.billing.config.mode !== "subscription" ? `Pay for one ${p.period}` : `Subscribe ${p.period === "year" ? "yearly" : "monthly"}`)}</button>`)
-              : (u ? `<a class="btn" href="${PP.nextStep(u)}">Continue free</a>` : `<a class="btn" href="login.html?mode=signup">Start free</a>`)}
+                : `<button class="btn ${p.badge ? "accent" : "primary"}" data-plan="${p.id}" ${busy ? "disabled" : ""}>${busy === p.id ? "Opening checkout…" : (PP.billing.config.mode !== "subscription" ? `Pay for one ${p.period}` : `Subscribe ${p.period === "year" ? "yearly" : "monthly"}`)}</button>`)}
           </div>`).join("")}
         </div>
         <div class="grid two" style="margin-top:22px">

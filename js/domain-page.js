@@ -46,8 +46,8 @@
   const liveTracks = tracks.filter(t => PP.trackStatus(t.id) === "live");
   const questions = [
     [`What ${dm.title} jobs can I get after an MBA?`, `ProvenPath covers ${roles.length} ${dm.title} roles: ${roles.map(r => r.title).join("; ")}.`],
-    [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The free ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
-    [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials. They are free during beta.`]
+    [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
+    [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials.`]
   ];
 
   const short = id === "hr" ? "HR" : dm.title;
@@ -56,7 +56,7 @@
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
     ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html?area=${id}">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
-    : `<a class="btn accent lg" href="assessment.html">Take the free career-fit assessment</a>`;
+    : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`;
 
   const roleTitle = id => (roles.find(r => r.id === id) || {}).title || "";
   const jobCard = (j, showRole) => `<div class="card" id="job-${esc(j.id)}">${showRole ? `<small class="eyebrow" style="display:block;margin-bottom:4px">${esc(roleTitle(j.path))}</small>` : ""}<h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
@@ -141,7 +141,7 @@
 
   <section class="section alt">
     <div class="wrap row between">
-      <div><h2>Ready to find where you fit?</h2><p class="muted">A free 20-minute assessment compares you with every role across all seven career areas.</p></div>
+      <div><h2>Ready to find where you fit?</h2><p class="muted">A 20-minute assessment compares you with every role across all seven career areas.</p></div>
       ${cta}
     </div>
   </section>

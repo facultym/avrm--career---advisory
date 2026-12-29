@@ -382,6 +382,20 @@
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ""}</svg>`;
 
+  // The career areas as tiles: on the home page (each opens in a new tab) and at the foot of every career page, where `here` marks the area being read.
+  const SOUNDS = {
+    sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
+    digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
+    hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
+    analytics: "You look for the pattern behind a problem"
+  };
+  const areaTiles = ({ here = "", newTab = false } = {}) => D.DOMAINS.map(d => {
+    const inside = line => `<div class="tile-icon">${icon(d.id)}</div><div><b>${esc(d.title)}</b><small>${esc(line)}</small></div>`;
+    if (d.id === here) return `<div class="domain-tile yours here" aria-current="page">${inside("You are here")}</div>`;
+    const line = SOUNDS[d.id] || "Explore roles";
+    return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html"${newTab ? ` target="_blank" rel="noopener" aria-label="${esc(`${d.title}: ${line} (opens in a new tab)`)}"` : ""}>${inside(line)}</a>`;
+  }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
+
   // ---------- assessment scoring ----------
   // Factor order of the 20 statements used until December 2026; "-" marks a reversed one.
   const OLD_STYLE = "outgoing agreeable organised calm- open outgoing- agreeable- organised- calm open- outgoing agreeable organised calm- open- outgoing- agreeable- organised- calm open-"
@@ -684,7 +698,7 @@
   }
 
   window.PP = {
-    D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,
+    D, $, $$, esc, icon, areaTiles, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,

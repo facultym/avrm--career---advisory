@@ -29,14 +29,7 @@ const STEPS = [
 $("#steps").innerHTML = STEPS.map(([k, t, d, sample, link], i) => `<div class="step" style="--i:${i}"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-${k}"><span class="step-icon">${PP.icon(k)}<span>${i + 1}</span></span>${t}</button></h3>
   <div class="callout" id="step-${k}"><div><p>${d}</p>${link ? `<p><a href="${link[0]}">${link[1]}</a></p>` : ""}</div><div class="sample">${sample}</div></div></div>`).join("");
 
-const SOUNDS = {
-  sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
-  digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
-  hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
-  analytics: "You look for the pattern behind a problem"
-};
-$("#track-list").innerHTML = D.DOMAINS.map(dm => `<a class="domain-tile" data-area="${dm.id}" href="career-${dm.id}.html"><div class="tile-icon">${PP.icon(dm.id)}</div><div><b>${esc(dm.title)}</b><small>${esc(SOUNDS[dm.id] || "Explore roles")}</small></div></a>`).join("")
-  + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
+$("#track-list").innerHTML = PP.areaTiles({ newTab: true });
 
 // ---------- one quick question ----------
 // Each answer points to the areas where that kind of work is common. Nothing is saved or scored.
@@ -52,7 +45,7 @@ $$(".pick").forEach(b => b.onclick = () => {
   scene.to({ p: LAMP + .001 }, 2200).then(() => scene.light(LAMP));
   setTimeout(() => {
     $("#reply-title").textContent = b.dataset.say;
-    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html">${esc(d.title)}</a>`).join("");
+    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html" target="_blank" rel="noopener" aria-label="${esc(d.title)} (opens in a new tab)">${esc(d.title)}</a>`).join("");
     ask.hidden = true; reply.hidden = false; mark(areas);
     $("#reply-title").focus({ preventScroll: true });
   }, 350);

@@ -49,7 +49,6 @@
     [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The free ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
     [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials. They are free during beta.`]
   ];
-  const others = D.DOMAINS.filter(d => d.id !== id);
 
   const short = id === "hr" ? "HR" : dm.title;
   document.title = `Jobs After MBA in ${short}: Roles and Skills · ProvenPath`;
@@ -147,10 +146,10 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="eyebrow">Explore other career areas</div>
-      <div class="chips">${others.map(d => `<a class="chip" href="career-${d.id}.html">${esc(d.title)}</a>`).join("")}</div>
+  <section class="section" id="areas">
+    <div class="wrap center">
+      <h2>Explore the career areas</h2>
+      <div class="domain-tiles four">${PP.areaTiles({ here: id })}</div>
     </div>
   </section>
   <div id="role-jobs"></div>`;

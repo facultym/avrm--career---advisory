@@ -29,7 +29,7 @@
     <dl class="ws-count">
       <div><dt>study guides, articles, videos and podcasts for every job</dt><dd>Vast</dd></div>
       <div><dt>plain words, on any device, at your own pace</dt><dd>Accessible</dd></div>
-      <div><dt>included with your free ProvenPath account</dt><dd>Free</dd></div>
+      <div><dt>one question at a time, with a mentor when you are stuck</dt><dd>Guided</dd></div>
     </dl>
   </div></section>
 
@@ -72,14 +72,14 @@
       <h2>Where the material comes from</h2>
       <p>The explanations are ProvenPath's own. The articles, videos and podcasts come from outside experts, among them OpenStax university textbooks, Harvard's career centre, SEBI's financial education booklet, HubSpot, Shopify and the Corporate Finance Institute.</p>
       <p>The outside material belongs to its owners and opens on their own sites, where it is free unless we mark it as paid. ProvenPath is not connected with them. What we provide is the guidance: the questions, the explanations, and the choice and order of what to study.</p>
-      <p>The Wellspring comes with your ProvenPath account, which is free to create. You can try the first topic of any guide without one.</p>
+      <p>The Wellspring comes with your ProvenPath account.</p>
     </div>
   </div></section>
 
   <section class="cta-band crew-stand"><div class="wrap"><div>
     <h2>Which job are you preparing for?</h2>
     <a class="btn accent lg" href="wellspring.html">Find its study guide</a>
-    <p class="cta-links">Not sure yet? <a href="assessment.html" style="color:var(--gold-light)">Take the free career-fit assessment</a>.</p></div>
+    <p class="cta-links">Not sure yet? <a href="assessment.html" style="color:var(--gold-light)">Take the career-fit assessment</a>.</p></div>
     <figure class="crew"><img src="assets/students/ready.jpg?v=202612261700" alt="Five young women in formal blue shirts working together on a laptop" width="960" height="640" loading="lazy"></figure>
   </div></section>`;
   PP.renderChrome("wellspring");

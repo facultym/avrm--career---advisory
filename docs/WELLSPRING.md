@@ -36,7 +36,8 @@ A new role in `js/domains.js` needs an entry in `ROLES`. Run the link check abou
 
 ## Rules for outside material
 
-- **Link or embed, never copy.** Many free textbooks, OpenStax and NPTEL among them, are licensed for non-commercial use only (CC BY-NC-SA), so their text can't be reproduced on a site that charges.
-- **Keep videos outside any paid plan.** YouTube's developer policies (III.F.3) don't allow charging people to watch an embedded video. A free ProvenPath account opens The Wellspring; never make it need a paid plan. Charge only for ProvenPath's own lessons.
-- Don't download videos, pull out their sound, or cover the player.
-- Players load only after a press, as `privacy.html` says.
+- **Link only. Never copy, and never embed a player** (Dr. Mahadev, 2026-12-29: students pay for the guidance, not for the content). Many free textbooks, OpenStax and NPTEL among them, are licensed for non-commercial use only (CC BY-NC-SA), so their text and figures can't be reproduced. YouTube's developer policies (III.F.3) don't allow charging people to watch an embedded video; a link to YouTube is outside them.
+- **Access** is one setting, `wellspring.access` in `js/config.js`: `"account"` now, `"plan"` to include it in the paid plan later.
+- Mark a source that costs money with `paid: true` on its `read`, `watch` or `listen` entry. Everything else is shown as free. Free or paid courses, such as Coursera's, can be suggested the same way.
+- Explanations and questions are written fresh. Don't paraphrase a source sentence by sentence.
+- Don't download videos or pull out their sound.

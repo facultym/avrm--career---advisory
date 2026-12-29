@@ -35,6 +35,10 @@ window.PP_CONFIG = {
         features: ["Everything in Monthly", "12 months for about the price of 10"] }
     ]
   },
+  // Who can open The Wellspring: "account" = anyone with a ProvenPath account (free); "plan" = learners on a paid plan.
+  // Students pay for the guidance, never for the outside material, which is only linked. Change to "plan" only once payments are on,
+  // and reword "free ProvenPath account" on index.html and in js/about-wellspring.js at the same time.
+  wellspring: { access: "account" },
   pdfjsUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",
   pdfjsWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"
 };

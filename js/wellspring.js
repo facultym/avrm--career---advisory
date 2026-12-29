@@ -5,8 +5,6 @@
 (function () {
   const D = PP.D, H = window.PP_HELP, SOC = window.PP_SOCRATIC, esc = PP.esc, $ = PP.$, app = $("#app");
   const EMAIL = "handhold@provenpath.co.in";
-  // Players from other sites are blocked inside a preview frame, so only links are offered there.
-  const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   const { nameOf, done, setDone } = PP.spring;
   const roleOf = id => D.PATHS.find(p => p.id === id);
   const areaOf = r => D.DOMAINS.find(d => d.id === r.domain);
@@ -15,15 +13,19 @@
 
   // ---------- access: any signed-in ProvenPath account opens everything. A visitor sees every guide and can take its first topic. ----------
   const TASTE = new Set(Object.values(H.ROLES).map(ids => ids[0]));
-  const canOpen = (id, role) => !!PP.currentUser() || (role ? H.ROLES[role.id][0] === id : TASTE.has(id));
+  // PP_CONFIG.wellspring.access: "account" = any ProvenPath account; "plan" = a paid plan (js/config.js).
+  const needsPlan = () => (window.PP_CONFIG.wellspring || {}).access === "plan" && !!PP.billing;
+  const allowed = u => !!u && (u.role !== "learner" || !needsPlan() || PP.billing.access(u).paid);
+  const canOpen = (id, role) => allowed(PP.currentUser()) || (role ? H.ROLES[role.id][0] === id : TASTE.has(id));
   const signUp = (hash, mode) => `login.html?mode=${mode}&next=${encodeURIComponent("wellspring.html" + hash)}`;
   const gate = (id, hash) => `<p class="hd-ask-q"><small>This topic begins by asking</small>${esc(SOC[id].steps[0].q)}</p>
-      <p>Your ProvenPath account opens The Wellspring. It is free, and it keeps your progress beside your plan.</p>
-      <div class="hd-foot"><a class="btn primary" href="${esc(signUp(hash, "signup"))}">Create a free account</a><a class="btn" href="${esc(signUp(hash, "signin"))}">Sign in</a></div>`;
+      ${PP.currentUser() ? `<p>The Wellspring is part of the paid ProvenPath plan. You pay for the guidance; the outside material belongs to its owners.</p><div class="hd-foot"><a class="btn primary" href="pricing.html">See the plans</a></div>` : needsPlan() ? `<p>The Wellspring is part of the paid ProvenPath plan. Create your account first, then choose a plan.</p><div class="hd-foot"><a class="btn primary" href="${esc(signUp(hash, "signup"))}">Create an account</a><a class="btn" href="${esc(signUp(hash, "signin"))}">Sign in</a></div>` : `<p>Your ProvenPath account opens The Wellspring. It is free, and it keeps your progress beside your plan.</p>
+      <div class="hd-foot"><a class="btn primary" href="${esc(signUp(hash, "signup"))}">Create a free account</a><a class="btn" href="${esc(signUp(hash, "signin"))}">Sign in</a></div>`}`;
 
   // ---------- pieces ----------
   const mail = (subject, body) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const audioUrl = (a, embed) => a.url || `https://${embed ? "embed." : ""}podcasts.apple.com/in/podcast/id${a.show}${a.episode ? "?i=" + a.episode : ""}`;
+  // Outside material is only ever linked. It opens on its owner's site, never inside this page (docs/WELLSPRING.md).
+  const audioUrl = a => a.url || `https://podcasts.apple.com/in/podcast/id${a.show}${a.episode ? "?i=" + a.episode : ""}`;
   function material(id) {
     const t = H.TOPICS[id];
     const rows = [
@@ -32,8 +34,8 @@
       ["listen", "Listen", t.listen.title, `${t.listen.source} · ${t.listen.episode || t.listen.url ? "podcast episode" : "podcast series: pick any episode"}`, audioUrl(t.listen), t.listen.url ? "Open" : "Open Apple Podcasts"]
     ].filter(r => show === "all" || show === r[0]);
     return `<div class="hd-res">${rows.map(([kind, label, title, source, url, open]) => {
-      const plays = !FRAMED && (kind === "watch" || (kind === "listen" && t.listen.show));
-      return `<div><div class="hd-line"><b>${label}</b><span>${esc(title)}<small>${esc(source)}</small></span><span class="hd-links">${plays ? `<button class="btn small primary" type="button" data-play="${kind}" data-id="${id}" aria-label="Play here: ${esc(title)}">Play here</button>` : ""}<a class="btn small" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${open}: ${esc(title)}">${open}</a></span></div></div>`;
+      const price = t[kind].paid ? "Paid" : "Free";
+      return `<div><div class="hd-line"><b>${label}</b><span>${esc(title)}<small>${esc(source)} · ${price}</small></span><span class="hd-links"><a class="btn small" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${open}: ${esc(title)}">${open}</a></span></div></div>`;
     }).join("")}</div>`;
   }
   // ---------- the guiding questions ----------
@@ -97,7 +99,7 @@
     return `${stepsBar(ok ? 3 : 1)}<div id="${id}-idea" tabindex="-1"><h3>Understand</h3><p>${esc(t.idea)}</p></div>
       ${wrote ? `<div class="hd-mine"><small>What you wrote</small><p>${esc(wrote)}</p><p><b>What did you already have, and what is new to you here?</b></p></div>` : ""}
       <dl class="hd-terms">${t.terms.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl>
-      <h3>Go deeper</h3><p>Choose one to begin with. As you go through it, look for an example of <b>${esc(t.terms[0][0])}</b>, and one thing the explanation above leaves out.</p>
+      <h3>Go deeper</h3><p>These open on their owners' sites. Choose one to begin with. As you go through it, look for an example of <b>${esc(t.terms[0][0])}</b>, and one thing the explanation above leaves out.</p>
       ${filters()}<div data-material="${id}">${material(id)}</div>
       <h3 id="${id}-next" tabindex="-1">Next topic</h3>
       <p>${!ok ? "Can you explain this topic to a friend without looking? If yes, mark it and move on. If not, work through the questions again."
@@ -127,7 +129,7 @@
   const contact = `<section class="section alt"><div class="wrap" style="max-width:760px"><h2>Still stuck?</h2>
       <p>Write to our mentors and say which job and topic you are working on.</p>
       <div class="row"><a class="btn primary" href="${esc(mail("The Wellspring: my question", "The job I am preparing for:\n\nMy question:\n"))}">Email a mentor</a><span>${EMAIL}</span></div>
-      <p class="hd-note" style="margin-top:20px">Articles, videos and podcasts belong to their publishers and open in their own players. ProvenPath is not connected with them. Playing one here loads it from YouTube or Apple.</p></div></section>`;
+      <p class="hd-note" style="margin-top:20px">The questions, explanations and choice of material are ProvenPath's own work. The articles, videos and podcasts belong to their owners and open on their own sites. They are free there unless marked "Paid", and some may ask you to sign up. ProvenPath is not connected with them and does not charge for them.</p></div></section>`;
 
   // ---------- asking a question ----------
   const STOP = new Set("a an and are as at be between by can do does explain for from give have how i in is it me mean meaning my need of on or tell that the this to use used want what when which who why with you about learn understand help difference job role know should".split(" "));
@@ -163,7 +165,7 @@
     PP.track && PP.track("wellspring_search", { found: !none });
     const intro = you(question);
     if (none) return `${intro}<div class="hd-a"><p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("The Wellspring: my question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p></div>`;
-    if (!PP.currentUser() && strong) return `${intro}<div class="hd-a">${jobs}</div>`;
+    if (!allowed(PP.currentUser()) && strong) return `${intro}<div class="hd-a">${jobs}</div>`;
     if (lead && !canOpen(lead)) return `${intro}<div class="hd-a"><p>This is part of <b>${esc(nameOf(lead))}</b>.</p>${gate(lead, "#topic-" + lead)}</div>`;
     // A job name gets its study guide. A term or topic gets a question back first, unless the student has already worked through it.
     if (!lead || done()[lead] || (talks[lead] && talks[lead].open)) return `${intro}<div class="hd-a">${(strong ? jobs + facts : facts + jobs) + lib}</div>`;
@@ -178,7 +180,7 @@
     <section class="hero hd-hero crew-stand"><div class="wrap"><div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
-      <p class="lead">Guided learning for the job you want. Pick a job or ask about a topic. We lead you one step at a time, with questions first, so that you reach the idea yourself and remember it. ${u ? "" : "It comes with your free ProvenPath account, and you can try the first topic of any guide now."} <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
+      <p class="lead">Guided learning for the job you want. Pick a job or ask about a topic. We lead you one step at a time, with questions first, so that you reach the idea yourself and remember it. ${allowed(u) ? "" : `It comes with ${needsPlan() ? "the ProvenPath plan" : "your free ProvenPath account"}, and you can try the first topic of any guide now.`} <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <figure class="crew"><img src="assets/students/library.jpg?v=202612261700" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
@@ -206,7 +208,7 @@
     area = r.domain;
     app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← All jobs</a>
       <div class="hd-top"><div><small class="muted">${esc(a.title)}</small><h1>${esc(r.title)}</h1><p>${esc(r.blurb)} <a href="career-${a.id}.html#jobs-${r.id}">See a sample job</a></p></div><div id="progress">${progress(r)}</div></div>
-      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}${canOpen(id, r) ? "" : `<small class="hd-lock">With your account</small>`}</summary>${topicBody(id, r)}</details>`).join("")}
+      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}${canOpen(id, r) ? "" : `<small class="hd-lock">${needsPlan() ? "With a plan" : "With your account"}</small>`}</summary>${topicBody(id, r)}</details>`).join("")}
       ${onward(r)}
     </div>${contact}`;
   }
@@ -225,7 +227,7 @@
   // ---------- clicks ----------
   app.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    const { area: ar, show: sh, done: dn, play, id, pick, key, compare, reveal, again, next } = b.dataset;
+    const { area: ar, show: sh, done: dn, pick, key, compare, reveal, again, next } = b.dataset;
     if (b.dataset.try) ask(b.dataset.try);
     else if (pick) {
       const k = talks[key], i = k.at;
@@ -253,13 +255,6 @@
       const box = b.closest("details"), role = (/^#role-(\w+)$/.exec(location.hash) || [])[1];
       if (box) { box.classList.toggle("done", on); box.querySelector(".hd-n").textContent = on ? "✓" : H.ROLES[role].indexOf(dn) + 1; $("#progress").innerHTML = progress(roleOf(role)); }
       redraw(dn, dn + "-next");
-    } else if (play) {
-      app.querySelectorAll(".hd-player").forEach(x => x.remove()); // one at a time
-      const t = H.TOPICS[id], box = document.createElement("div"), f = document.createElement("iframe");
-      box.className = "hd-player"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-      if (play === "watch") { f.className = "video"; f.title = t.watch.title; f.src = `https://www.youtube-nocookie.com/embed/${t.watch.id}?rel=0&autoplay=1`; }
-      else { f.title = t.listen.title; f.height = t.listen.episode ? 175 : 450; f.src = audioUrl(t.listen, true); }
-      box.append(f); b.closest(".hd-line").after(box); f.focus();
     }
   });
   app.addEventListener("input", e => {

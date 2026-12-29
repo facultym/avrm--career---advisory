@@ -71,7 +71,7 @@
     <div>
       <h2>Where the material comes from</h2>
       <p>The explanations are ProvenPath's own. The articles, videos and podcasts come from outside experts, among them OpenStax university textbooks, Harvard's career centre, SEBI's financial education booklet, HubSpot, Shopify and the Corporate Finance Institute.</p>
-      <p>They belong to their publishers and open in their own players or pages. ProvenPath is not connected with them.</p>
+      <p>The outside material belongs to its owners and opens on their own sites, where it is free unless we mark it as paid. ProvenPath is not connected with them. What we provide is the guidance: the questions, the explanations, and the choice and order of what to study.</p>
       <p>The Wellspring comes with your ProvenPath account, which is free to create. You can try the first topic of any guide without one.</p>
     </div>
   </div></section>

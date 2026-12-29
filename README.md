@@ -39,6 +39,10 @@ Each subscriber has their own account. The site sends them to the next step they
 
 Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).
 
+## One site, each device
+
+`js/app.js` marks the page with `data-device` (phone, tablet, computer) and `data-os` (ios, android, other); the "Devices" part at the end of `css/style.css` does the rest. A computer keeps the full layout. Touch screens get larger buttons and 16px fields. Tablets, and phones on their side, show text and picture side by side. Phones get a bar at the foot of the screen, in the iPhone or the Android manner, and career areas open in the same window with a way back to the student's place on the home page.
+
 ## What is real and what is a stand-in in this build
 
 This build runs entirely in the browser so the whole flow can be reviewed now. Before launch:

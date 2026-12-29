@@ -29,14 +29,7 @@ const STEPS = [
 $("#steps").innerHTML = STEPS.map(([k, t, d, sample, link], i) => `<div class="step" style="--i:${i}"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-${k}"><span class="step-icon">${PP.icon(k)}<span>${i + 1}</span></span>${t}</button></h3>
   <div class="callout" id="step-${k}"><div><p>${d}</p>${link ? `<p><a href="${link[0]}">${link[1]}</a></p>` : ""}</div><div class="sample">${sample}</div></div></div>`).join("");
 
-const SOUNDS = {
-  sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
-  digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
-  hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
-  analytics: "You look for the pattern behind a problem"
-};
-$("#track-list").innerHTML = D.DOMAINS.map(dm => `<a class="domain-tile" data-area="${dm.id}" href="career-${dm.id}.html"><div class="tile-icon">${PP.icon(dm.id)}</div><div><b>${esc(dm.title)}</b><small>${esc(SOUNDS[dm.id] || "Explore roles")}</small></div></a>`).join("")
-  + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
+$("#track-list").innerHTML = PP.areaTiles({ newTab: true });
 
 // ---------- one quick question ----------
 // Each answer points to the areas where that kind of work is common. Nothing is saved or scored.
@@ -46,17 +39,19 @@ const LAMP = .86, scene = PPScene($("#trail"), { p: .5, ...spot(), lamps: [LAMP]
 wide.addEventListener("change", () => scene.to(spot(), 200));
 const ask = $("#ask"), reply = $("#reply");
 const mark = areas => $$(".domain-tile[data-area]").forEach(t => t.classList.toggle("yours", areas.includes(t.dataset.area)));
-$$(".pick").forEach(b => b.onclick = () => {
+const answer = (b, back) => {
   const areas = b.dataset.areas.split(" ");
   b.classList.add("on");
-  scene.to({ p: LAMP + .001 }, 2200).then(() => scene.light(LAMP));
-  setTimeout(() => {
+  scene.to({ p: LAMP + .001 }, back ? 1 : 2200).then(() => scene.light(LAMP));
+  const say = () => {
     $("#reply-title").textContent = b.dataset.say;
-    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html">${esc(d.title)}</a>`).join("");
+    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html"${PP.newTabFor(d.title)}>${esc(d.title)}</a>`).join("");
     ask.hidden = true; reply.hidden = false; mark(areas);
-    $("#reply-title").focus({ preventScroll: true });
-  }, 350);
-});
+    if (!back) $("#reply-title").focus({ preventScroll: true });
+  };
+  if (back) say(); else setTimeout(say, 350);
+};
+$$(".pick").forEach(b => b.onclick = () => answer(b));
 $("#again").onclick = () => {
   $$(".pick").forEach(b => b.classList.remove("on"));
   reply.hidden = true; ask.hidden = false; mark([]); scene.to({ p: .5 }, 1200);
@@ -90,6 +85,22 @@ const dip = i => {
 };
 asks.forEach((b, i) => b.addEventListener("click", () => dip(i)));
 dip(0);
+
+// ---------- on a phone: keep the student's place while they read about a career area ----------
+if (PP.onPhone()) document.addEventListener("click", e => {
+  if (e.target.closest('a[href^="career-"]')) PP.homeSpot.save($$(".pick").findIndex(b => b.classList.contains("on")));
+});
+{
+  const spot = PP.homeSpot.read(), viaLink = PP.params().get("back") === "1";
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (viaLink) history.replaceState(null, "", location.pathname);
+  if (spot && (viaLink || (nav && nav.type === "back_forward"))) {
+    if (spot.pick >= 0) answer($$(".pick")[spot.pick], true);
+    if (viaLink) { const go = () => scrollTo({ top: spot.y, behavior: "instant" }); go(); addEventListener("load", go, { once: true }); }
+  }
+  PP.homeSpot.clear();
+}
+
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let queued = false;
   const draw = () => {

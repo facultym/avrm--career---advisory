@@ -317,7 +317,48 @@
     return u;
   }
 
+  // ---------- the device ----------
+  // One website for every device. <html> carries data-device (phone, tablet, computer) and data-os (ios, android, other), and
+  // css/style.css ("Devices") uses them where the size of the window alone can't tell. An iPad calls itself a Mac, so its touch screen gives it away.
+  const page = document.documentElement;
+  function setDevice() {
+    const ua = navigator.userAgent, touch = matchMedia("(pointer: coarse)").matches;
+    page.dataset.os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(ua) ? "android" : "other";
+    page.dataset.device = !touch ? "computer" : Math.min(screen.width, screen.height) < 600 ? "phone" : "tablet";
+  }
+  setDevice();
+  addEventListener("resize", setDevice); // a folding phone changes size when it opens
+  const onPhone = () => page.dataset.device === "phone";
+
+  // On a phone a career area opens in the same window, because Back can't return from a new one. The student's place on the home page
+  // is kept (how far down, and the answer to the quick question), and the career page offers the way back to it.
+  const SPOT = "pp.homeSpot";
+  const homeSpot = {
+    save(pick) { try { sessionStorage.setItem(SPOT, JSON.stringify({ y: scrollY, pick })); } catch (e) { /* private mode: Back still works */ } },
+    read() { try { return JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) { return null; } },
+    clear() { try { sessionStorage.removeItem(SPOT); } catch (e) { /* nothing kept */ } }
+  };
+
   // ---------- header / footer ----------
+  const TAB_ICON = {
+    index: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', areas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    assessment: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>', wellspring: '<path d="M12 3c4.5 6 6.5 8.6 6.5 12a6.5 6.5 0 0 1-13 0c0-3.4 2-6 6.5-12z"/>',
+    login: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', dashboard: '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/>',
+    catalogue: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8v5l4-2.5zM8 21h8"/>', jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+    resume: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'
+  };
+  // The bar at the foot of the screen on a phone, for the pages used most. The menu at the top still has everything.
+  function renderTabs(u, active) {
+    const old = $("#tabbar"); if (old) old.remove();
+    const tabs = !u ? [["index", "Home", "index.html"], ["areas", "Careers", "index.html#tracks"], ["assessment", "Assessment", "assessment.html"], ["wellspring", "Wellspring", "wellspring.html"], ["login", "Sign in", "login.html"]]
+      : u.role === "learner" && u.chosenPath ? [["dashboard", "Dashboard"], ["catalogue", "Courses"], ["jobs", "Jobs"], ["resume", "Resume"], ["wellspring", "Wellspring"]].map(([k, t]) => [k, t, k + ".html"]) : [];
+    if (!tabs.length) return;
+    const now = document.body.dataset.domain ? "areas" : active;
+    const bar = document.createElement("nav");
+    bar.id = "tabbar"; bar.className = "tabbar"; bar.setAttribute("aria-label", "Main pages");
+    bar.innerHTML = tabs.map(([k, t, href]) => `<a href="${href}"${k === now ? ' aria-current="page"' : ""}><span><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg></span>${t}</a>`).join("");
+    document.body.append(bar);
+  }
   function renderChrome(active) {
     const u = currentUser();
     const head = $("#topbar");
@@ -330,28 +371,29 @@
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
         <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
-        ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
-        <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
+        ${links.length || u ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
+        <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : `<a href="account.html" class="nav-mobile-only">Your account</a><a href="#" class="nav-mobile-only" id="signout-menu">Sign out</a>`}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
           : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
-      </div>`;
-      const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
+      </div>${document.body.dataset.domain && onPhone() && homeSpot.read() ? `<a class="back-home" href="index.html?back=1">Back to the home page</a>` : ""}`;
+      $$("#signout, #signout-menu").forEach(b => b.onclick = e => { e.preventDefault(); PP.signOut(); });
       const mt = $("#menu-toggle");
       if (mt) {
         mt.onclick = () => { const open = head.classList.toggle("menu-open"); mt.setAttribute("aria-expanded", open); };
         $$("#main-nav a").forEach(a => a.addEventListener("click", () => { head.classList.remove("menu-open"); mt.setAttribute("aria-expanded", "false"); }));
       }
     }
+    renderTabs(u, active);
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
       const groups = [
         ["Find your career", [["assessment.html", "Free career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
         ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (guided learning)"]]],
-        ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"]]],
+        ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
         ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]
       ];
       const link = ([href, text]) => `<li><a href="${href}"${href.startsWith("https:") ? ' target="_blank" rel="noopener"' : ""}>${text}</a></li>`;
@@ -382,6 +424,21 @@
     hired: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ""}</svg>`;
+
+  // The career areas as tiles: on the home page (each opens in a new tab, or on a phone in the same one) and at the foot of every career page, where `here` marks the area being read.
+  const SOUNDS = {
+    sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
+    digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
+    hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
+    analytics: "You look for the pattern behind a problem"
+  };
+  const newTabFor = label => onPhone() ? "" : ` target="_blank" rel="noopener" aria-label="${esc(`${label} (opens in a new tab)`)}"`;
+  const areaTiles = ({ here = "", newTab = false } = {}) => D.DOMAINS.map(d => {
+    const inside = line => `<div class="tile-icon">${icon(d.id)}</div><div><b>${esc(d.title)}</b><small>${esc(line)}</small></div>`;
+    if (d.id === here) return `<div class="domain-tile yours here" aria-current="page">${inside("You are here")}</div>`;
+    const line = SOUNDS[d.id] || "Explore roles";
+    return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html"${newTab ? newTabFor(`${d.title}: ${line}`) : ""}>${inside(line)}</a>`;
+  }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
 
   // ---------- assessment scoring ----------
   // Factor order of the 20 statements used until December 2026; "-" marks a reversed one.
@@ -685,7 +742,7 @@
   }
 
   window.PP = {
-    D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,
+    D, $, $$, esc, icon, areaTiles, newTabFor, onPhone, homeSpot, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,

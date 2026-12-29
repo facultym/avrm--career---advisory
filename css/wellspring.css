@@ -60,6 +60,7 @@
 .hd-steps { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0 0 20px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
 .hd-steps li[aria-current] { color: var(--navy); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .hd-steps .past::before { content: "\2713  "; }
+@media (max-width: 480px) { .hd-steps { gap: 6px 14px; font-size: .84rem; white-space: nowrap; } }
 .hd-body h3 { margin: 26px 0 8px; }
 .hd-body > [id$="-idea"] h3 { margin-top: 0; }
 .hd-body h3:focus { outline: 0; }

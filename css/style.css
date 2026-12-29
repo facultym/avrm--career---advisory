@@ -65,7 +65,7 @@ small, .muted { color: var(--muted); }
 main { padding: 28px 0 60px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
 .card + .card { margin-top: 16px; }
-.grid > .card + .card, .stack > .card + .card, .testimonials > .card + .card { margin-top: 0; }
+.grid > .card + .card, .testimonials > .card + .card { margin-top: 0; }
 .card.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
 .card.navy h2, .card.navy h3 { color: #fff; }
 .card.navy .muted { color: var(--on-dark-muted); }
@@ -380,6 +380,15 @@ a.chip:hover { text-decoration: underline; }
 .domain-tile small { display: block; color: var(--muted, #667); margin-top: 2px; }
 .tile-icon { flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
 .tile-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.domain-tile.yours { border-color: var(--accent); background: var(--accent-soft); }
+.domain-tile.yours .tile-icon { background: var(--accent); color: #fff; }
+.domain-tile.unsure { background: var(--navy); border-color: var(--navy); }
+.domain-tile.unsure b { color: #fff; }
+.domain-tile.unsure small { color: var(--on-dark-muted); }
+.domain-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.four .domain-tile { padding: 14px; gap: 12px; }
+.four .tile-icon { width: 44px; height: 44px; }
+.domain-tile.here:hover { transform: none; box-shadow: none; }
 
 .founder.founder-v2 { grid-template-columns: 320px 1fr; gap: 40px; }
 .founder-v2 img.photo { width: 320px; height: 320px; border-radius: 20px; }
@@ -401,6 +410,13 @@ a.chip:hover { text-decoration: underline; }
   .step:last-child { grid-column: 1 / -1; }
   .domain-tiles { grid-template-columns: 1fr 1fr; }
   .domain-tile { flex-direction: column; text-align: center; padding: 16px 10px; gap: 10px; }
+  .domain-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .four .domain-tile { flex-direction: row; text-align: left; padding: 12px; gap: 10px; }
+  .four .domain-tile b { font-size: 1rem; line-height: 1.2; }
+  .four .domain-tile small { display: none; }
+  .four .tile-icon { width: 38px; height: 38px; }
+  .four .tile-icon svg { width: 22px; height: 22px; }
+  .four .domain-tile.here small { display: block; }
   .founder.founder-v2 { grid-template-columns: 1fr; }
   .founder-v2 img.photo { width: 220px; height: 220px; }
 }
@@ -535,3 +551,79 @@ a.chip:hover { text-decoration: underline; }
 @media (max-width: 800px) {
   .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
+
+/* ---------- Devices ----------
+   One website that suits a computer, a tablet and a phone. js/app.js puts data-device and data-os on <html>.
+   A computer keeps the layouts above. */
+
+/* Any touch screen: comfortable to tap, and fields at 16px so an iPhone doesn't zoom in when one is tapped. */
+@media (pointer: coarse) {
+  a, button, label, input, select, textarea { -webkit-tap-highlight-color: rgba(212, 150, 26, .18); touch-action: manipulation; }
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 40px; padding-inline: 14px; }
+  .role-card .job-btn { min-height: 0; padding-inline: 9px; }
+  .topbar .nav a:not(.nav-mobile-only) { min-height: 44px; display: flex; align-items: center; }
+  .controls input[type=range] { min-height: 32px; }
+  .menu-toggle { width: 44px; height: 44px; padding: 13px 11px; }
+  .avatar-chip { width: 40px; height: 40px; }
+  .controls button { min-height: 40px; min-width: 40px; }
+  .filter-chips .chip, .area-chip { min-height: 40px; }
+  input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], input:not([type]), select, textarea { font-size: 16px !important; }
+}
+/* A finger leaves the hover style behind after a tap. */
+@media (hover: none) { .course-box:hover { transform: none; box-shadow: none; border-color: var(--line); } }
+
+/* Notches and rounded corners, once a phone is turned on its side. */
+.wrap { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); }
+
+/* Tablets, and phones on their side: text and picture side by side, cards in pairs. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .about-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; }
+  .portrait { max-width: none; }
+  .hero { padding: 44px 0 48px; }
+  .grid.two, .grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .founder, .founder.founder-v2 { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
+  .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crew-stand .wrap, .crew-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; }
+}
+
+/* A phone on its side has little height: the header scrolls away with the page. */
+@media (max-height: 480px) and (pointer: coarse) { .topbar { position: static; } }
+
+/* Narrow phones */
+@media (max-width: 760px) { .topbar .menu-toggle { margin-left: 0; } }
+@media (max-width: 360px) {
+  .topbar .wrap { padding-inline: 12px; }
+  .topbar .userbox .btn.small { padding-inline: 10px; }
+  .userbox .pill { display: none; }
+  .testimonials { grid-template-columns: minmax(0, 1fr); } .photos .testimonial figcaption > span { min-width: 0; } .photos .testimonial figcaption .btn { white-space: normal; }
+}
+@media (max-width: 599px) {
+  .error { overflow-wrap: anywhere; }
+  /* Pop-ups rise from the foot of the screen, within reach of the thumb. */
+  .modal-back { place-items: end center; padding: 32px 0 0; }
+  .modal { border-radius: 18px 18px 0 0; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+}
+
+/* Phones: the bar at the foot of the screen */
+.tabbar, .back-home { display: none; }
+[data-device=phone] .back-home { display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-top: 1px solid var(--line); color: var(--navy); font-weight: 600; text-decoration: none; }
+[data-device=phone] .back-home::before { content: ""; width: 9px; height: 9px; margin: 0 10px 0 3px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+@media screen and (min-height: 481px) {
+  [data-device=phone] .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; inset: auto 0 0; z-index: 30; padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); }
+  [data-device=phone] body:has(.tabbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* Out of the way while the keyboard is up. */
+  [data-device=phone] body:has(input:not([type=checkbox], [type=radio], [type=range]):focus, textarea:focus, [contenteditable]:focus) .tabbar { display: none; }
+}
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; color: var(--muted); font-size: 11px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.tabbar svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar [aria-current] { color: var(--navy); font-weight: 700; }
+/* iPhone: a see-through bar, with the page passing beneath it */
+[data-os=ios] .tabbar { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+[data-os=ios] .tabbar [aria-current] svg { fill: var(--navy-soft); }
+/* Android: a taller solid bar, with a rounded marker behind the page you are on */
+[data-os=android] .tabbar { background: #f1f4ee; border-top: 0; }
+[data-os=android] .tabbar a { min-height: 64px; font-size: 12px; }
+[data-os=android] .tabbar a > span { padding: 3px 16px; border-radius: 99px; }
+[data-os=android] .tabbar [aria-current] > span { background: #cfe0d5; }
+@media (max-width: 360px) { [data-device] .tabbar a { font-size: 10.5px; letter-spacing: -.01em; } }

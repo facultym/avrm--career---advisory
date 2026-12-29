@@ -377,7 +377,7 @@
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
-          : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
+          : `<a class="btn small" href="login.html">Sign in</a>${active === "index" ? "" : `<a class="btn small primary" href="assessment.html">Start free</a>`}`}</div>
       </div>${document.body.dataset.domain && onPhone() && homeSpot.read() ? `<a class="back-home" href="index.html?back=1">Back to the home page</a>` : ""}`;
       $$("#signout, #signout-menu").forEach(b => b.onclick = e => { e.preventDefault(); PP.signOut(); });
       const mt = $("#menu-toggle");

@@ -27,9 +27,9 @@
       <a class="btn accent lg" href="wellspring.html">Visit The Wellspring</a>
     </div>
     <dl class="ws-count">
-      <div><dt>study guides, articles, videos and podcasts for every job</dt><dd>Vast</dd></div>
+      <div><dt>guided learning for every job, one question at a time</dt><dd>Vast</dd></div>
       <div><dt>plain words, on any device, at your own pace</dt><dd>Accessible</dd></div>
-      <div><dt>one question at a time, with a mentor when you are stuck</dt><dd>Guided</dd></div>
+      <div><dt>articles, videos and podcasts from outside experts</dt><dd>Free</dd></div>
     </dl>
   </div></section>
 

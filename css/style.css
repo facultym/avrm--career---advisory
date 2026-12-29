@@ -123,7 +123,17 @@ td.num, th.num { text-align: right; }
 .journey { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .journey span { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
 .journey i { color: var(--muted); font-style: normal; }
-footer.site { border-top: 1px solid var(--line); background: #fff; padding: 22px 0; font-size: .85rem; color: var(--muted); }
+footer.site { border-top: 1px solid var(--line); background: #fff; padding: 36px 0 20px; font-size: .9rem; color: var(--muted); }
+.foot-main { display: grid; grid-template-columns: 1.1fr repeat(4, auto); justify-content: space-between; gap: 28px 36px; }
+.foot-logo img { height: 92px; display: block; }
+.foot-group h2 { font-size: .95rem; margin: 0 0 8px; color: var(--navy); }
+.foot-group ul { list-style: none; margin: 0; padding: 0; }
+.foot-group a { display: inline-block; padding: 5px 0; color: var(--muted); text-decoration: none; }
+.foot-group a:hover, .foot-group a:focus-visible { color: var(--navy); text-decoration: underline; }
+.foot-base { display: flex; align-items: center; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .85rem; }
+.foot-base img { height: 34px; }
+@media (max-width: 1000px) { .foot-main { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-logo { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 760px) { .foot-main { gap: 24px 20px; } .foot-group a { padding: 8px 0; } }
 
 /* About and founder */
 .about-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: center; }
@@ -154,9 +164,6 @@ details.faq p { margin: 8px 0 0; color: var(--muted); }
 .pp-word::before { content: ""; display: inline-block; width: .86em; height: 1.1em; margin-right: .2em; vertical-align: -.14em; background: url(../assets/provenpath-mark.png) center / contain no-repeat; }
 .pp-word b { font-weight: 700; color: #b97f10; }
 .chip-word { background: #fff; border-radius: .35em; padding: .08em .34em .1em .28em; }
-.footer-brand { display: flex; align-items: center; gap: 10px; }
-.footer-brand img { height: 34px; }
-.footer-brand img.pp-logo { height: 76px; }
 
 /* Testimonials */
 .testimonials { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }

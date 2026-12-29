@@ -39,17 +39,19 @@ const LAMP = .86, scene = PPScene($("#trail"), { p: .5, ...spot(), lamps: [LAMP]
 wide.addEventListener("change", () => scene.to(spot(), 200));
 const ask = $("#ask"), reply = $("#reply");
 const mark = areas => $$(".domain-tile[data-area]").forEach(t => t.classList.toggle("yours", areas.includes(t.dataset.area)));
-$$(".pick").forEach(b => b.onclick = () => {
+const answer = (b, back) => {
   const areas = b.dataset.areas.split(" ");
   b.classList.add("on");
-  scene.to({ p: LAMP + .001 }, 2200).then(() => scene.light(LAMP));
-  setTimeout(() => {
+  scene.to({ p: LAMP + .001 }, back ? 1 : 2200).then(() => scene.light(LAMP));
+  const say = () => {
     $("#reply-title").textContent = b.dataset.say;
-    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html" target="_blank" rel="noopener" aria-label="${esc(d.title)} (opens in a new tab)">${esc(d.title)}</a>`).join("");
+    $("#places").innerHTML = areas.map(a => D.DOMAINS.find(d => d.id === a)).map(d => `<a href="career-${d.id}.html"${PP.newTabFor(d.title)}>${esc(d.title)}</a>`).join("");
     ask.hidden = true; reply.hidden = false; mark(areas);
-    $("#reply-title").focus({ preventScroll: true });
-  }, 350);
-});
+    if (!back) $("#reply-title").focus({ preventScroll: true });
+  };
+  if (back) say(); else setTimeout(say, 350);
+};
+$$(".pick").forEach(b => b.onclick = () => answer(b));
 $("#again").onclick = () => {
   $$(".pick").forEach(b => b.classList.remove("on"));
   reply.hidden = true; ask.hidden = false; mark([]); scene.to({ p: .5 }, 1200);
@@ -83,6 +85,22 @@ const dip = i => {
 };
 asks.forEach((b, i) => b.addEventListener("click", () => dip(i)));
 dip(0);
+
+// ---------- on a phone: keep the student's place while they read about a career area ----------
+if (PP.onPhone()) document.addEventListener("click", e => {
+  if (e.target.closest('a[href^="career-"]')) PP.homeSpot.save($$(".pick").findIndex(b => b.classList.contains("on")));
+});
+{
+  const spot = PP.homeSpot.read(), viaLink = PP.params().get("back") === "1";
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (viaLink) history.replaceState(null, "", location.pathname);
+  if (spot && (viaLink || (nav && nav.type === "back_forward"))) {
+    if (spot.pick >= 0) answer($$(".pick")[spot.pick], true);
+    if (viaLink) { const go = () => scrollTo({ top: spot.y, behavior: "instant" }); go(); addEventListener("load", go, { once: true }); }
+  }
+  PP.homeSpot.clear();
+}
+
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let queued = false;
   const draw = () => {

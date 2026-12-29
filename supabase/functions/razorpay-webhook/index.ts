@@ -11,26 +11,12 @@ const HANDLED = new Set([
 ]);
 
 Deno.serve(async (req) => {
-  // Setup check: GET ?check=1 says which settings are present (never their values) and the plans' amounts.
+  // Setup check (remove when payments open): says whether the key is test or live and whether Razorpay accepts it. Never shows values.
   if (req.method === "GET" && new URL(req.url).searchParams.get("check") === "1") {
-    const has = (k: string) => !!Deno.env.get(k);
-    const out: Record<string, unknown> = {
-      RAZORPAY_KEY_ID: has("RAZORPAY_KEY_ID") ? (/^rzp_(test|live)_/.test(Deno.env.get("RAZORPAY_KEY_ID") || "") ? (Deno.env.get("RAZORPAY_KEY_ID") || "") : "set, but not a Key Id") : false,
-      RAZORPAY_KEY_SECRET: has("RAZORPAY_KEY_SECRET"), RAZORPAY_WEBHOOK_SECRET: has("RAZORPAY_WEBHOOK_SECRET"),
-      RAZORPAY_PLAN_MONTHLY: has("RAZORPAY_PLAN_MONTHLY"), RAZORPAY_PLAN_ANNUAL: has("RAZORPAY_PLAN_ANNUAL"),
-    };
-    if (has("RAZORPAY_KEY_ID") && has("RAZORPAY_KEY_SECRET")) {
-      try { await razorpay("/orders?count=1"); out.key_pair_works = true; }
-      catch (e) { out.key_pair_works = "error: " + (e as Error).message; }
-    }
-    for (const k of ["RAZORPAY_PLAN_MONTHLY", "RAZORPAY_PLAN_ANNUAL"]) {
-      const id = Deno.env.get(k);
-      if (id && has("RAZORPAY_KEY_ID") && has("RAZORPAY_KEY_SECRET")) {
-        try { const p = await razorpay(`/plans/${id}`); out[k + "_plan"] = { period: p.period, interval: p.interval, amount: p.item?.amount / 100, currency: p.item?.currency }; }
-        catch (e) { out[k + "_plan"] = "error: " + (e as Error).message; }
-      }
-    }
-    return new Response(JSON.stringify(out, null, 1), { headers: { "Content-Type": "application/json" } });
+    const id = Deno.env.get("RAZORPAY_KEY_ID") || "";
+    const out: Record<string, unknown> = { mode: id.startsWith("rzp_live_") ? "live" : id.startsWith("rzp_test_") ? "test" : "missing", secret: !!Deno.env.get("RAZORPAY_KEY_SECRET") };
+    if (out.mode !== "missing" && out.secret) { try { await razorpay("/orders?count=1"); out.key_pair_works = true; } catch { out.key_pair_works = false; } }
+    return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });
   }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const raw = await req.text();

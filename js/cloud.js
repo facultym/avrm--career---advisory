@@ -131,7 +131,7 @@
     const u = PP.currentUser(); const plan = planById(planId);
     if (!u) { location.href = "login.html?mode=signup&next=" + encodeURIComponent("pricing.html?plan=" + planId); return; }
     if (!plan || !plan.price) throw new Error("Unknown plan.");
-    if (cloudOn && !PAY.enabled) throw new Error("Paid plans are not open yet. Everything you can see on ProvenPath now is free.");
+    if (cloudOn && !PAY.enabled && !(await isAdmin())) throw new Error("Paid plans are not open yet. Everything you can see on ProvenPath now is free.");
     if (!cloudOn) { // demo: no gateway, no money
       const x = PP.currentUser();
       x.subscription = { id: "demo_" + Date.now().toString(36), plan: planId, status: "demo", currentEnd: addPeriod(planId) };
@@ -185,7 +185,14 @@
       <div class="row">${paid.map(p => `<a class="btn ${p.badge ? "accent" : ""}" href="pricing.html?plan=${p.id}">${esc(p.name)} · ${esc(PAY.currency)}${p.price.toLocaleString("en-IN")} a ${esc(p.period)}</a>`).join("")}</div></div>`;
   }
 
-  PP.billing = { cloudOn, sb, callFn, config: PAY, plans: PAY.plans, planById, access, lessonAllowed, refresh, checkout, cancel, paywallHtml };
+  // While payments are closed to students, an admin (Dr) can still pay, to check the live set-up end to end.
+  let adminP = null;
+  function isAdmin() {
+    if (!cloudOn || !PP.currentUser()) return Promise.resolve(false);
+    return adminP || (adminP = sb().then(c => c.from("admins").select("user_id")).then(r => !!(r.data && r.data.length)).catch(() => false));
+  }
+  const canPay = async () => !cloudOn || PAY.enabled || await isAdmin();
+  PP.billing = { cloudOn, isAdmin, canPay, sb, callFn, config: PAY, plans: PAY.plans, planById, access, lessonAllowed, refresh, checkout, cancel, paywallHtml };
 
   // Pricing link in the header when switched on.
   // Someone still signed in with a browser-only account from before: invite them to move it online.

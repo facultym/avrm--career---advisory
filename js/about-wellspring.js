@@ -35,13 +35,13 @@
 
   <section class="section"><div class="wrap">
     <h2>See what one topic gives you</h2>
-    <p class="muted ws-intro">Every topic is laid out like this one, so you always know where to begin.</p>
+    <p class="muted ws-intro">Every topic starts with questions that lead you to the idea. Once you have worked it out, the explanation opens, like this one.</p>
     <article class="ws-sample">
       <div>
         <h3>${esc(nameOf(sampleId))}</h3>
         <p>${esc(s.idea)}</p>
         <dl class="hd-terms">${s.terms.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl>
-        <div class="hd-test"><b>Test yourself.</b> ${esc(s.ask)}</div>
+        <div class="hd-test"><b>It begins with a question.</b> ${esc(window.PP_SOCRATIC[sampleId].steps[0].q)}</div>
       </div>
       <div class="ws-deeper">
         <h4>Then go deeper</h4>
@@ -62,8 +62,8 @@
       <h2>How to use it</h2>
       <ol class="ws-steps">
         <li><b>Choose the job you want.</b> Its study guide lists the topics in the order to learn them.</li>
-        <li><b>Understand one topic at a time.</b> Read the explanation, then try the question.</li>
-        <li><b>Go deeper your way.</b> Read an article, watch a video or listen to a podcast.</li>
+        <li><b>Think before you read.</b> Each topic asks you questions, one leading to the next. If an answer has a gap, you get another question, not a correction.</li>
+        <li><b>Then open the explanation.</b> Compare it with your own answer, and read an article, watch a video or listen to a podcast.</li>
         <li><b>Mark what you understand.</b> Your guide shows how far you have come.</li>
         <li><b>Write to a mentor when you are stuck.</b> Tell us the job and the topic.</li>
       </ol>

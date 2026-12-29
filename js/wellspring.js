@@ -1,8 +1,9 @@
-/* ProvenPath — The Wellspring, the study service. A student asks a question or picks a job, and gets the topics that job needs with
-   something to read, watch and hear for each. The library is js/help-data.js; answers are looked up in it, not generated.
+/* ProvenPath — The Wellspring, the study service, taught by asking. A student asks a question or picks a job; each topic opens with
+   questions that lead to the idea (js/socratic-data.js), then shows the explanation with something to read, watch and hear
+   (js/help-data.js). Everything is looked up, not generated. The explanation is always one press away for a student who wants it now.
    Views: #role-<id>, #topic-<id>, otherwise the start page. */
 (function () {
-  const D = PP.D, H = window.PP_HELP, esc = PP.esc, $ = PP.$, app = $("#app");
+  const D = PP.D, H = window.PP_HELP, SOC = window.PP_SOCRATIC, esc = PP.esc, $ = PP.$, app = $("#app");
   const EMAIL = "handhold@provenpath.co.in";
   // Players from other sites are blocked inside a preview frame, so only links are offered there.
   const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -36,15 +37,66 @@
       return `<div><div class="hd-line"><b>${label}</b><span>${esc(title)}<small>${esc(source)}</small></span><span class="hd-links">${plays ? `<button class="btn small primary" type="button" data-play="${kind}" data-id="${id}" aria-label="Play here: ${esc(title)}">Play here</button>` : ""}<a class="btn small" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${open}: ${esc(title)}">${open}</a></span></div></div>`;
     }).join("")}</div>`;
   }
-  function topicBody(id, role) {
-    const t = H.TOPICS[id], course = D.SKILLS[id] && PP.courseForSkill(id), ok = done()[id];
-    return `<div class="hd-body"><p>${esc(t.idea)}</p>
+  // ---------- the guiding questions ----------
+  // One conversation per topic, plus one ("ask") for the question box. Kept in memory only: what a student writes is not saved or sent.
+  const talks = {};
+  function talk(key, id, fresh) {
+    if (!talks[key] || fresh) talks[key] = { id, at: 0, tried: SOC[id].steps.map(() => []), text: "", compared: false, ticks: [], open: key !== "ask" && !!done()[id],
+      order: SOC[id].steps.map(s => s.options.map((o, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1])) };
+    return talks[key];
+  }
+  const you = t => `<div class="hd-q"><span class="sr-only">You: </span>${esc(t)}</div>`;
+  function questions(key) {
+    const k = talks[key], { steps, look } = SOC[k.id], n = steps.length;
+    let out = key === "ask" ? `<p>This is part of <b>${esc(nameOf(k.id))}</b>. Let us work towards the answer together.</p>` : "";
+    steps.slice(0, k.at + 1).forEach((s, i) => {
+      const tried = k.tried[i], solved = i < k.at, last = tried[tried.length - 1];
+      out += `<div class="hd-step"><p class="hd-ask-q" id="${key}-q${i}" tabindex="-1"><small>Question ${i + 1} of ${n + 1}</small>${esc(s.q)}</p>`;
+      if (solved) out += you(s.options.find(o => o.best).text) + `<div class="hd-reply good" id="${key}-r${i}" tabindex="-1">${esc(s.options.find(o => o.best).reply)}</div>`;
+      else {
+        out += `<div class="hd-options" role="group" aria-labelledby="${key}-q${i}">${k.order[i].map(o => `<button type="button" data-pick="${o}" data-key="${key}"${tried.includes(o) ? " disabled" : ""}>${esc(s.options[o].text)}</button>`).join("")}</div>`;
+        if (last !== undefined) out += `<div class="hd-reply" id="${key}-r${i}" tabindex="-1"><small>You chose: ${esc(s.options[last].text)}</small>${esc(s.options[last].reply)} <b>Think again.</b></div>`;
+      }
+      out += "</div>";
+    });
+    if (k.at >= n) {
+      out += `<div class="hd-step"><label class="hd-ask-q" for="${key}-text" id="${key}-q${n}" tabindex="-1"><small>Question ${n + 1} of ${n + 1}, in your own words</small>${esc(H.TOPICS[k.id].ask)}</label>
+        <textarea id="${key}-text" data-text="${key}" rows="4" maxlength="2000" aria-describedby="${key}-note">${esc(k.text)}</textarea>
+        <p class="hd-note" id="${key}-note">Your answer stays on this page. It is not saved or sent.</p>`;
+      if (k.compared) out += `<div class="hd-reply" id="${key}-r${n}" tabindex="-1"><b>Look at your answer again. Which of these did it cover?</b>
+          <div class="hd-look">${look.map((l, i) => `<label><input type="checkbox" data-tick="${i}" data-key="${key}"${k.ticks.includes(i) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
+          <p data-verdict="${key}" aria-live="polite">${verdict(k)}</p></div>
+        <button class="btn primary" type="button" data-reveal="${key}">See the explanation</button>`;
+      else out += `<button class="btn primary" type="button" data-compare="${key}">Check my answer</button><p class="hd-need" data-need="${key}" role="status"></p>`;
+      out += "</div>";
+    }
+    return out + (k.compared ? "" : `<button class="hd-skip" type="button" data-reveal="${key}">${key === "ask" ? "Just tell me the answer" : "Skip the questions and read the explanation"}</button>`);
+  }
+  const verdict = k => { const n = SOC[k.id].look.length, c = k.ticks.length; return c === n ? "You covered it all. You reached this yourself." : c ? "What would you add for the rest? Improve your answer above, then tick again." : "Tick what you covered. If something is missing, how would you say it? Add it to your answer above."; };
+  function explanation(id, role) {
+    const t = H.TOPICS[id], course = D.SKILLS[id] && PP.courseForSkill(id), ok = done()[id], k = talks[id];
+    return `<div id="${id}-idea" tabindex="-1"><p>${esc(t.idea)}</p></div>
       <dl class="hd-terms">${t.terms.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl>
-      <div data-material="${id}">${material(id)}</div>
-      <div class="hd-test"><b>Test yourself.</b> ${esc(t.ask)}</div>
+      ${filters()}<div data-material="${id}">${material(id)}</div>
       <div class="hd-foot"><button class="btn ${ok ? "" : "primary"}" type="button" data-done="${id}" aria-pressed="${!!ok}">${ok ? "Marked as understood. Undo" : "I understand this"}</button>
-        <a class="btn" href="${esc(mail("Help with " + nameOf(id), `Topic: ${nameOf(id)}${role ? "\nJob: " + role.title : ""}\n\nMy question:\n`))}">Ask a mentor</a>
-        ${course ? `<a href="courses.html#${esc(course.id)}">ProvenPath course: ${esc(course.title)}</a>` : ""}</div></div>`;
+        <button class="btn" type="button" data-again="${id}">Work through the questions</button>
+        <a class="btn" data-mentor href="${esc(mail("Help with " + nameOf(id), `Topic: ${nameOf(id)}${role ? "\nJob: " + role.title : ""}\n${k.text.trim() ? `\nThe question: ${t.ask}\nMy answer so far: ${k.text.trim()}\n` : ""}\nMy question:\n`))}">Ask a mentor</a>
+        ${course ? `<a href="courses.html#${esc(course.id)}">ProvenPath course: ${esc(course.title)}</a>` : ""}</div>`;
+  }
+  const roleNow = () => { const m = /^#role-(\w+)$/.exec(location.hash); return m && roleOf(m[1]); };
+  function talkHtml(key) {
+    const k = talks[key];
+    return k.open ? (key === "ask" ? k.facts : explanation(k.id, roleNow())) : questions(key);
+  }
+  function redraw(key, focus) {
+    const box = app.querySelector(`[data-talk="${key}"]`); if (!box) return;
+    box.innerHTML = talkHtml(key);
+    const f = document.getElementById(focus);
+    if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: "nearest" }); }
+  }
+  function topicBody(id) {
+    talk(id, id);
+    return `<div class="hd-body" data-talk="${id}">${talkHtml(id)}</div>`;
   }
   const contact = `<section class="section alt"><div class="wrap" style="max-width:760px"><h2>Still stuck?</h2>
       <p>Write to our mentors and say which job and topic you are working on.</p>
@@ -81,11 +133,14 @@
     const facts = terms.map(t => `<p><b>${esc(t.w)}:</b> ${esc(t.m)}</p>`).join("") || (!strong && more.length ? `<p>${esc(H.TOPICS[more[0].id].idea)}</p>` : "");
     const ids = [...new Set([...seen, ...more.map(t => t.id)])].slice(0, 3);
     const lib = ids.length ? `<p><b>Read, watch or listen:</b></p><div class="hd-roles">${ids.map(id => link("#topic-" + id, nameOf(id), "Open")).join("")}</div>` : "";
-    const none = !jobs && !facts && !lib;
+    const none = !jobs && !facts && !lib, lead = !strong && ids[0];
     PP.track && PP.track("wellspring_search", { found: !none });
-    return `<div class="hd-q">${esc(question)}</div><div class="hd-a">${none
-      ? `<p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("The Wellspring: my question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p>`
-      : (strong ? jobs + facts : facts + jobs) + lib}</div>`;
+    const intro = you(question);
+    if (none) return `${intro}<div class="hd-a"><p>I don't have an answer for that yet. Try one or two key words, such as "break-even" or "brand manager", or send your question to a mentor.</p><p><a class="btn small primary" href="${esc(mail("The Wellspring: my question", question))}">Email this question</a> <span class="hd-note">${EMAIL}</span></p></div>`;
+    // A job name gets its study guide. A term or topic gets a question back first, unless the student has already worked through it.
+    if (!lead || done()[lead] || (talks[lead] && talks[lead].open)) return `${intro}<div class="hd-a">${(strong ? jobs + facts : facts + jobs) + lib}</div>`;
+    talk("ask", lead, true).facts = `<div id="ask-idea" tabindex="-1">${facts + jobs + lib}</div>`;
+    return `${intro}<div class="hd-a"><div data-talk="ask">${talkHtml("ask")}</div></div>`;
   }
 
   // ---------- views ----------
@@ -95,7 +150,7 @@
     <section class="hero hd-hero crew-stand"><div class="wrap"><div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
-      <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job, follow a study guide, and write to a mentor when you are stuck. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
+      <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job. It answers with questions first, so that you reach the idea yourself and remember it. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <figure class="crew"><img src="assets/students/library.jpg?v=202612261700" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
@@ -104,7 +159,7 @@
     <section class="section" style="padding-top:36px"><div class="wrap">
       ${mine ? `<a class="hd-role" style="margin-bottom:28px;border-color:var(--accent)" href="#role-${mine.id}"><span>Your target job: ${esc(mine.title)}</span><small>Open study guide</small></a>` : ""}
       <h2>Choose the job you want</h2>
-      <p class="muted">Every job has a study guide: the topics to understand, in order, with free material from outside experts.</p>
+      <p class="muted">Every job has a study guide: the topics to understand, in order. Each one starts with questions, then opens the explanation and free material from outside experts.</p>
       <div class="hd-areas" role="group" aria-label="Career areas">${D.DOMAINS.map(d => `<button type="button" data-area="${d.id}" aria-pressed="${d.id === area}">${esc(d.title)}</button>`).join("")}</div>
       ${D.DOMAINS.map(d => `<div class="hd-area" data-list="${d.id}"${d.id === area ? "" : " hidden"}><h3 class="sr-only">${esc(d.title)}</h3><div class="hd-roles">${D.PATHS.filter(p => p.domain === d.id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}<small>${H.ROLES[p.id].length} topics</small></a>`).join("")}</div></div>`).join("")}
     </div></section>${contact}`;
@@ -123,12 +178,11 @@
     area = r.domain;
     app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← All jobs</a>
       <div class="hd-top"><div><small class="muted">${esc(a.title)}</small><h1>${esc(r.title)}</h1><p>${esc(r.blurb)} <a href="career-${a.id}.html#jobs-${r.id}">See a sample job</a></p></div><div id="progress">${progress(r)}</div></div>
-      ${filters()}
-      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}</summary>${topicBody(id, r)}</details>`).join("")}
+      ${ids.map((id, i) => `<details class="hd-topic${d[id] ? " done" : ""}" data-topic="${id}"${id === first ? " open" : ""}><summary><span class="hd-n">${d[id] ? "✓" : i + 1}</span>${esc(nameOf(id))}</summary>${topicBody(id)}</details>`).join("")}
     </div>${contact}`;
   }
   function topicView(id) {
-    app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← The Wellspring</a><h1>${esc(nameOf(id))}</h1>${filters()}
+    app.innerHTML = `<div class="wrap"><a class="hd-back" href="#start">← The Wellspring</a><h1>${esc(nameOf(id))}</h1>
       <div class="hd-topic" style="padding-top:18px">${topicBody(id)}</div>
       <h2 style="margin-top:28px">Jobs that need this</h2><div class="hd-roles">${rolesWith(id).length === D.PATHS.length ? `<p>Every job on ProvenPath.</p>` : rolesWith(id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}</a>`).join("")}</div></div>${contact}`;
   }
@@ -142,8 +196,18 @@
   // ---------- clicks ----------
   app.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    const { area: ar, show: sh, done: dn, play, id } = b.dataset;
+    const { area: ar, show: sh, done: dn, play, id, pick, key, compare, reveal, again } = b.dataset;
     if (b.dataset.try) ask(b.dataset.try);
+    else if (pick) {
+      const k = talks[key], i = k.at;
+      if (SOC[k.id].steps[i].options[pick].best) k.at++; else k.tried[i].push(+pick);
+      redraw(key, `${key}-r${i}`);
+    } else if (compare) {
+      const k = talks[compare];
+      if (k.text.trim().length < 15) { app.querySelector(`[data-need="${compare}"]`).textContent = "Write a line or two first. A rough answer is fine."; document.getElementById(compare + "-text").focus(); return; }
+      k.compared = true; redraw(compare, `${compare}-r${SOC[k.id].steps.length}`);
+    } else if (reveal) { talks[reveal].open = true; redraw(reveal, reveal + "-idea"); }
+    else if (again) { talk(again, again, true).open = false; redraw(again, again + "-q0"); }
     else if (ar) {
       area = ar;
       app.querySelectorAll("[data-area]").forEach(x => x.setAttribute("aria-pressed", x.dataset.area === ar));
@@ -164,6 +228,15 @@
       if (play === "watch") { f.className = "video"; f.title = t.watch.title; f.src = `https://www.youtube-nocookie.com/embed/${t.watch.id}?rel=0&autoplay=1`; }
       else { f.title = t.listen.title; f.height = t.listen.episode ? 175 : 450; f.src = audioUrl(t.listen, true); }
       box.append(f); b.closest(".hd-line").after(box); f.focus();
+    }
+  });
+  app.addEventListener("input", e => {
+    const { text, tick, key } = e.target.dataset;
+    if (text) talks[text].text = e.target.value;
+    else if (tick) {
+      const k = talks[key], i = +tick;
+      k.ticks = e.target.checked ? [...k.ticks, i] : k.ticks.filter(x => x !== i);
+      app.querySelector(`[data-verdict="${key}"]`).textContent = verdict(k);
     }
   });
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });

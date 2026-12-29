@@ -6,6 +6,7 @@
 
 - Each **topic** has a plain explanation, three terms, one question to test yourself, and one outside source each to read, watch and hear.
 - Each topic is taught **by asking**. Two questions with choices lead to the idea, then the student answers the topic's own question in writing and checks it against three points. Only then does the explanation open. "Skip the questions" is always there.
+- The page calls this **guided learning** (Dr. Mahadev, 2026-12-29). Each topic has four steps: Think, Understand, Go deeper, Next topic. After "I understand this" the guide offers the next topic for that job.
 - A choice with a gap gets a question back, never "wrong" and never the right answer.
 - What a student writes stays on the page. It is not saved or sent, unless they press "Ask a mentor", which puts it in their own email.
 - Each **role** lists its topics in study order. The three Career Essentials topics are added to every role.

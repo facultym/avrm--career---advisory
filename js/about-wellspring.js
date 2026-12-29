@@ -23,7 +23,7 @@
     <div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name">${spring}<h1>What is The Wellspring?</h1></div>
-      <p class="lead">A wellspring is a source that keeps flowing. Ours gathers what you need to know for the job you want, so you walk into the interview already understanding the work.</p>
+      <p class="lead">A wellspring is a source that keeps flowing. Ours is guided learning for the job you want: it leads you through each topic, one step at a time, so you walk into the interview already understanding the work.</p>
       <a class="btn accent lg" href="wellspring.html">Visit The Wellspring</a>
     </div>
     <dl class="ws-count">
@@ -61,10 +61,10 @@
     <div>
       <h2>How to use it</h2>
       <ol class="ws-steps">
-        <li><b>Choose the job you want.</b> Its study guide lists the topics in the order to learn them.</li>
+        <li><b>Choose the job you want.</b> Its guide takes you through the topics in the order to learn them.</li>
         <li><b>Think before you read.</b> Each topic asks you questions, one leading to the next. If an answer has a gap, you get another question, not a correction.</li>
         <li><b>Then open the explanation.</b> Compare it with your own answer, and read an article, watch a video or listen to a podcast.</li>
-        <li><b>Mark what you understand.</b> Your guide shows how far you have come.</li>
+        <li><b>Mark what you understand.</b> Your guide shows how far you have come and takes you to the next topic.</li>
         <li><b>Write to a mentor when you are stuck.</b> Tell us the job and the topic.</li>
       </ol>
     </div>

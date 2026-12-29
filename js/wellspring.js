@@ -46,9 +46,13 @@
     return talks[key];
   }
   const you = t => `<div class="hd-q"><span class="sr-only">You: </span>${esc(t)}</div>`;
+  // Where the student is in the topic. The question box has no steps: it answers one question.
+  const STEPS = ["Think", "Understand", "Go deeper", "Next topic"];
+  const stepsBar = at => `<ol class="hd-steps" aria-label="Steps in this topic">${STEPS.map((s, i) => `<li${i === at ? ' aria-current="step"' : i < at ? ' class="past"' : ""}>${s}</li>`).join("")}</ol>`;
+  const nextOf = (id, role) => { const ids = H.ROLES[role.id], i = ids.indexOf(id); return [...ids.slice(i + 1), ...ids.slice(0, i)].find(x => !done()[x]); };
   function questions(key) {
     const k = talks[key], { steps, look } = SOC[k.id], n = steps.length;
-    let out = key === "ask" ? `<p>This is part of <b>${esc(nameOf(k.id))}</b>. Let us work towards the answer together.</p>` : "";
+    let out = key === "ask" ? `<p>This is part of <b>${esc(nameOf(k.id))}</b>. Let us work towards the answer together.</p>` : stepsBar(0);
     steps.slice(0, k.at + 1).forEach((s, i) => {
       const tried = k.tried[i], solved = i < k.at, last = tried[tried.length - 1];
       out += `<div class="hd-step"><p class="hd-ask-q" id="${key}-q${i}" tabindex="-1"><small>Question ${i + 1} of ${n + 1}</small>${esc(s.q)}</p>`;
@@ -75,12 +79,19 @@
   const verdict = k => { const n = SOC[k.id].look.length, c = k.ticks.length; return c === n ? "You covered it all. You reached this yourself." : c ? "What would you add for the rest? Improve your answer above, then tick again." : "Tick what you covered. If something is missing, how would you say it? Add it to your answer above."; };
   function explanation(id, role) {
     const t = H.TOPICS[id], course = D.SKILLS[id] && PP.courseForSkill(id), ok = done()[id], k = talks[id];
-    return `<div id="${id}-idea" tabindex="-1"><p>${esc(t.idea)}</p></div>
+    const next = ok && role && nextOf(id, role), wrote = k.text.trim();
+    return `${stepsBar(ok ? 3 : 1)}<div id="${id}-idea" tabindex="-1"><h3>Understand</h3><p>${esc(t.idea)}</p></div>
+      ${wrote ? `<div class="hd-mine"><small>What you wrote</small><p>${esc(wrote)}</p><p><b>What did you already have, and what is new to you here?</b></p></div>` : ""}
       <dl class="hd-terms">${t.terms.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl>
+      <h3>Go deeper</h3><p>Choose one to begin with. As you go through it, look for an example of <b>${esc(t.terms[0][0])}</b>, and one thing the explanation above leaves out.</p>
       ${filters()}<div data-material="${id}">${material(id)}</div>
-      <div class="hd-foot"><button class="btn ${ok ? "" : "primary"}" type="button" data-done="${id}" aria-pressed="${!!ok}">${ok ? "Marked as understood. Undo" : "I understand this"}</button>
+      <h3 id="${id}-next" tabindex="-1">Next topic</h3>
+      <p>${!ok ? "Can you explain this topic to a friend without looking? If yes, mark it and move on. If not, work through the questions again."
+        : next ? `Well done. The next step in your ${esc(role.title)} guide is <b>${esc(nameOf(next))}</b>.`
+        : role ? `Well done. You have worked through every topic for ${esc(role.title)}.` : "Well done. Choose a job below to follow its full guide."}</p>
+      <div class="hd-foot">${next ? `<button class="btn primary" type="button" data-next="${next}">Start ${esc(nameOf(next))}</button>` : ""}<button class="btn ${ok ? "" : "primary"}" type="button" data-done="${id}" aria-pressed="${!!ok}">${ok ? "Marked as understood. Undo" : "I understand this"}</button>
         <button class="btn" type="button" data-again="${id}">Work through the questions</button>
-        <a class="btn" data-mentor href="${esc(mail("Help with " + nameOf(id), `Topic: ${nameOf(id)}${role ? "\nJob: " + role.title : ""}\n${k.text.trim() ? `\nThe question: ${t.ask}\nMy answer so far: ${k.text.trim()}\n` : ""}\nMy question:\n`))}">Ask a mentor</a>
+        <a class="btn" data-mentor href="${esc(mail("Help with " + nameOf(id), `Topic: ${nameOf(id)}${role ? "\nJob: " + role.title : ""}\n${wrote ? `\nThe question: ${t.ask}\nMy answer so far: ${wrote}\n` : ""}\nMy question:\n`))}">Ask a mentor</a>
         ${course ? `<a href="courses.html#${esc(course.id)}">ProvenPath course: ${esc(course.title)}</a>` : ""}</div>`;
   }
   const roleNow = () => { const m = /^#role-(\w+)$/.exec(location.hash); return m && roleOf(m[1]); };
@@ -150,7 +161,7 @@
     <section class="hero hd-hero crew-stand"><div class="wrap"><div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h1>The Wellspring</h1></div>
-      <p class="lead">Our study service for the job you want. Ask about a term, a topic or a job. It answers with questions first, so that you reach the idea yourself and remember it. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
+      <p class="lead">Guided learning for the job you want. Pick a job or ask about a topic. We lead you one step at a time, with questions first, so that you reach the idea yourself and remember it. <a href="about-wellspring.html" style="color:var(--gold-light)">What is The Wellspring?</a></p>
       <form class="hd-ask" id="ask"><input type="text" id="question" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="What is ROAS?"><button class="btn accent" type="submit">Ask</button></form>
       <div class="hd-try">Try ${["What is a beat plan?", "How do I value a company?", "Brand Manager"].map(q => `<button type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <figure class="crew"><img src="assets/students/library.jpg?v=202612261700" alt="Four students in blazers studying around a laptop in a library" width="960" height="640" loading="lazy"></figure>
@@ -159,7 +170,7 @@
     <section class="section" style="padding-top:36px"><div class="wrap">
       ${mine ? `<a class="hd-role" style="margin-bottom:28px;border-color:var(--accent)" href="#role-${mine.id}"><span>Your target job: ${esc(mine.title)}</span><small>Open study guide</small></a>` : ""}
       <h2>Choose the job you want</h2>
-      <p class="muted">Every job has a study guide: the topics to understand, in order. Each one starts with questions, then opens the explanation and free material from outside experts.</p>
+      <p class="muted">Every job has a guided path through its topics. In each one you think it through, understand it, go deeper with free material from outside experts, and move on to the next.</p>
       <div class="hd-areas" role="group" aria-label="Career areas">${D.DOMAINS.map(d => `<button type="button" data-area="${d.id}" aria-pressed="${d.id === area}">${esc(d.title)}</button>`).join("")}</div>
       ${D.DOMAINS.map(d => `<div class="hd-area" data-list="${d.id}"${d.id === area ? "" : " hidden"}><h3 class="sr-only">${esc(d.title)}</h3><div class="hd-roles">${D.PATHS.filter(p => p.domain === d.id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}<small>${H.ROLES[p.id].length} topics</small></a>`).join("")}</div></div>`).join("")}
     </div></section>${contact}`;
@@ -196,7 +207,7 @@
   // ---------- clicks ----------
   app.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    const { area: ar, show: sh, done: dn, play, id, pick, key, compare, reveal, again } = b.dataset;
+    const { area: ar, show: sh, done: dn, play, id, pick, key, compare, reveal, again, next } = b.dataset;
     if (b.dataset.try) ask(b.dataset.try);
     else if (pick) {
       const k = talks[key], i = k.at;
@@ -207,7 +218,10 @@
       if (k.text.trim().length < 15) { app.querySelector(`[data-need="${compare}"]`).textContent = "Write a line or two first. A rough answer is fine."; document.getElementById(compare + "-text").focus(); return; }
       k.compared = true; redraw(compare, `${compare}-r${SOC[k.id].steps.length}`);
     } else if (reveal) { talks[reveal].open = true; redraw(reveal, reveal + "-idea"); }
-    else if (again) { talk(again, again, true).open = false; redraw(again, again + "-q0"); }
+    else if (next) {
+      const from = b.closest("details"), to = app.querySelector(`details[data-topic="${next}"]`);
+      from.open = false; to.open = true; to.querySelector("summary").focus({ preventScroll: true }); to.scrollIntoView({ block: "start" });
+    } else if (again) { talk(again, again, true).open = false; redraw(again, again + "-q0"); }
     else if (ar) {
       area = ar;
       app.querySelectorAll("[data-area]").forEach(x => x.setAttribute("aria-pressed", x.dataset.area === ar));
@@ -218,9 +232,9 @@
       app.querySelectorAll("[data-material]").forEach(x => { x.innerHTML = material(x.dataset.material); });
     } else if (dn) {
       const on = !done()[dn]; setDone(dn, on);
-      b.textContent = on ? "Marked as understood. Undo" : "I understand this"; b.classList.toggle("primary", !on); b.setAttribute("aria-pressed", on);
       const box = b.closest("details"), role = (/^#role-(\w+)$/.exec(location.hash) || [])[1];
       if (box) { box.classList.toggle("done", on); box.querySelector(".hd-n").textContent = on ? "✓" : H.ROLES[role].indexOf(dn) + 1; $("#progress").innerHTML = progress(roleOf(role)); }
+      redraw(dn, dn + "-next");
     } else if (play) {
       app.querySelectorAll(".hd-player").forEach(x => x.remove()); // one at a time
       const t = H.TOPICS[id], box = document.createElement("div"), f = document.createElement("iframe");

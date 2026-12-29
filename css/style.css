@@ -496,7 +496,7 @@ a.chip:hover { text-decoration: underline; }
 /* Looks small, but the tap area stays comfortable on phones. */
 .role-card .job-btn::after { content: ""; position: absolute; inset: -11px -8px; }
 .role-card p { margin-bottom: 14px; }
-/* Same gold as the "Take the free career-fit assessment" button. */
+/* Same gold as the "Take the career-fit assessment" button. */
 .role-card .job-btn { background: var(--accent); border-color: var(--accent); color: #000; }
 .role-card .job-btn:hover, .role-card .job-btn:focus-visible { background: #b97f10; border-color: #b97f10; color: #000; }
 

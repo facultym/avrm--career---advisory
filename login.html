@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612292100">
+  <link rel="stylesheet" href="css/style.css?v=202612292230">
   <link rel="stylesheet" href="css/trail.css?v=202612262000">
 </head>
 <body>
@@ -30,7 +30,7 @@
           <label for="su-name">Full name</label><input id="su-name" type="text" required autocomplete="name">
           <label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email">
           <label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="6" autocomplete="new-password">
-          <p class="muted" style="font-size:.85rem;margin-top:10px">Free during beta. You can add your degree, institute and experience later in your account.</p>
+          <p class="muted" style="font-size:.85rem;margin-top:10px">You can add your degree, institute and experience later in your account.</p>
           <div class="error" id="su-err"></div>
           <button class="btn primary lg" style="width:100%;margin-top:16px">Create account</button>
         </form>
@@ -69,9 +69,9 @@
   <script src="js/data.js?v=202612261700"></script>
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/personal.js?v=202612261700"></script>
-  <script src="js/config.js?v=202612292100"></script>
-  <script src="js/app.js?v=202612292100"></script>
-  <script src="js/cloud.js?v=202612292100"></script>
+  <script src="js/config.js?v=202612292230"></script>
+  <script src="js/app.js?v=202612292230"></script>
+  <script src="js/cloud.js?v=202612292230"></script>
   <script src="js/scene.js?v=202612261700"></script>
   <script>
     PP.renderChrome("");
@@ -113,7 +113,7 @@
       const sky = document.createElement("canvas"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");
       document.body.prepend(sky); document.body.classList.add("sunrise"); PPScene(sky, { p: 1, x: .2, y: .4, lamps: [1], lit: 1 });
       PP.$("#signup h2").textContent = "Your report is ready to open";
-      PP.$("#signup h2").nextElementSibling.textContent = "Create a free account to see your three strengths and how you fit each job. Your plan, progress and certificates are saved there too.";
+      PP.$("#signup h2").nextElementSibling.textContent = "Create an account to see your three strengths and how you fit each job. Your plan, progress and certificates are saved there too.";
     }
 
     // From the short trial, or an assessment begun before an account was needed.
@@ -122,7 +122,7 @@
       const sky = document.createElement("canvas"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");
       document.body.prepend(sky); document.body.classList.add("sunrise"); PPScene(sky, { p: .5, x: .2, y: .4, lamps: [.5], lit: .5 });
       PP.$("#signup h2").textContent = "Let's finish your story";
-      PP.$("#signup h2").nextElementSibling.textContent = `The full assessment is free with an account. ${carry}`;
+      PP.$("#signup h2").nextElementSibling.textContent = `Create an account to take the full assessment. ${carry}`;
     }
 
     PP.$("#signup").onsubmit = async e => {

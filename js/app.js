@@ -377,7 +377,7 @@
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
-          : `<a class="btn small" href="login.html">Sign in</a>${active === "index" ? "" : `<a class="btn small primary" href="assessment.html">Start free</a>`}`}</div>
+          : `<a class="btn small" href="login.html">Sign in</a>${active === "index" ? "" : `<a class="btn small primary" href="assessment.html">Start assessment</a>`}`}</div>
       </div>${document.body.dataset.domain && onPhone() && homeSpot.read() ? `<a class="back-home" href="index.html?back=1">Back to the home page</a>` : ""}`;
       $$("#signout, #signout-menu").forEach(b => b.onclick = e => { e.preventDefault(); PP.signOut(); });
       const mt = $("#menu-toggle");
@@ -391,7 +391,7 @@
     if (foot) {
       foot.className = "site";
       const groups = [
-        ["Find your career", [["assessment.html", "Free career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
+        ["Find your career", [["assessment.html", "Career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
         ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (guided learning)"]]],
         ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
         ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]
@@ -438,7 +438,7 @@
     if (d.id === here) return `<div class="domain-tile yours here" aria-current="page">${inside("You are here")}</div>`;
     const line = SOUNDS[d.id] || "Explore roles";
     return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html"${newTab ? newTabFor(`${d.title}: ${line}`) : ""}>${inside(line)}</a>`;
-  }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The free assessment will help you see where you fit</small></div></a>`;
+  }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The assessment will help you see where you fit</small></div></a>`;
 
   // ---------- assessment scoring ----------
   // Factor order of the 20 statements used until December 2026; "-" marks a reversed one.

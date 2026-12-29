@@ -31,8 +31,8 @@ jobs:
         # Values come in through env so the log never shows them.
         env:
           KEY_ID: ${{ vars.RAZORPAY_KEY_ID }}
-          # Public Key Id of the Razorpay test account (company KYC account). Used unless the variable above holds a live Key Id.
-          DEFAULT_KEY_ID: rzp_test_UGIyWAaGMnQloK
+          # Public Key Id of the live Razorpay account (company KYC). Used unless the variable above holds a live Key Id.
+          DEFAULT_KEY_ID: rzp_live_UHpkwkpYaPZQcN
           PLAN_MONTHLY: ${{ vars.RAZORPAY_PLAN_MONTHLY }}
           PLAN_ANNUAL: ${{ vars.RAZORPAY_PLAN_ANNUAL }}
         run: |

@@ -348,7 +348,7 @@
     if (foot) {
       foot.className = "site";
       const groups = [
-        ["Find your career", [["assessment.html", "Free career assessment"], ["index.html#tracks", "Career areas"], ["index.html#how", "How it works"]]],
+        ["Find your career", [["assessment.html", "Free career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
         ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (study service)"]]],
         ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"]]],
         ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]

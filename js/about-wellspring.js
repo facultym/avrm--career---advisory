@@ -23,25 +23,25 @@
     <div>
       <div class="eyebrow" style="color:var(--gold-light)">A ProvenPath service</div>
       <div class="hd-name">${spring}<h1>What is The Wellspring?</h1></div>
-      <p class="lead">A wellspring is a source that keeps flowing. Ours gathers what you need to know for the job you want, so you walk into the interview already understanding the work.</p>
+      <p class="lead">A wellspring is a source that keeps flowing. Ours is guided learning for the job you want: it leads you through each topic, one step at a time, so you walk into the interview already understanding the work.</p>
       <a class="btn accent lg" href="wellspring.html">Visit The Wellspring</a>
     </div>
     <dl class="ws-count">
       <div><dt>study guides, articles, videos and podcasts for every job</dt><dd>Vast</dd></div>
-      <div><dt>plain words, on any device, with no sign-up</dt><dd>Accessible</dd></div>
-      <div><dt>every resource, for everyone</dt><dd>Free</dd></div>
+      <div><dt>plain words, on any device, at your own pace</dt><dd>Accessible</dd></div>
+      <div><dt>included with your free ProvenPath account</dt><dd>Free</dd></div>
     </dl>
   </div></section>
 
   <section class="section"><div class="wrap">
     <h2>See what one topic gives you</h2>
-    <p class="muted ws-intro">Every topic is laid out like this one, so you always know where to begin.</p>
+    <p class="muted ws-intro">Every topic starts with questions that lead you to the idea. Once you have worked it out, the explanation opens, like this one.</p>
     <article class="ws-sample">
       <div>
         <h3>${esc(nameOf(sampleId))}</h3>
         <p>${esc(s.idea)}</p>
         <dl class="hd-terms">${s.terms.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl>
-        <div class="hd-test"><b>Test yourself.</b> ${esc(s.ask)}</div>
+        <div class="hd-test"><b>It begins with a question.</b> ${esc(window.PP_SOCRATIC[sampleId].steps[0].q)}</div>
       </div>
       <div class="ws-deeper">
         <h4>Then go deeper</h4>
@@ -61,18 +61,18 @@
     <div>
       <h2>How to use it</h2>
       <ol class="ws-steps">
-        <li><b>Choose the job you want.</b> Its study guide lists the topics in the order to learn them.</li>
-        <li><b>Understand one topic at a time.</b> Read the explanation, then try the question.</li>
-        <li><b>Go deeper your way.</b> Read an article, watch a video or listen to a podcast.</li>
-        <li><b>Mark what you understand.</b> Your guide shows how far you have come.</li>
+        <li><b>Choose the job you want.</b> Its guide takes you through the topics in the order to learn them.</li>
+        <li><b>Think before you read.</b> Each topic asks you questions, one leading to the next. If an answer has a gap, you get another question, not a correction.</li>
+        <li><b>Then open the explanation.</b> Compare it with your own answer, and read an article, watch a video or listen to a podcast.</li>
+        <li><b>Mark what you understand.</b> Your guide shows how far you have come and takes you to the next topic.</li>
         <li><b>Write to a mentor when you are stuck.</b> Tell us the job and the topic.</li>
       </ol>
     </div>
     <div>
       <h2>Where the material comes from</h2>
       <p>The explanations are ProvenPath's own. The articles, videos and podcasts come from outside experts, among them OpenStax university textbooks, Harvard's career centre, SEBI's financial education booklet, HubSpot, Shopify and the Corporate Finance Institute.</p>
-      <p>They belong to their publishers and open in their own players or pages. ProvenPath is not connected with them.</p>
-      <p>The Wellspring is free, and you don't need an account to use it.</p>
+      <p>The outside material belongs to its owners and opens on their own sites, where it is free unless we mark it as paid. ProvenPath is not connected with them. What we provide is the guidance: the questions, the explanations, and the choice and order of what to study.</p>
+      <p>The Wellspring comes with your ProvenPath account, which is free to create. You can try the first topic of any guide without one.</p>
     </div>
   </div></section>
 

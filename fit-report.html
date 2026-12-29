@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612292030">
+  <link rel="stylesheet" href="css/style.css?v=202612292100">
   <link rel="stylesheet" href="css/trail.css?v=202612262000">
 </head>
 <body class="report">
@@ -17,9 +17,9 @@
   <script src="js/data.js?v=202612261700"></script>
   <script src="js/domains.js?v=202612261700"></script>
   <script src="js/personal.js?v=202612261700"></script>
-  <script src="js/config.js?v=202612260740"></script>
-  <script src="js/app.js?v=202612292030"></script>
-  <script src="js/cloud.js?v=202612291615"></script>
+  <script src="js/config.js?v=202612292100"></script>
+  <script src="js/app.js?v=202612292100"></script>
+  <script src="js/cloud.js?v=202612292100"></script>
   <script src="js/scene.js?v=202612261700"></script>
   <script>
   const u = PP.guard("assessed");
@@ -156,6 +156,7 @@
             ${shape.unrealistic ? `<div class="note warn" style="margin-bottom:10px">Your deadline needs about ${shape.needed} lessons a week from ${shape.hours} hours. You may want more time.</div>` : ""}
             ${Object.entries(byWeek).map(([w, ls]) => `<div class="plan-week"><h4>Week ${w}</h4>${ls.map(t => `<div style="font-size:.9rem;padding:2px 0">${esc(t)}</div>`).join("")}</div>`).join("")}
             <p class="muted" style="font-size:.85rem">Courses in order: ${info.tracks.filter(t => PP.trackLessons(t).length).map(t => esc((PP.trackById(t) || {}).title)).join(", then ")}${lessons.length > PP.planLessons(selected).length ? ", plus lessons for the other skills the sample job asks for" : ""}. More ${esc(domainTitle(selected).toLowerCase())} lessons are added as new courses go live.</p>
+            <p style="font-size:.9rem">Curious about this job? <a href="wellspring.html#role-${esc(selected)}">Begin its guide in The Wellspring</a>.</p>
             ${job ? `<div class="note" style="margin:12px 0"><div class="eyebrow" style="margin:0">A sample job for this target</div><b>${esc(job.title)}</b><br><small>${esc(job.company)} · ${esc(job.city)} · ${esc(job.salary)}</small><br><small class="muted">Your plan builds the skills it asks for. Your resume will track how ready you are.</small></div>` : ""}
             <button class="btn primary lg choose" style="width:100%">${chooseLabel}</button>
           </div>

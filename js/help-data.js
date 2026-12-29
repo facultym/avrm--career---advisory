@@ -2,7 +2,7 @@
    TOPICS: the site's own skills (same ids as SKILLS in data.js / domains.js) plus extra topics (ids starting "x_") that a role needs and no course covers yet.
      idea = the topic in plain words · terms = words to know · ask = a question to test yourself · read / watch / listen = one outside source each
    ROLES: the topics for each role, in the order to study them. Every role in D.PATHS needs an entry (tools/check-help.js checks this).
-   Outside material is linked or played in its owner's own player, never copied here. See docs/WELLSPRING.md before changing how it is shown. */
+   Outside material is only linked, never copied or embedded here. See docs/WELLSPRING.md before changing how it is shown. */
 window.PP_HELP = (function () {
   const read = (title, source, url) => ({ title, source, url });
   const stax = (book, page, title) => read(title, "OpenStax", `https://openstax.org/books/${book}/pages/${page}`);

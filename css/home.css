@@ -76,6 +76,14 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 .spring-pill:hover { background: rgba(232, 181, 71, .3); transform: translateY(-2px); }
 .spring-pill svg { width: 28px; height: 28px; flex: none; fill: var(--lamp); }
 .spring-pill b { display: block; font: 700 1.1rem/1.2 var(--display); color: var(--lamp); }
+.service-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.service-row a { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; }
+.service-row a:hover { border-color: var(--navy); }
+.service-row b { display: block; font: 700 1.2rem/1.25 var(--display); color: var(--navy); margin-bottom: 4px; }
+.service-row .on { background: var(--lamp); border-color: var(--lamp); }
+.services { padding: 40px 0; }
+@media (max-width: 1000px) { .service-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .service-row { grid-template-columns: minmax(0, 1fr); } .service-row a { padding: 14px 16px; } }
 .spring { background: var(--lamp); color: #14281f; padding: 48px 0; }
 .spring .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
 .spring .eyebrow { color: #14281f; }

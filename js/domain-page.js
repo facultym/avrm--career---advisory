@@ -80,7 +80,7 @@
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
-          ${n ? `<button class="btn primary job-btn" type="button" data-role-jobs="${esc(r.id)}">View sample job${n === 1 ? "" : "s"} →</button>` : ""}</div>`; }).join("")}
+          ${n ? `<button class="btn primary job-btn" type="button" data-role-jobs="${esc(r.id)}">View sample job${n === 1 ? "" : "s"} →</button>` : ""} <a class="guide-link" href="wellspring.html#role-${esc(r.id)}">Guided learning for this job</a></div>`; }).join("")}
       </div>`; }).join("")}
     </div>
   </section>

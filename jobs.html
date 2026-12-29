@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612292030">
+  <link rel="stylesheet" href="css/style.css?v=202612292100">
 </head>
 <body>
   <header id="topbar"></header>
@@ -16,10 +16,12 @@
   <footer id="footer"></footer>
   <script src="js/data.js?v=202612261700"></script>
   <script src="js/domains.js?v=202612261700"></script>
-  <script src="js/config.js?v=202612260740"></script>
-  <script src="js/app.js?v=202612292030"></script>
+  <script src="js/config.js?v=202612292100"></script>
+  <script src="js/help-data.js?v=202612292100"></script>
+  <script src="js/app.js?v=202612292100"></script>
+  <script src="js/wellspring-link.js?v=202612292100"></script>
   <script src="js/openings.js?v=202612281430"></script>
-  <script src="js/cloud.js?v=202612291615"></script>
+  <script src="js/cloud.js?v=202612292100"></script>
   <script>
   const u0 = PP.guard("planned");
   if (u0) {
@@ -53,7 +55,7 @@
               <p style="margin:8px 0 6px;font-size:.92rem">${esc(reason)}</p>
               <small class="muted" data-no-logo>Skills this job asks for, all taught on ProvenPath (green = you're strong in it):</small>
               <div>${j.skills.map(k => `<span class="pill ${(u.skills[k] || 0) >= PP.STRONG ? "green" : "grey"}" style="margin:2px">${esc(D.SKILLS[k])}</span>`).join("")}</div>
-              <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.9rem">Job details</summary><p style="font-size:.9rem;margin-top:6px">${esc(j.desc)}</p></details>
+              <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.9rem">Job details</summary><p style="font-size:.9rem;margin-top:6px">${esc(j.desc)}</p>${PP.pathById(j.path) ? `<a href="wellspring.html#role-${j.path}"><small>Prepare with the ${esc(PP.pathById(j.path).title)} guide</small></a>` : ""}</details>
               <div class="row" style="margin-top:10px">
                 <button class="btn small" data-tailor="${j.id}">${u.tailored[j.id] ? "✓ Tailored · edit" : "Tailor resume"}</button>
                 ${a && a.status !== "Saved" ? `<span class="pill green">${esc(a.status)}</span>` : `<button class="btn small primary" data-apply="${j.id}">Practise applying</button>`}
@@ -64,7 +66,7 @@
           <div class="stack">
             <div class="card"><h3>Close a skill gap</h3>
               ${gaps.length ? gaps.map(k => { const l = lessonFor(k); const inPlan = l && u.plan.some(p => p.id === l);
-                return `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(D.SKILLS[k])} <small class="muted">${u.skills[k] || 0}</small></span>
+                return `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(D.SKILLS[k])} <small class="muted">${u.skills[k] || 0}</small><br><a href="wellspring.html#topic-${k}"><small>Guided topic in The Wellspring</small></a></span>
                   ${!l ? `<small class="muted">No lesson yet</small>` : inPlan ? `<a class="btn small" href="lesson.html?id=${l}">In plan · open</a>` : `<button class="btn small" data-gap="${l}" data-skill="${k}">Add lesson</button>`}</div>`; }).join("")
                 : `<p class="muted">No gaps for your matched job. 🎉</p>`}
             </div>

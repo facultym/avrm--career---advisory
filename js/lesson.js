@@ -55,6 +55,7 @@
       </div>
       <div class="stack">
         <div class="card scene-list"><h3>Scenes</h3>${scenes.map((s, i) => `<button data-scene="${i}">${i + 1}. ${esc(s.title)} <small class="muted">· ${Math.floor(s.dur / 60)}:${String(s.dur % 60).padStart(2, "0")}</small></button>`).join("")}</div>
+        ${PP.spring.topics(L.skills) ? `<div class="card"><h3>Think it through in The Wellspring</h3><p class="muted" style="font-size:.88rem">Guided questions on this lesson's topics, with articles, videos and podcasts.</p><ul style="margin:0;padding-left:20px">${PP.spring.topics(L.skills)}</ul></div>` : ""}
         <div class="card" id="doubts">
           <div class="tabs" style="margin-bottom:10px"><button class="active" data-tab="text">Ask a doubt</button><button data-tab="live">Talk to the avatar</button></div>
           <div id="tab-text">

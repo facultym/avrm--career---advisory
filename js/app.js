@@ -364,8 +364,9 @@
     const head = $("#topbar");
     if (head) {
       let links = [];
-      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"], ["wellspring", "The Wellspring"]];
+      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["wellspring", "The Wellspring"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
+      else if (u && u.role === "learner") links = [["wellspring", "The Wellspring"]];
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
@@ -391,7 +392,7 @@
       foot.className = "site";
       const groups = [
         ["Find your career", [["assessment.html", "Free career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
-        ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (study service)"]]],
+        ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (guided learning)"]]],
         ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
         ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]
       ];

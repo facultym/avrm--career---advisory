@@ -187,7 +187,7 @@
     <section class="section" style="padding-top:36px"><div class="wrap">
       ${mine ? `<a class="hd-role" style="margin-bottom:28px;border-color:var(--accent)" href="#role-${mine.id}"><span>Your target job: ${esc(mine.title)}</span><small>Open study guide</small></a>` : ""}
       <h2>Choose the job you want</h2>
-      <p class="muted">Every job has a guided path through its topics. In each one you think it through, understand it, go deeper with material from outside experts, and move on to the next.</p>
+      <p class="muted">Every job has a guided path through its topics. In each one you think it through, understand it, go deeper with free material from outside experts, and move on to the next.</p>
       <div class="hd-areas" role="group" aria-label="Career areas">${D.DOMAINS.map(d => `<button type="button" data-area="${d.id}" aria-pressed="${d.id === area}">${esc(d.title)}</button>`).join("")}</div>
       ${D.DOMAINS.map(d => `<div class="hd-area" data-list="${d.id}"${d.id === area ? "" : " hidden"}><h3 class="sr-only">${esc(d.title)}</h3><div class="hd-roles">${D.PATHS.filter(p => p.domain === d.id).map(p => `<a class="hd-role" href="#role-${p.id}">${esc(p.title)}<small>${H.ROLES[p.id].length} topics</small></a>`).join("")}</div></div>`).join("")}
     </div></section>${contact}`;

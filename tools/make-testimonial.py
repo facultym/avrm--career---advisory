@@ -9,11 +9,13 @@ in the picture and the words would cover it, add the crop as width:height:x:y in
 The words are part of the picture because phones differ in whether they show separate subtitles,
 and an iPhone refused videos that had a subtitle track. Needs ffmpeg with libass, and the font Inter.
 """
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 source, vtt, target = sys.argv[1:4]
-size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", source], text=True)
-w, h = map(int, size.strip().split(",")[:2])
+info = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation", "-of", "json", source]))["streams"][0]
+w, h = info["width"], info["height"]
+if any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in info.get("side_data_list", [])):
+    w, h = h, w  # a phone video stored sideways; ffmpeg turns it upright before the crop
 crop = ""
 if len(sys.argv) > 4:
     w, h = map(int, sys.argv[4].split(":")[:2])

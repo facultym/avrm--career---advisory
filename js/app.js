@@ -260,7 +260,7 @@
     u.assessment = { ...p.A, at: p.at }; if (!u.consent && p.A.consentAt) u.consent = p.A.consentAt; u.fit = computeFit(p.A); u.skills = startingSkills(p.A); u.tourSeen = true;
     if (p.A.goals && p.A.goals.city) u.profile.city = p.A.goals.city;
     logChange(u, "Career-fit assessment completed.", "Your fit report is ready.");
-    saveUser(u); store.removeItem(PENDING_KEY); return u;
+    window.PP.saveUser(u); store.removeItem(PENDING_KEY); return u;
   }
   // Unfinished assessments, one per learner in this browser. "guest" is one begun before sign-in was needed.
   const DRAFT_KEY = "pp.assessmentDraft", TRIAL_KEY = "pp.trial";
@@ -275,11 +275,11 @@
   function claimTrial(u) {
     if (!u || u.role !== "learner" || u.assessment || readDraft(u.email)) return u;
     const begun = readDraft("guest"), t = readTrial();
-    const d = begun || (t && t.done ? { v: 2, A: t.A, late: Array(D.APTITUDE.length).fill(false), pos: 0, trial: true } : null);
+    const d = begun || (t && t.done ? { v: 2, A: t.A, late: Array(D.APTITUDE.length).fill(false), pos: 0, trial: t.picks || true } : null);
     if (!d) return u;
     saveDraft(u.email, d); if (begun) saveDraft("guest", null); else saveTrial(null);
     u.tourSeen = true; if (!u.consent && d.A.consentAt) u.consent = d.A.consentAt;
-    saveUser(u); return u;
+    window.PP.saveUser(u); return u;
   }
   // Where should this subscriber be right now?
   function nextStep(u) {
@@ -479,17 +479,16 @@
     const strengths = Object.entries(factors).filter(([k]) => D.STRENGTH_TEXT[k]).sort((x, y) => (y[1] - apt(y[0])) - (x[1] - apt(x[0]))).slice(0, 3).map(([k]) => D.STRENGTH_TEXT[k]);
     return { factors, paths, strengths, at: new Date().toISOString() };
   }
-  // A first look from the trial's few answers: one strength, and two career areas in no particular order.
-  // Roles are compared only on the factors the trial asked about. Nothing is claimed when no answer stands out.
+  // A first look from the trial's few answers on how someone works: one strength, and two career areas in no particular order.
+  // An area is suggested when the learner's leanings match what its jobs ask for more than other areas do.
+  // Nothing is claimed when no leaning stands out.
   function glimpse(a) {
-    const f = {}; D.INTERESTS.forEach((it, i) => { if (a.interests[i] != null) f[it.f] = (a.interests[i] - 1) * 25; });
-    const liked = Object.keys(f).sort((x, y) => f[y] - f[x]), clear = f[liked[0]] > 50 && f[liked[0]] > f[liked[liked.length - 1]];
-    const how = window.PP_PERSONAL.factors(a.pairs.map(v => v ?? 2)); // one question per theme: stretch its lean to the full range
-    for (const k in how) if (how[k] !== 50) f[k] = clamp(50 + (how[k] - 50) * 8, 0, 100); else if (k !== "calm") f[k] = 50;
-    const score = p => { const known = Object.entries(p.weights).filter(([k]) => k in f), w = known.reduce((t, [, v]) => t + v, 0); return w ? known.reduce((t, [k, v]) => t + f[k] * v, 0) / w : 0; };
-    const best = D.DOMAINS.map(d => ({ id: d.id, s: D.PATHS.filter(p => p.domain === d.id).map(score).sort((x, y) => y - x).slice(0, 3).reduce((x, y) => x + y, 0) / 3 }))
+    const how = window.PP_PERSONAL.lean(a.pairs), keys = Object.keys(how), top = keys.slice().sort((x, y) => Math.abs(how[y]) - Math.abs(how[x]))[0];
+    if (Math.abs(how[top]) < .5) return { strength: null, areas: [] };
+    const need = (paths, k) => paths.reduce((t, p) => t + (p.weights[k] || 0), 0) / paths.length;
+    const best = D.DOMAINS.map(d => ({ id: d.id, s: keys.reduce((t, k) => t + how[k] * (need(D.PATHS.filter(p => p.domain === d.id), k) - need(D.PATHS, k)), 0) }))
       .sort((x, y) => y.s - x.s).slice(0, 2).map(d => d.id);
-    return { strength: clear ? D.STRENGTH_TEXT[liked[0]] : null, areas: clear ? D.DOMAINS.filter(d => best.includes(d.id)) : [], how: f };
+    return { strength: window.PP_PERSONAL.STRONG[top][how[top] > 0 ? 0 : 1], areas: D.DOMAINS.filter(d => best.includes(d.id)) };
   }
   function startingSkills(a) {
     const s = {}; Object.keys(D.SKILLS).forEach(k => s[k] = 20); s.crm = 10;

@@ -10,14 +10,17 @@ const D = PP.D, $ = PP.$, $$ = PP.$$, esc = PP.esc, HOW = window.PP_PERSONAL, { 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 
-// A visitor gets a short trial, then needs an account for the full assessment. The trial asks one question for each
-// interest and four on how they work; those answers carry over, so the full assessment doesn't ask them again.
-const TRIAL = { interests: [0, 4, 3, 8, 11, 7, 9, 1], pairs: [20, 6, 12, 13] };
-const TRIAL_N = TRIAL.interests.length + TRIAL.pairs.length;
+// A visitor gets a short trial, then needs an account for the full assessment. The trial draws
+// its questions at random from "How you work" and "You and other people", so each visitor gets a different set.
+// Those answers carry over, and the full assessment doesn't ask them again.
+// Trials begun before 30 December 2026 all had this one set.
+const FIRST_SET = Object.entries({ interests: [0, 4, 3, 8, 11, 7, 9, 1], pairs: [20, 6, 12, 13] }).flatMap(([type, list]) => list.map(i => ({ type, i })));
 // Begun as a visitor before an account was needed: kept, and carried on after signing in.
 const held = u.guest && !!PP.readDraft("guest"), trial = u.guest && !held;
 const who = u.email || "guest", draft = trial ? PP.readTrial() : PP.readDraft(who);
 const afterTrial = !trial && !!(draft && draft.trial);
+const picks = trial ? (draft ? draft.picks || FIRST_SET : HOW.draw()) : afterTrial ? (draft.trial === true ? FIRST_SET : draft.trial) : [];
+const TRIAL_N = picks.length, picked = q => picks.some(p => p.type === q.type && p.i === q.i);
 
 // The stretches of the trail.
 const STRETCHES = trial ? [{ id: "trial", name: "First glimpse", goal: "first glimpse" }] : [
@@ -31,8 +34,8 @@ const STRETCHES = trial ? [{ id: "trial", name: "First glimpse", goal: "first gl
 ];
 const SECS = { interests: 5, aptitude: 40, pairs: 9, sets: 15, situations: 35, baseline: 12, goals: 20 }; // a typical time per question
 // Every question in order: c = stretch, k = place in the stretch, type and i = which question.
-const Q = STRETCHES.flatMap((s, c) => (trial ? Object.entries(TRIAL).flatMap(([type, list]) => list.map(i => ({ type, i })))
-  : Array.from({ length: s.n }, (_, i) => ({ type: s.id, i })).filter(q => !(afterTrial && TRIAL[q.type] && TRIAL[q.type].includes(q.i)))).map((q, k) => ({ ...q, c, k })));
+const Q = STRETCHES.flatMap((s, c) => (trial ? picks
+  : Array.from({ length: s.n }, (_, i) => ({ type: s.id, i })).filter(q => !picked(q))).map((q, k) => ({ ...q, c, k })));
 STRETCHES.forEach((s, c) => { s.n = Q.filter(q => q.c === c).length; });
 const ends = STRETCHES.map((_, c) => STRETCHES.slice(0, c + 1).reduce((t, s) => t + s.n, 0));
 const N = Q.length;
@@ -43,7 +46,7 @@ const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null)
 const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
 let pos = 0, timer = null, locked = false, turn = 0;
 const isDemo = u.email === "priya.demo@provenpath.example";
-const saveDraft = () => trial ? PP.saveTrial({ v: 1, A, pos, done: pos >= N }) : PP.saveDraft(who, { v: 2, A, late, pos, trial: afterTrial });
+const saveDraft = () => trial ? PP.saveTrial({ v: 1, picks, A, pos, done: pos >= N }) : PP.saveDraft(who, { v: 2, A, late, pos, trial: afterTrial && picks });
 const clearDraft = () => trial ? PP.saveTrial(null) : PP.saveDraft(who, null);
 const ranked = r => r.every(v => v != null) && new Set(r).size === 4;
 const answered = q => q.type === "sets" ? A.sets[q.i].length === 3 : q.type === "situations" ? ranked(A.situations[q.i]) : q.type === "goals" ? false : A[q.type][q.i] != null;
@@ -286,14 +289,15 @@ async function lantern(c) {
   $("#on").onclick = () => show(1);
 }
 // The end of the trial: half the story, and an honest one.
-const LEANS = { outgoing: ["company gives you energy", "time by yourself restores you"], open: ["you like the big idea before the steps", "you learn by trying the steps first"], agreeable: ["you think of people's feelings first", "you weigh the pros and cons first"], organised: ["you like working to a plan", "you go by what most needs you that day"] };
+// The second line comes from the first ranking question they had: what they do in a group (sets 1-8) or like from others (9-16).
+const WITH_OTHERS = { T: ["like joining in", "like being included"], L: ["take the lead", "like a clear lead"], C: ["build close bonds", "like warmth and trust"] };
 async function glimpse() {
   saveDraft(); PP.track("trial_complete");
-  const g = PP.glimpse(A), k = Object.keys(LEANS).sort((a, b) => Math.abs(g.how[b] - 50) - Math.abs(g.how[a] - 50))[0], lean = g.how[k] === 50 ? "" : LEANS[k][g.how[k] > 50 ? 0 : 1];
+  const g = PP.glimpse(A), set = Q.find(q => q.type === "sets"), other = set ? WITH_OTHERS[SETS[set.i][0][A.sets[set.i][0]]][set.i < 8 ? 0 : 1] : "";
   const rest = D.INTERESTS.length + D.APTITUDE.length + PAIRS.length + SETS.length + D.SITUATIONS.length + D.BASELINE.length + 3 - TRIAL_N;
-  if (!await overlook(`<div class="say">${lines(`<p class="kicker">Your first glimpse</p>`, `<h1 tabindex="-1">${g.strength ? esc(g.strength) + "." : "No single thing stands out yet."}</h1>`, lean ? `<p>It also seems ${lean}.</p>` : "")}</div>
+  if (!await overlook(`<div class="say">${lines(`<p class="kicker">Your first glimpse</p>`, `<h1 tabindex="-1">${g.strength ? esc(g.strength) + "." : "No single thing stands out yet."}</h1>`, other ? `<p>You also seem to ${other}.</p>` : "")}</div>
     <div class="onward glimpse">${lines(g.areas.length ? `<div><p><b>Two areas worth a look</b></p><div class="areas">${g.areas.map(d => `<span>${PP.icon(d.id)}${esc(d.title)}</span>`).join("")}</div></div>` : "",
-      `<p><b>That's only half the story.</b>This is a first look, from ${TRIAL_N} questions. Which jobs suit you, and what should you learn for them? ${rest} more questions will show you.</p>`,
+      `<p><b>That's only half the story.</b>This is a first look at how you like to work. ${rest} more questions will show which jobs suit you, and what to learn for them.</p>`,
       `<a class="go" href="login.html?mode=signup&unlock=trial">Create an account to go on</a>`, `<a class="plain" href="login.html?mode=signin&unlock=trial">I already have an account</a>`)}</div>`, "top")) return;
 }
 async function finale() {

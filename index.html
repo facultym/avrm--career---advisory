@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
   <link rel="stylesheet" href="css/style.css?v=202612292230">
-  <link rel="stylesheet" href="css/home.css?v=202612292230">
+  <link rel="stylesheet" href="css/home.css?v=202612302100">
   <!-- seo:start (written by tools/build-seo.js) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ProvenPath">
@@ -34,13 +34,12 @@
         <div class="eyebrow" style="color:var(--gold-light)">Your steps. Your future.</div>
         <h1>Discover your career.<br>Etch the path to your dream start.</h1>
         <p class="pitch">Learn, prepare and get ready at your own pace, at your own timings, from your own place, on your own device.</p>
-        <p class="lead">Start with a career-fit assessment, get a plan built around you, and earn proof of skill that employers can check.</p>
+        <p class="lead">A career assessment, guided learning in <a href="#wellspring">The Wellspring</a> and job preparation, all in one place.</p>
         <div class="row">
           <a class="btn accent lg" href="assessment.html">Start assessment</a>
-          <a class="try-link" href="#try">Try one quick question</a>
           <a class="try-link" href="#demo">Watch the demo</a>
         </div>
-        <a class="spring-pill" href="#wellspring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c5 6.5 7.5 9.8 7.5 13.5a7.5 7.5 0 0 1-15 0C4.5 11.8 7 8.5 12 2z"/></svg><span><b>The Wellspring</b> Guided learning for every role</span></a>
+        <p class="after">Begin with a two-minute first look.</p>
       </div>
       <figure class="portrait">
         <img src="assets/dr-avr-mahadev-teaching.jpg?v=202612261700" alt="Dr. AVR Mahadev teaching a class, both hands raised, in front of a green chalkboard" width="1000" height="1000">
@@ -49,105 +48,30 @@
     </div>
   </section>
 
-  <section class="try" id="try">
-    <canvas id="trail" aria-hidden="true"></canvas>
+  <section class="problem" id="problem">
     <div class="wrap">
-      <div id="ask">
-        <h2 id="ask-title" tabindex="-1">Which would you enjoy most?</h2>
-        <p>One tap. Go with your first instinct.</p>
-        <div class="picks" role="group" aria-labelledby="ask-title">
-          <button class="pick" type="button" data-areas="sales marketing" data-say="You like winning people over.">Closing a deal</button>
-          <button class="pick" type="button" data-areas="analytics finance" data-say="You like working things out.">Solving a puzzle</button>
-          <button class="pick" type="button" data-areas="marketing digital" data-say="You like making things people notice.">Making an ad everyone talks about</button>
-          <button class="pick" type="button" data-areas="hr sales" data-say="You like helping people do well.">Helping someone do their best</button>
-          <button class="pick" type="button" data-areas="operations analytics" data-say="You like making things run better.">Turning a messy day into a smooth one</button>
-          <button class="pick" type="button" data-areas="finance analytics" data-say="You like following the money.">Finding out where the money went</button>
-        </div>
-      </div>
-      <div id="reply" hidden>
-        <h2 id="reply-title" tabindex="-1" data-plain></h2>
-        <p>There is plenty of work like that in these areas:</p>
-        <div class="places" id="places"></div>
-        <p>One tap can't choose a career, but it's a good first step. Two more minutes will show you one of your strengths.</p>
-        <div class="row">
-          <a class="btn accent lg" href="assessment.html">Keep going</a>
-          <button class="again" id="again" type="button">Pick another</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="wrap center">
-      <div class="crew-head demo" id="demo"><div>
-        <h2>How it works</h2>
-        <p class="sub">From “not sure” to your first job. Watch here</p>
-      </div><div class="tv-frame wide" id="demo-film"><video src="assets/demo/provenpath-demo.mp4?v=202612292230" poster="assets/demo/provenpath-demo.jpg?v=202612280850" preload="none" playsinline aria-label="ProvenPath demo film"></video><button type="button" class="tv-play" aria-label="Play the ProvenPath demo film, 1 minute 38 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button><span class="tv-length">1:38</span></div></div>
-      <p class="sub steps-hint">Choose a step to see what it means for you.</p>
-      <div class="path" id="path">
-        <svg class="line" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
-        <svg class="line walked" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C35 44 65 44 100 44 C170 44 230 96 300 96 C370 96 430 44 500 44 C570 44 630 96 700 96 C770 96 830 44 900 44 C935 44 965 44 1000 44"/></svg>
-        <div class="steps" id="steps"><!--pre--><div class="step open ahead" style="--i:0"><h3><button class="step-btn" type="button" aria-expanded="true" aria-controls="step-assess"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></span>Discover Yourself</button></h3>
-  <div class="callout" id="step-assess"><div><p>Answer short questions about what you enjoy, how you think and how you are with people. Begin with a two-minute first look. The full assessment takes about 20 minutes and shows your strengths in plain words.</p><p><a href="assessment.html">Start now</a></p></div><div class="sample"><small>A question from the assessment</small><b>Would you enjoy this? Convince a group to back your idea</b><div class="faces"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3" class="right"></i><i style="--n:4"></i></div></div></div></div><div class="step ahead" style="--i:1"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-target"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span>2</span></span>Choose Your Target Job</button></h3>
-  <div class="callout" id="step-target"><div><p>See how well you fit the jobs in each career area, and why. Then pick one to aim for. You can always change your mind.</p><p><a href="#tracks">See the career areas</a></p></div><div class="sample"><small>For example</small><b>Jobs in Sales</b><i style="--n:0" class="right">Sales / BD Executive</i><i style="--n:1">Key Account Manager</i><i style="--n:2">Pre-Sales Consultant</i></div></div></div><div class="step ahead" style="--i:2"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-plan"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path><path d="M8 15h3"></path></svg><span>3</span></span>Plan</button></h3>
-  <div class="callout" id="step-plan"><div><p>Tell us how many hours you have in a week and when you want to be ready. You get a plan that says what to do each week.</p></div><div class="sample"><small>For example</small><b>Your first two weeks</b><i style="--n:0">Week 1: What selling really is</i><i style="--n:1">Week 1: Why people buy</i><i style="--n:2">Week 2: The art of persuasion</i></div></div></div><div class="step ahead" style="--i:3"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-learn"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>4</span></span>Learn</button></h3>
-  <div class="callout" id="step-learn"><div><p>Take one short lesson at a time, then check yourself with a quiz. If something isn't clear, pause and ask. <a href="wellspring.html">The Wellspring</a> guides you through every topic your job needs.</p><p><a href="courses.html">See the courses</a></p></div><div class="sample"><small>A quiz question</small><b>An objection usually shows:</b><i style="--n:0">No interest</i><i style="--n:1" class="right">Interest with a concern</i><i style="--n:2">Anger</i></div></div></div><div class="step ahead" style="--i:4"><h3><button class="step-btn" type="button" aria-expanded="false" aria-controls="step-hired"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>5</span></span>Get Hired</button></h3>
-  <div class="callout" id="step-hired"><div><p>Employers make the choice, but you'll walk in ready: with a certificate, a resume that updates as you learn, and jobs matched to your skills.</p></div><div class="sample"><small>What you take with you</small><b>Proof of what you can do</b><i style="--n:0">✓ Your certificate</i><i style="--n:1">✓ Your resume</i><i style="--n:2">✓ Jobs that suit your skills</i></div></div></div><!--/pre--></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt areas" id="tracks">
-    <div class="wrap center">
-      <h2>Explore the career areas</h2>
-      <div class="domain-tiles four" id="track-list"><!--pre--><a class="domain-tile" data-area="sales" href="career-sales.html" target="_blank" rel="noopener" aria-label="Sales: You like meeting people and winning them over (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg></div><div><b>Sales</b><small>You like meeting people and winning them over</small></div></a><a class="domain-tile" data-area="marketing" href="career-marketing.html" target="_blank" rel="noopener" aria-label="Marketing: You wonder why people buy what they buy (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M16 8a5 5 0 0 1 0 8"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg></div><div><b>Marketing</b><small>You wonder why people buy what they buy</small></div></a><a class="domain-tile" data-area="digital" href="career-digital.html" target="_blank" rel="noopener" aria-label="Digital Marketing: You notice what makes people stop and click (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path><path d="M7 13l3-3 2 2 4-4"></path></svg></div><div><b>Digital Marketing</b><small>You notice what makes people stop and click</small></div></a><a class="domain-tile" data-area="finance" href="career-finance.html" target="_blank" rel="noopener" aria-label="Finance: You want to know what the numbers really say (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div><div><b>Finance</b><small>You want to know what the numbers really say</small></div></a><a class="domain-tile" data-area="hr" href="career-hr.html" target="_blank" rel="noopener" aria-label="Human Resources: People come to you to talk things through (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.5A5 5 0 0 1 21 19"></path></svg></div><div><b>Human Resources</b><small>People come to you to talk things through</small></div></a><a class="domain-tile" data-area="operations" href="career-operations.html" target="_blank" rel="noopener" aria-label="Operations and Supply Chain: You like things to run smoothly and on time (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></div><div><b>Operations and Supply Chain</b><small>You like things to run smoothly and on time</small></div></a><a class="domain-tile" data-area="analytics" href="career-analytics.html" target="_blank" rel="noopener" aria-label="Business Analytics: You look for the pattern behind a problem (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div><div><b>Business Analytics</b><small>You look for the pattern behind a problem</small></div></a><a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The assessment will help you see where you fit</small></div></a><!--/pre--></div>
-    </div>
-  </section>
-
-  <section class="section services" id="services">
-    <div class="wrap">
-      <h2>What ProvenPath does for you</h2>
-      <div class="service-row">
-        <a href="assessment.html"><b>Career assessment</b><span>Find the job that suits you, and why</span></a>
-        <a href="wellspring.html" class="on"><b>The Wellspring</b><span>Guided learning through every topic that job needs</span></a>
-        <a href="courses.html"><b>Courses</b><span>Short lessons and quizzes, with a certificate</span></a>
-        <a href="#tracks"><b>Job preparation</b><span>Practise with sample jobs and build your resume</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="spring" id="wellspring">
-    <div class="wrap">
+      <h2>Choosing a career shouldn't feel like guesswork.</h2>
       <div>
-        <div class="eyebrow spring-from">A <span class="logo-chip"><img src="assets/provenpath-mark.png?v=202612261700" alt="" width="124" height="160">Proven<b>Path</b></span> service</div>
-        <div class="spring-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h2>The Wellspring</h2></div>
-        <p>Guided learning for the job you choose. Questions lead you to each idea, then the explanation and free material open. Your progress sits beside your lessons, and a mentor is there when you get stuck.</p>
-        <ul class="spring-facts">
-          <li><b>Vast</b> <span>study guides, articles, videos and podcasts for every role</span></li>
-          <li><b>Accessible</b> <span>plain words, on any device, at your own pace</span></li>
-          <li><b>Free</b> <span>study resources to open, with any paid ones clearly marked</span></li>
+        <ul>
+          <li>There are so many jobs, and no clear way to tell which one suits you.</li>
+          <li>Everyone has advice, yet you still feel unsure.</li>
+          <li>Marks alone don't show an employer what you can do.</li>
         </ul>
-        <div class="row">
-          <a class="btn primary lg" href="about-wellspring.html">See what's inside</a>
-          <a class="spring-open" href="wellspring.html">Open The Wellspring</a>
-        </div>
-      </div>
-      <div class="dip">
-        <h3 data-plain>Would you know this in an interview?</h3>
-        <div class="dip-asks" id="dip-asks"><!--pre--><button type="button" aria-pressed="true">What is ROAS?</button><button type="button" aria-pressed="false">What is a break-even point?</button><button type="button" aria-pressed="false">What is the STAR method?</button><button type="button" aria-pressed="false">What is the bullwhip effect?</button><!--/pre--></div>
-        <div class="dip-answer" id="dip-answer" aria-live="polite"><!--pre--><div><p>Return on ad spend: revenue from ads divided by their cost.</p>
-    <ul><li><b>Read</b><span>Metrics used to evaluate online marketing</span></li><li><b>Watch</b><span>Meta Ads Tutorial for Beginners: Campaign Setup, Structure &amp; Objectives</span></li><li><b>Listen</b><span>The Paid Search Podcast</span></li></ul>
-    <a href="wellspring.html#topic-dm_paid">Open this topic</a></div><!--/pre--></div>
+        <p>Leave it to chance, and you could spend years in work that was never right for you.</p>
       </div>
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section alt" id="guide">
+    <div class="wrap guide-head">
+      <h2>You don't have to work it out alone.</h2>
+      <p class="sub">Feeling unsure is normal. Your mentor has spent years helping students choose a direction and prepare for it.</p>
+    </div>
     <div class="wrap people">
       <div class="mentor">
         <img class="photo" src="assets/dr-avr-mahadev-mentor.jpg?v=202612280850" alt="Dr. AVR Mahadev smiling, in a checked shirt" width="585" height="705">
         <div class="eyebrow">Your mentor</div>
-        <h2>Dr. AVR Mahadev</h2>
+        <h3>Dr. AVR Mahadev</h3>
         <p class="big-quote">Learn to love the work you're doing. That's how you succeed in the seat, not just land it.</p>
         <div class="mini-stats">
           <div><b>28</b><span>years in industry and teaching</span></div>
@@ -157,7 +81,7 @@
         <a class="btn" href="about.html">Read our story</a>
       </div>
       <div class="voices" id="testimonials">
-        <h2>What Dr. Mahadev's students say</h2>
+        <h3>What Dr. Mahadev's students say</h3>
         <div id="testimonial-list"><!--pre--><div class="ts-controls"><button type="button" class="btn small" data-ts="prev" aria-label="Previous testimonial">←</button><button type="button" class="btn small" data-ts="toggle" aria-label="Pause the moving testimonials">Pause</button><button type="button" class="btn small" data-ts="next" aria-label="Next testimonial">→</button></div><div class="testimonials strip" tabindex="0" role="group" aria-label="Student testimonials, scroll sideways for more"><figure class="card testimonial">
       <div class="tv-frame"><video src="assets/testimonials/venkata-rao-mynampati.mp4?v=202612282110" poster="assets/testimonials/venkata-rao-mynampati.jpg" preload="none" playsinline="" aria-label="Video testimonial from Venkata Rao Mynampati"></video><button type="button" class="tv-play" aria-label="Play video from Venkata Rao Mynampati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button><span class="tv-length">0:37</span><p class="tv-note" role="status"></p></div>
       <figcaption>
@@ -184,9 +108,109 @@
     </div>
   </section>
 
+  <section class="section" id="how">
+    <div class="wrap how">
+      <div class="how-head">
+        <h2>How it works</h2>
+        <p class="sub">From “not sure” to your first job. Watch here</p>
+      </div>
+      <div class="demo" id="demo"><div class="tv-frame wide" id="demo-film"><video src="assets/demo/provenpath-demo.mp4?v=202612292230" poster="assets/demo/provenpath-demo.jpg?v=202612280850" preload="none" playsinline aria-label="ProvenPath demo film"></video><button type="button" class="tv-play" aria-label="Play the ProvenPath demo film, 1 minute 38 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button><span class="tv-length">1:38</span></div></div>
+      <div class="how-plan">
+      <ol class="plan">
+        <li>
+          <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg><span>1</span></span>
+          <h3>Discover what suits you</h3>
+          <p>Answer short questions about what you enjoy and how you work. See which jobs fit you and why, then choose one to aim for.</p>
+          <p class="with"><a href="assessment.html">Career assessment</a></p>
+        </li>
+        <li>
+          <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M10 8.5v5l4-2.5z"></path><path d="M8 21h8"></path></svg><span>2</span></span>
+          <h3>Learn what the job needs</h3>
+          <p>Follow a weekly plan of short lessons and quizzes, built around the hours you have.</p>
+          <p class="with"><a href="courses.html">Courses</a> <a href="wellspring.html">The Wellspring</a></p>
+        </li>
+        <li>
+          <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg><span>3</span></span>
+          <h3>Walk in ready</h3>
+          <p>Practise with sample jobs, then go to interviews with a certificate and a resume that show what you can do.</p>
+          <p class="with"><a href="#tracks">Career areas and sample jobs</a></p>
+        </li>
+      </ol>
+      <a class="btn accent lg" href="assessment.html">Start assessment</a>
+      <p class="promise">Go at your own pace, and change your target job whenever you like.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="try" id="try">
+    <canvas id="trail" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div id="ask">
+        <h2 id="ask-title" tabindex="-1">Which would you enjoy most?</h2>
+        <p>One tap. Go with your first instinct.</p>
+        <div class="picks" role="group" aria-labelledby="ask-title">
+          <button class="pick" type="button" data-areas="sales marketing" data-say="You like winning people over.">Closing a deal</button>
+          <button class="pick" type="button" data-areas="analytics finance" data-say="You like working things out.">Solving a puzzle</button>
+          <button class="pick" type="button" data-areas="marketing digital" data-say="You like making things people notice.">Making an ad everyone talks about</button>
+          <button class="pick" type="button" data-areas="hr sales" data-say="You like helping people do well.">Helping someone do their best</button>
+          <button class="pick" type="button" data-areas="operations analytics" data-say="You like making things run better.">Turning a messy day into a smooth one</button>
+          <button class="pick" type="button" data-areas="finance analytics" data-say="You like following the money.">Finding out where the money went</button>
+        </div>
+      </div>
+      <div id="reply" hidden>
+        <h2 id="reply-title" tabindex="-1" data-plain></h2>
+        <p>There is plenty of work like that in these areas:</p>
+        <div class="places" id="places"></div>
+        <p>One tap can't choose a career, but it's a good first step. Two more minutes will show you one of your strengths.</p>
+        <div class="row">
+          <a class="btn accent lg" href="assessment.html">Start assessment</a>
+          <button class="again" id="again" type="button">Pick another</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt areas" id="tracks">
+    <div class="wrap center">
+      <h2>Explore the career areas</h2>
+      <div class="domain-tiles four" id="track-list"><!--pre--><a class="domain-tile" data-area="sales" href="career-sales.html" target="_blank" rel="noopener" aria-label="Sales: You like meeting people and winning them over (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg></div><div><b>Sales</b><small>You like meeting people and winning them over</small></div></a><a class="domain-tile" data-area="marketing" href="career-marketing.html" target="_blank" rel="noopener" aria-label="Marketing: You wonder why people buy what they buy (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M16 8a5 5 0 0 1 0 8"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg></div><div><b>Marketing</b><small>You wonder why people buy what they buy</small></div></a><a class="domain-tile" data-area="digital" href="career-digital.html" target="_blank" rel="noopener" aria-label="Digital Marketing: You notice what makes people stop and click (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path><path d="M7 13l3-3 2 2 4-4"></path></svg></div><div><b>Digital Marketing</b><small>You notice what makes people stop and click</small></div></a><a class="domain-tile" data-area="finance" href="career-finance.html" target="_blank" rel="noopener" aria-label="Finance: You want to know what the numbers really say (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div><div><b>Finance</b><small>You want to know what the numbers really say</small></div></a><a class="domain-tile" data-area="hr" href="career-hr.html" target="_blank" rel="noopener" aria-label="Human Resources: People come to you to talk things through (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15.5 14.5A5 5 0 0 1 21 19"></path></svg></div><div><b>Human Resources</b><small>People come to you to talk things through</small></div></a><a class="domain-tile" data-area="operations" href="career-operations.html" target="_blank" rel="noopener" aria-label="Operations and Supply Chain: You like things to run smoothly and on time (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></div><div><b>Operations and Supply Chain</b><small>You like things to run smoothly and on time</small></div></a><a class="domain-tile" data-area="analytics" href="career-analytics.html" target="_blank" rel="noopener" aria-label="Business Analytics: You look for the pattern behind a problem (opens in a new tab)"><div class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div><div><b>Business Analytics</b><small>You look for the pattern behind a problem</small></div></a><a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The assessment will help you see where you fit</small></div></a><!--/pre--></div>
+    </div>
+  </section>
+
+  <section class="spring" id="wellspring">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow spring-from">A <span class="logo-chip"><img src="assets/provenpath-mark.png?v=202612261700" alt="" width="124" height="160">Proven<b>Path</b></span> service</div>
+        <div class="spring-name"><svg class="hd-spring" viewBox="0 0 64 64" aria-hidden="true"><path class="drop" d="M32 4c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><ellipse cx="32" cy="48" rx="9" ry="3"/><ellipse class="r2" cx="32" cy="48" rx="19" ry="7"/><ellipse class="r3" cx="32" cy="48" rx="30" ry="12"/></svg><h2>The Wellspring</h2></div>
+        <p>Guided learning for the job you choose. Questions lead you to each idea, then the explanation and free material open. A mentor is there when you get stuck.</p>
+        <ul class="spring-facts">
+          <li><b>Vast</b> <span>study guides, articles, videos and podcasts for every role</span></li>
+          <li><b>Accessible</b> <span>plain words, on any device, at your own pace</span></li>
+          <li><b>Free</b> <span>study resources to open, with any paid ones clearly marked</span></li>
+        </ul>
+        <div class="row">
+          <a class="btn primary lg" href="about-wellspring.html">See what's inside</a>
+          <a class="spring-open" href="wellspring.html">Open The Wellspring</a>
+        </div>
+      </div>
+      <div class="dip">
+        <h3 data-plain>Would you know this in an interview?</h3>
+        <div class="dip-asks" id="dip-asks"><!--pre--><button type="button" aria-pressed="true">What is ROAS?</button><button type="button" aria-pressed="false">What is a break-even point?</button><button type="button" aria-pressed="false">What is the STAR method?</button><button type="button" aria-pressed="false">What is the bullwhip effect?</button><!--/pre--></div>
+        <div class="dip-answer" id="dip-answer" aria-live="polite"><!--pre--><div><p>Return on ad spend: revenue from ads divided by their cost.</p>
+    <ul><li><b>Read</b><span>Metrics used to evaluate online marketing</span></li><li><b>Watch</b><span>Meta Ads Tutorial for Beginners: Campaign Setup, Structure &amp; Objectives</span></li><li><b>Listen</b><span>The Paid Search Podcast</span></li></ul>
+    <a href="wellspring.html#topic-dm_paid">Open this topic</a></div><!--/pre--></div>
+      </div>
+    </div>
+  </section>
+
   <section class="cta-band crew-stand">
     <div class="wrap"><div>
-      <h2>Not sure where you fit? Let's find out.</h2>
+      <h2>Don't guess your career. Discover it.</h2>
+      <dl class="change">
+        <div><dt>Not sure what suits you</dt><dd>Clear about the job you want, and why</dd></div>
+        <div><dt>Learning a bit of everything</dt><dd>Learning what that job needs</dd></div>
+        <div><dt>Hoping the interview goes well</dt><dd>Walking in ready, with proof of your skills</dd></div>
+      </dl>
       <a class="btn accent lg" href="assessment.html">Start assessment</a>
       <p class="cta-links">Begin with a two-minute first look. The full assessment takes about 20 minutes.</p></div>
       <figure class="crew"><img src="assets/students/colleagues.jpg?v=202612261700" alt="Four colleagues in office wear smiling at the camera" width="960" height="640" loading="lazy"></figure>
@@ -208,6 +232,6 @@
   <script src="js/app.js?v=202612301805"></script>
   <script src="js/cloud.js?v=202612300600"></script>
   <script src="js/scene.js?v=202612261700"></script>
-  <script src="js/home.js?v=202612292230"></script>
+  <script src="js/home.js?v=202612302100"></script>
 </body>
 </html>

@@ -124,6 +124,9 @@ const onPick = fn => $$("#ask-body .opt").forEach(b => b.onclick = () => { if (!
 // One tap answers and moves on. Back always returns to the last question.
 function pickAndGo(set) { return k => { set(k); press(k); saveDraft(); locked = true; const t = turn; setTimeout(() => { if (t === turn) advance(); }, 340); }; }
 
+// Shown before the start and with the first questions about the learner. Not said of the timed puzzles or the
+// knowledge questions, which do have right answers.
+const HONEST = "Choose what <b>YOU</b> would do, not what you <b>THINK</b> is right.";
 const ASK = {
   interests(i) {
     return { small: "Would you enjoy this?", ask: D.INTERESTS[i].t, body: buttons(D.INTEREST_SCALE.map(t => `<i></i><span>${t}</span>`), A.interests[i] == null ? null : A.interests[i] - 1, "feel"),
@@ -148,7 +151,7 @@ const ASK = {
     return { small: "Which is closer to what you usually do?", ask,
       body: `<div class="two" id="two"><p><b>A</b>${esc(a)}</p><p><b>B</b>${esc(b)}</p></div>
         <div class="slide5" role="group" aria-label="Your answer">${SCALE.map((t, k) => `<button class="opt" data-k="${k}" aria-label="${t}" aria-pressed="${A.pairs[i] === k}"><i></i><span aria-hidden="true">${names[k]}</span></button>`).join("")}</div>
-        ${pos - Q.findIndex(q => q.type === "pairs") < 2 ? `<p class="hint">Answer for how you are now, not how you would like to be.</p>` : ""}`,
+        ${pos - Q.findIndex(q => q.type === "pairs") < 2 ? `<p class="hint">${HONEST}</p>` : ""}`,
       bind() { lean(A.pairs[i]); onPick(k => { lean(k); pickAndGo(v => A.pairs[i] = v)(k); }); } };
   },
   sets(i) {
@@ -330,7 +333,7 @@ function opening() {
     : ["Every career starts in the dark. Let's walk till it's light.", trial ? `Start with ${N} quick questions. It takes about 2 minutes. You'll get a first glimpse of one strength and two career areas worth a look.`
       : `${N} quick questions, about ${minutes(0)} minutes. You'll uncover three things about yourself on the way. At the top: how you fit every job.`, "Take the first step"];
   view.innerHTML = `<div class="say">${lines(`<h1 tabindex="-1">${title}</h1>`, `<p>${text}</p>`)}</div>
-    <div class="onward start">${u.consent ? "" : `<label class="agree"><input type="checkbox" id="consent"><span>I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</span></label><p class="oops" id="oops" role="alert"></p>`}
+    <div class="onward start">${held || pos >= N ? "" : `<p class="honest">${trial ? `${HONEST} There are no right or wrong answers here.` : `When a question is about you, ${HONEST.replace("C", "c")} Those questions have no right or wrong answers.`}</p>`}${u.consent ? "" : `<label class="agree"><input type="checkbox" id="consent"><span>I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</span></label><p class="oops" id="oops" role="alert"></p>`}
       <button class="go" id="on">${go}</button>${again ? `<button class="plain" id="restart">Start again</button>` : ""}
       <details><summary>How your answers and data are used</summary><p>Your interests, aptitude, how you work and your choices in work situations are combined into a fit score for every role across ${D.DOMAINS.length} career areas. The knowledge questions set your starting skill levels. Your report describes your strengths, personality and behaviour in plain language, without scoring your personality. ${trial ? "The first glimpse uses only a few answers. They stay in this browser until you create an account. " : ""}It guides you and never blocks you: any path can still be chosen.</p><p>Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</p></details></div>`;
   $("#on").onclick = () => {

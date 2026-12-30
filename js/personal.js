@@ -97,6 +97,9 @@ const DIFF={
  L:["You are more comfortable giving a lead than following one. A manager who gives you some freedom may suit you better than one who checks every step.","You value a clear lead more than you look to take the lead yourself. Leading one small piece of work could be a gentle stretch."],
  C:["You offer warmth more readily than you ask for it. Let people support you as well.","You value warmth more than you show it. A small first step from you may bring out what you hope for from others."]};
 
+// When none of the three differs clearly, so that every report has this card.
+const MATCHED="What you give and what you look for are well matched. You tend to treat others much as you like to be treated. Some people may want something different from you, so ask what would help them.";
+
 // pairs: 0-4 (index in SCALE). Leaning per theme, from -16 (all second side) to 16 (all first side).
 function leanings(pairs){
   return THEMES.map((_,k)=>pairs.reduce((sum,v,i)=>i%THEMES.length===k?sum+(2-v)*(Math.floor(i/THEMES.length)%2?-1:1):sum,0));
@@ -149,7 +152,7 @@ function describe(pairs,sets){
     return out.join(" ")};
   const d=total(0),l=total(8),people=[say(d,DO),say(l,LIKE)];
   const k=["T","L","C"].sort((x,y)=>Math.abs(d[y]-l[y])-Math.abs(d[x]-l[x]))[0];
-  if(Math.abs(d[k]-l[k])>=3)people.push(DIFF[k][d[k]>l[k]?0:1]);
+  people.push(Math.abs(d[k]-l[k])>=3?DIFF[k][d[k]>l[k]?0:1]:MATCHED);
   return{work,people};
 }
 

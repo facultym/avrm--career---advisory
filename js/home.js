@@ -7,6 +7,8 @@ PP.renderTestimonials($("#testimonial-list"), { strip: true });
 // The demo film downloads only when played. One video plays at a time on the page.
 const film = $("#demo-film"), filmVideo = film.querySelector("video");
 film.querySelector(".tv-play").onclick = () => { filmVideo.controls = true; filmVideo.focus(); filmVideo.play().catch(() => {}); };
+// The invitation at the top goes to the film and starts it.
+$(".two-min").addEventListener("click", () => film.querySelector(".tv-play").click());
 PP.retryVideo(filmVideo, film);
 filmVideo.addEventListener("play", () => film.classList.add("started"));
 filmVideo.addEventListener("ended", () => { filmVideo.controls = false; filmVideo.load(); film.classList.remove("started"); });

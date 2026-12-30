@@ -19,6 +19,7 @@ window.PP_CONFIG = {
     enabled: false,           // false = online accounts work, but nobody can pay yet: no prices, no checkout. Switch on with final prices and live keys.
     paywall: false,           // true = lessons after the first few need a subscription. Switch on only after a live test payment works.
     showPricing: false,       // true = show "Pricing" in the site menu
+    homePrices: false,        // true = show the "What it costs" section on the home page even before payments open. It appears by itself when enabled is true.
     freeLessons: 3,           // lessons every learner can take before subscribing
     currency: "₹",
     // GST on the prices below: "included" = the price already contains GST, "added" = GST comes on top at checkout.

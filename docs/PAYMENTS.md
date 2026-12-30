@@ -122,3 +122,5 @@ Not covered yet: credit notes for refunds, students outside India, and e-invoici
 | `delete-account` | Account page | Stops any subscription immediately, then deletes the account and its data (DPDP Act). Payments and invoices stay as tax records. |
 
 Learners can read their own subscription rows but cannot change them. Only these functions can write them.
+
+The home page has a "What it costs" section that stays hidden until `payments.enabled` is true. Set `payments.homePrices` to true in `js/config.js` to show it earlier. It reads its prices from the plans there.

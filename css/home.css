@@ -35,46 +35,28 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 .try .again { font: inherit; background: none; border: 0; color: #fff; text-decoration: underline; text-underline-offset: 4px; min-height: 48px; cursor: pointer; }
 @keyframes arrive { from { opacity: 0; transform: translateX(36px); } }
 
-/* The problem: what the student is up against, said plainly, and what it can cost. */
-.problem { padding: 52px 0; }
-.problem .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: start; }
-.problem h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); margin: 0; color: var(--navy); }
-.problem ul { list-style: none; margin: 0 0 22px; padding: 0; }
-.problem li { font: 600 clamp(1.15rem, 2vw, 1.35rem)/1.35 var(--display); padding: 16px 0; border-bottom: 1px solid #d9d4c2; }
-.problem li:first-child { padding-top: 6px; }
-.problem p { font-size: 1.1rem; margin: 0; }
-
-/* The guide */
-.guide-head { margin-bottom: 32px; }
-.guide-head h2 { margin-bottom: 8px; }
-.guide-head p { max-width: 40em; margin: 0; }
-.people h3 { font: 700 1.5rem/1.2 var(--display); }
-
 /* The plan: three steps down the left, joined by a line, with the demo film beside them */
+.how h2 { color: var(--navy); }
 .how { display: grid; grid-template: "head film" auto "plan film" 1fr / minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 64px; }
 .how-head { grid-area: head; }
 .how-plan { grid-area: plan; }
 .how .demo { grid-area: film; align-self: center; }
-.plan { list-style: none; margin: 12px 0 28px; padding: 0; display: grid; gap: 22px; }
-.plan li { position: relative; padding-left: 84px; }
-.plan li:not(:last-child)::before { content: ""; position: absolute; top: 70px; bottom: -16px; left: 28px; border-left: 3px dotted #d9c48f; }
-.plan .step-icon { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: 0; }
-.plan .step-icon svg { width: 27px; height: 27px; }
-.plan h3 { font: 700 1.35rem/1.2 var(--display); margin: 0 0 6px; }
-.plan p { font-size: 1.02rem; margin: 0; }
-.plan .with a { display: inline-block; padding: 8px 14px 8px 0; font-weight: 600; }
-.promise { margin: 12px 0 0; color: var(--muted); }
+.plan { list-style: none; margin: 18px 0 24px; padding: 0; }
+.plan a { display: grid; grid-template-columns: 56px minmax(0, 1fr) 12px; gap: 18px; align-items: center; min-height: 84px; padding: 10px 14px 10px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid #ddd8c8; }
+.plan a::after { content: ""; width: 10px; height: 10px; border: solid var(--accent); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+.plan a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.plan a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.plan .step-icon { width: 56px; height: 56px; margin: 0; }
+.plan .step-icon svg { width: 25px; height: 25px; }
+.step-text b { display: block; font: 700 1.3rem/1.2 var(--display); color: var(--navy); margin-bottom: 3px; }
+.step-text span { font-size: 1.07rem; line-height: 1.4; }
 
-/* The change: from unsure to ready */
-.change { margin: 0 0 26px; }
-.change div { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6px 20px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); }
-.change dt { color: var(--on-dark-muted); }
-.change dd { margin: 0; font: 700 1.15rem/1.3 var(--display); color: var(--lamp); }
 @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 
-/* The Wellspring: the one gold band on the page, with a taste of what it answers. */
-.spring { background: var(--lamp); color: #14281f; padding: 48px 0; }
-.spring .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
+/* The Wellspring: the one gold band on the page. */
+.spring { background: var(--lamp); color: #14281f; padding: 36px 0; }
+.spring .wrap { display: flex; justify-content: space-between; gap: 48px; align-items: center; }
+.spring .btn { flex: none; }
 .spring .eyebrow { color: #14281f; }
 /* The logo as in the page header, on white: its gold would vanish against the band. */
 .spring-from { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -85,26 +67,8 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 .spring h2 { font-size: clamp(2.3rem, 5vw, 3.4rem); color: var(--navy); margin: 0; }
 .spring .hd-spring { width: 84px; height: 84px; stroke: var(--navy); overflow: visible; }
 .spring .hd-spring .drop { fill: var(--navy); }
-.spring p { font-size: 1.12rem; }
-.spring-facts { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 8px; }
-.spring-facts li { display: grid; grid-template-columns: 7.8rem 1fr; gap: 10px; align-items: baseline; }
-.spring-facts b { font: 800 1.4rem/1.1 var(--display); }
-.spring-open { color: #14281f; font-weight: 600; text-underline-offset: 4px; padding: 14px 8px; }
+.spring p { font-size: 1.2rem; max-width: 36em; margin: 0; }
 .spring :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-.dip { background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 18px 44px rgba(90, 60, 0, .22); }
-.dip h3 { font: 700 1.4rem/1.2 var(--display); margin: 0 0 16px; color: var(--navy); }
-.dip-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.dip-asks button { font: 600 1rem/1.2 var(--display); min-height: 44px; padding: 8px 16px; border: 0; border-radius: 99px; background: var(--navy-soft); color: var(--navy); cursor: pointer; transition: background .2s, color .2s; }
-.dip-asks button:hover { background: #cfddd5; }
-.dip-asks button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.dip-answer { min-height: 251px; }
-.dip-answer > div { animation: pop .35s var(--out); }
-.dip-answer p { font-size: 1.15rem; margin: 0 0 16px; }
-.dip-answer ul { list-style: none; margin: 0 0 16px; padding: 0; }
-.dip-answer li { display: grid; grid-template-columns: 4.2em 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
-.dip-answer li b { color: var(--navy); }
-.dip-answer a { font-weight: 600; }
-
 /* Career areas answer to a touch, and remember what was picked in the question above. */
 .sub { color: var(--muted); font-size: 1.05rem; }
 .domain-tile small { font-size: .95rem; line-height: 1.35; }
@@ -133,36 +97,32 @@ main h2, section h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; 
 @media (max-width: 800px) {
   .hero-v2 { padding: 32px 0 36px; }
   .hero-v2 .about-grid { gap: 28px; }
-  .hero-v2 .portrait img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; }
+  .hero-v2 .portrait img { aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 16%; }
   .hero-v2 .try-link { margin: 12px 0 0; }
   .try::before { background: linear-gradient(rgba(6, 26, 18, .8), rgba(6, 26, 18, .62) 62%, transparent 86%); }
-  .try .wrap { padding-top: 32px; padding-bottom: 130px; }
-  .try #ask, .try #reply { min-height: 330px; }
+  .try .wrap { padding-top: 30px; padding-bottom: 84px; }
+  .try #ask, .try #reply { min-height: 0; }
   .picks { gap: 10px; }
-  .pick { font-size: 1rem; min-height: 72px; padding: 10px 14px; }
-  .problem { padding: 44px 0; }
-  .problem .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .guide-head { margin-bottom: 24px; }
+  .pick { font-size: 1.05rem; min-height: 64px; padding: 10px 14px; }
   .how { grid-template: "head" "film" "plan" / minmax(0, 1fr); }
   .plan { margin-top: 28px; }
-  .change div { grid-template-columns: minmax(0, 1fr); }
   .spring { padding: 40px 0; }
-  .spring .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .spring .wrap { flex-direction: column; align-items: stretch; gap: 20px; }
   .spring .hd-spring { width: 60px; height: 60px; }
   .spring-name { gap: 14px; }
-  .spring-open { padding: 14px 0; }
-  .dip-answer { min-height: 118px; }
-  .dip-answer ul { display: none; }
-  .dip { padding: 22px 18px; }
-  .dip-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dip-asks button { text-align: left; border-radius: 14px; }
   .people { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .mentor { display: flow-root; }
   .mentor .photo { float: left; width: 112px; height: 136px; margin: 0 18px 14px 0; }
-  .mentor .big-quote { clear: both; }
+  .mentor .big-quote { display: none; }
+  .mentor .mini-stats { clear: both; }
   .crew-stand { padding: 40px 0; }
   .crew-stand .crew img { aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
-  .section { padding: 44px 0; }
+  .section { padding: 36px 0; }
+  .hero-v2 .btn, .how .btn, .try .btn, .spring .btn, .crew-stand .btn { width: 100%; min-height: 54px; font-size: 1.15rem; }
+  .hero-v2 .try-link { display: block; width: 100%; text-align: center; font-size: 1.1rem; padding: 10px 0; margin: 0; }
+  .hero-v2 .after { text-align: center; margin: 0; }
+  .people .strip > .testimonial { flex-basis: 220px; padding: 14px; }
   .areas { padding: 32px 0 36px; }
 }
-@media (prefers-reduced-motion: reduce) { .try *, .spring *, .domain-tile, .domain-tile * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .try *, .domain-tile, .domain-tile * { animation: none !important; transition: none !important; } }
+@media (max-width: 599px) { .crew-stand .crew { display: none; } }

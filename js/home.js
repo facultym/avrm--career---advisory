@@ -1,4 +1,4 @@
-/* ProvenPath — home page: the student videos, the demo film, the quick question, the career areas and The Wellspring. */
+/* ProvenPath — home page: the student videos, the demo film, the quick question and the career areas. */
 (function () {
 const $ = PP.$, $$ = PP.$$, esc = PP.esc, D = PP.D;
 PP.renderChrome("index");
@@ -40,21 +40,6 @@ $("#again").onclick = () => {
   reply.hidden = true; ask.hidden = false; mark([]); scene.to({ p: .5 }, 1200);
   $("#ask-title").focus({ preventScroll: true });
 };
-
-// ---------- The Wellspring: a taste of what it answers, taken from its own library ----------
-const H = window.PP_HELP;
-const DIPS = [["What is ROAS?", "dm_paid", "ROAS"], ["What is a break-even point?", "fin_budget", "Break-even point"], ["What is the STAR method?", "ess_interview", "STAR"], ["What is the bullwhip effect?", "ops_scm", "Bullwhip effect"]];
-$("#dip-asks").innerHTML = DIPS.map(([q]) => `<button type="button">${q}</button>`).join("");
-const asks = $$("#dip-asks button");
-const dip = i => {
-  const [, id, word] = DIPS[i], t = H.TOPICS[id];
-  asks.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-  $("#dip-answer").innerHTML = `<div><p>${esc(t.terms.find(([w]) => w === word)[1])}</p>
-    <ul>${[["Read", t.read], ["Watch", t.watch], ["Listen", t.listen]].map(([k, m]) => `<li><b>${k}</b><span>${esc(m.title)}</span></li>`).join("")}</ul>
-    <a href="wellspring.html#topic-${id}">Open this topic</a></div>`;
-};
-asks.forEach((b, i) => b.addEventListener("click", () => dip(i)));
-dip(0);
 
 // ---------- on a phone: keep the student's place while they read about a career area ----------
 if (PP.onPhone()) document.addEventListener("click", e => {

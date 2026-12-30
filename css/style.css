@@ -42,6 +42,8 @@ small, .muted { color: var(--muted); }
 .brand-logo { height: 34px; width: auto; display: block; }
 .brand-name { font-size: 1.2rem; letter-spacing: -.01em; color: var(--navy); }
 .brand-name b { color: #d4961a; font-weight: 700; }
+.brand-name { line-height: 1.15; }
+.brand-by { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #4d5f56; white-space: nowrap; }
 .nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 8px; font-weight: 500; }
 .nav a:hover { background: var(--bg); color: var(--ink); }

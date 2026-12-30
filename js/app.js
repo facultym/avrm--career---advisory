@@ -371,7 +371,7 @@
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
-        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
+        <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b><small class="brand-by">by Dr. AVR Mahadev</small></span></a>
         ${links.length || u ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
         <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : `<a href="account.html" class="nav-mobile-only">Your account</a><a href="#" class="nav-mobile-only" id="signout-menu">Sign out</a>`}</nav>
         <div class="userbox">${u ? `
@@ -402,7 +402,7 @@
         <a class="foot-logo" href="index.html"><img src="assets/provenpath-logo.png?v=202612261700" alt="ProvenPath: Your steps. Your future."></a>
         ${groups.map(([title, links]) => `<div class="foot-group"><h2>${title}</h2><ul>${links.map(link).join("")}</ul></div>`).join("\n        ")}
       </div>
-      <div class="foot-base"><img src="assets/avrm-logo.png?v=202612261700" alt="">A programme by AVRM Career Advisory, Bengaluru</div></div>`;
+      <div class="foot-base"><img src="assets/avrm-logo.png?v=202612261700" alt="">A programme by AVRM Career Advisory, Bengaluru. Founded by Dr. AVR Mahadev.</div></div>`;
     }
   }
 

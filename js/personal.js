@@ -106,6 +106,29 @@ function factors(pairs){
   const [talk,detail,reason,plan,steady]=leanings(pairs),pct=x=>Math.round((x+16)/32*100);
   return{outgoing:pct(talk),open:pct(-detail),agreeable:pct(-reason),organised:pct(plan),calm:pct(steady)};
 }
+// For the short trial: the leaning per factor from only the pairs answered, from -1 to 1.
+function lean(pairs){
+  const [talk,detail,reason,plan,steady]=THEMES.map((_,k)=>{
+    const got=pairs.map((v,i)=>v==null||i%THEMES.length!==k?null:(2-v)*(Math.floor(i/THEMES.length)%2?-1:1)/2).filter(x=>x!=null);
+    return got.length?got.reduce((x,y)=>x+y,0)/got.length:0});
+  return{outgoing:talk,open:-detail||0,agreeable:-reason||0,organised:plan,calm:steady};
+}
+// What the trial says about the strongest leaning, for either side of it.
+const STRONG={
+ outgoing:["You talk ideas through well","You think before you speak"],
+ open:["You look for new possibilities","You notice the detail"],
+ agreeable:["You think of the people first","You weigh things up fairly"],
+ organised:["You like to plan and finish","You stay at ease when plans change"],
+ calm:["You stay steady under pressure","You care how things turn out"]};
+// The trial's questions, drawn afresh for each visitor: ten pairs and two ranking sets, in a mixed order.
+// Each theme gets two pairs, one worded each way round, so always tapping the same side leans nowhere.
+function draw(){
+  const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pick=(list,n)=>shuffle(list).slice(0,n),all=PAIRS.map((_,i)=>i),T=THEMES.length;
+  const pairs=shuffle(THEMES.flatMap((_,k)=>[0,1].flatMap(way=>pick(all.filter(i=>i%T===k&&Math.floor(i/T)%2===way),1)))).map(i=>({type:"pairs",i}));
+  const [first,second]=pick(SETS.map((_,i)=>i),2).map(i=>({type:"sets",i}));
+  return[...pairs.slice(0,4),first,...pairs.slice(4,7),second,...pairs.slice(7)];
+}
 function inWords(factor){
   const x=factor/100*32-16,gap=Math.round(Math.abs(x));
   return gap<=3?"About equal":`${gap>=10?"Clearly":"A little"} ${x>0?"this way":"the other way"}`;
@@ -130,5 +153,5 @@ function describe(pairs,sets){
   return{work,people};
 }
 
-window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, FACTORS: ["outgoing", "open", "agreeable", "organised", "calm"], factors, inWords, describe };
+window.PP_PERSONAL = { PAIRS, SCALE, SETS, RANKS, LIKES, FACTORS: ["outgoing", "open", "agreeable", "organised", "calm"], factors, inWords, describe, lean, STRONG, draw };
 })();

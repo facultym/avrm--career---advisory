@@ -17,7 +17,7 @@ window.PP_CONFIG = {
   payments: {
     mode: "order",            // "order" = one payment for each month or year (renew by paying again); "subscription" = Razorpay renews automatically
     enabled: false,           // false = online accounts work, but nobody can pay yet: no prices, no checkout. Switch on with final prices and live keys.
-    paywall: false,           // true = lessons after the free ones need a subscription. Switch on only after a live test payment works.
+    paywall: false,           // true = lessons after the first few need a subscription. Switch on only after a live test payment works.
     showPricing: false,       // true = show "Pricing" in the site menu
     freeLessons: 3,           // lessons every learner can take before subscribing
     currency: "₹",
@@ -27,14 +27,18 @@ window.PP_CONFIG = {
     // With mode "order" the server charges ORDER_PRICE_MONTHLY / ORDER_PRICE_ANNUAL (default 58882 / 589882 paise, GST included): keep the prices below the same.
     // With mode "subscription" a Razorpay plan's amount must be the full total including GST, or checkout is refused.
     plans: [
-      { id: "free", name: "Free", price: 0, period: "", blurb: "Find where you fit.",
+      { id: "free", name: "Basic", price: 0, period: "", blurb: "Find where you fit.",
         features: ["Career-fit assessment and fit report", "Your personal plan", "First 3 lessons with quizzes"] },
       { id: "monthly", name: "Monthly", price: 499, period: "month", blurb: "Learn at your own pace.",
-        features: ["Everything in Free", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "No automatic renewal"] },
+        features: ["Career-fit assessment and fit report", "Your personal plan", "All lessons in your plan and the catalogue", "Live doubts with the avatar tutor", "Certificates, resume and job matching", "No automatic renewal"] },
       { id: "annual", name: "Yearly", price: 4999, period: "year", blurb: "Best value for placement season.", badge: "Save about 17%",
         features: ["Everything in Monthly", "12 months for about the price of 10"] }
     ]
   },
+  // Who can open The Wellspring: "account" = anyone with a ProvenPath account; "plan" = learners on a paid plan.
+  // Students pay for the guidance, never for the outside material, which is only linked. Change to "plan" only once payments are on,
+  // and reword "comes with your ProvenPath account" in js/about-wellspring.js at the same time.
+  wellspring: { access: "account" },
   pdfjsUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",
   pdfjsWorkerUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"
 };

@@ -89,14 +89,104 @@
   }
 
   // ---------- testimonials ----------
-  function renderTestimonials(el) {
+  function renderTestimonials(el, { strip = false, photos = false } = {}) {
     if (!el) return;
     const list = D.TESTIMONIALS || [];
     if (!list.length) { const sec = el.closest("section"); if (sec) sec.hidden = true; return; }
-    el.innerHTML = `<div class="testimonials">${list.map(t => `<figure class="card testimonial">
-      <blockquote>“${esc(t.quote)}”</blockquote>
-      <figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
-        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="See full career on LinkedIn: ${esc(t.name)} (opens in a new tab)">See full career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+    el.innerHTML = `${strip && list.length > 1 ? `<div class="ts-controls"><button type="button" class="btn small" data-ts="prev" aria-label="Previous testimonial">←</button><button type="button" class="btn small" data-ts="toggle">Pause</button><button type="button" class="btn small" data-ts="next" aria-label="Next testimonial">→</button></div>` : ""}<div class="testimonials${strip ? " strip" : ""}${photos ? " photos" : ""}"${strip ? ` tabindex="0" role="group" aria-label="Student testimonials, scroll sideways for more"` : ""}>${list.map(t => `<figure class="card testimonial">
+      ${t.video && !photos ? `<div class="tv-frame"><video src="${esc(t.video)}" poster="${esc(t.poster)}" preload="none" playsinline aria-label="Video testimonial from ${esc(t.name)}"></video><button type="button" class="tv-play" aria-label="Play video from ${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>${t.length ? `<span class="tv-length">${esc(t.length)}</span>` : ""}</div>` : ""}${t.quote && !(strip && t.captions) ? `<blockquote>“${esc(photos && t.line || t.quote)}”</blockquote>` : ""}
+      <figcaption>${t.photo || (photos && t.poster) ? `<img src="${esc(t.photo || t.poster)}" alt="${photos ? esc(t.name) : ""}" loading="lazy">` : `<span class="avatar-chip">${esc((t.name || "?").charAt(0))}</span>`}
+        <span><b>${esc(t.name)}</b>${t.role ? `<br><small>${esc(t.role)}</small>` : ""}${t.batch ? `<br><small class="muted">${esc(t.batch)}</small>` : ""}${/^https:\/\//.test(t.linkedin || "") ? `<br><a class="btn small" href="${esc(t.linkedin)}" target="_blank" rel="noopener" aria-label="${photos ? "F" : "See f"}ull career on LinkedIn: ${esc(t.name)} (opens in a new tab)">${photos ? "F" : "See f"}ull career on LinkedIn ↗</a>` : ""}</span></figcaption></figure>`).join("")}</div>`;
+    // The subtitles are part of the picture (tools/make-testimonial.py), so every phone shows them, in full screen too.
+    // Videos download only when played, and one plays at a time.
+    const players = [...el.querySelectorAll("video")];
+    players.forEach(v => {
+      const frame = v.parentElement;
+      frame.querySelector(".tv-play").addEventListener("click", () => { v.controls = true; v.focus(); v.play().catch(() => {}); });
+      retryVideo(v, frame);
+      v.addEventListener("play", () => { frame.classList.add("started"); players.forEach(o => { if (o !== v) o.pause(); }); });
+      v.addEventListener("ended", () => { v.controls = false; v.load(); frame.classList.remove("started"); });
+    });
+    if (strip && list.length > 1) moveStrip(el);
+  }
+  // Phones fetch a video in pieces. Our host answers from several machines that can stamp the same file differently,
+  // and an iPhone may then reject it. So if a video fails, we fetch the whole file in one go and play that copy.
+  function retryVideo(v, frame) {
+    const src = v.getAttribute("src"), note = document.createElement("p");
+    note.className = "tv-note"; note.setAttribute("role", "status"); frame.append(note);
+    const say = t => { note.textContent = t; };
+    const giveUp = () => {
+      say("This video didn't load. Tap to try again.");
+      v.controls = false; v.removeAttribute("src"); v.load(); frame.classList.remove("started");
+    };
+    v.addEventListener("playing", () => say(""));
+    frame.querySelector(".tv-play").addEventListener("click", () => { say(""); if (!v.hasAttribute("src")) v.src = src; }, true);
+    v.addEventListener("error", async () => {
+      if (!v.hasAttribute("src")) return;
+      if (v.src.startsWith("blob:")) { URL.revokeObjectURL(v.src); giveUp(); return; }
+      const at = v.currentTime;
+      v.controls = false; say("Loading the video…");
+      try {
+        const res = await fetch(src, { cache: "reload" });
+        if (!res.ok) throw new Error(res.status);
+        v.src = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));
+      } catch (e) { giveUp(); return; }
+      v.controls = true;
+      if (at) v.addEventListener("loadedmetadata", () => { v.currentTime = at; }, { once: true });
+      // The tap that started the video still counts. If another video was started meanwhile, or the phone wants a new tap, wait for one.
+      if ([...document.querySelectorAll("video")].some(o => o !== v && !o.paused)) { say(""); return; }
+      v.play().catch(() => { if (!v.error) say(""); });
+    });
+  }
+  // Moves the row one testimonial at a time, either way and without an end: a card from the far side is put
+  // in front of or behind the others as needed. By itself the row keeps the direction of the last arrow used.
+  // It waits while someone is reading, touching or watching, and has a Pause button.
+  function moveStrip(el) {
+    const row = el.querySelector(".strip"), toggle = el.querySelector('[data-ts="toggle"]'), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let on = !calm, visible = false, quietUntil = 0, way = 1, touching = false, goal = null, goalTimer, settleTimer;
+    const gapOf = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
+    const maxOf = () => row.scrollWidth - row.clientWidth;
+    // Puts the last card first (dir -1) or the first card last (dir 1), without anything seeming to move.
+    const turn = dir => {
+      const gap = gapOf(), at = row.scrollLeft;
+      row.style.scrollSnapType = "none";
+      if (dir < 0) row.prepend(row.lastElementChild); else row.append(row.firstElementChild);
+      row.scrollLeft = at - dir * gap;
+      row.style.scrollSnapType = "";
+      if (goal !== null) goal -= dir * gap;
+    };
+    const step = dir => {
+      const gap = gapOf();
+      if (maxOf() < gap * 1.5) { row.scrollTo({ left: dir > 0 ? maxOf() : 0, behavior: calm ? "auto" : "smooth" }); return; } // too few cards to go round
+      goal = (Math.round((goal ?? row.scrollLeft) / gap) + dir) * gap; // the old goal counts if still gliding from the last tap
+      if (goal < 0) turn(-1); else if (goal > maxOf()) turn(1);
+      clearTimeout(goalTimer); goalTimer = setTimeout(() => { goal = null; }, 700);
+      row.scrollTo({ left: goal, behavior: calm ? "auto" : "smooth" });
+    };
+    // Once the row is still, make sure there is a card to swipe to on both sides.
+    const free = card => !card.contains(document.activeElement) && !card.querySelector(".started");
+    const settle = () => {
+      if (touching || goal !== null) { ready(); return; }
+      const gap = gapOf(), max = maxOf();
+      if (max < gap * 2.5) return;
+      if (row.scrollLeft < gap / 2) { if (free(row.lastElementChild)) turn(-1); }
+      else if (row.scrollLeft > max - gap / 2 && free(row.firstElementChild)) turn(1);
+    };
+    const ready = () => { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); };
+    const label = () => { toggle.textContent = on ? "Pause" : "Play"; toggle.setAttribute("aria-label", on ? "Pause the moving testimonials" : "Move the testimonials automatically"); };
+    const rest = () => { quietUntil = Date.now() + 12000; };
+    label();
+    toggle.addEventListener("click", () => { on = !on; quietUntil = 0; label(); });
+    el.querySelector('[data-ts="prev"]').addEventListener("click", () => { rest(); way = -1; step(-1); });
+    el.querySelector('[data-ts="next"]').addEventListener("click", () => { rest(); way = 1; step(1); });
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => row.addEventListener(k, rest, { passive: true }));
+    row.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(k => row.addEventListener(k, e => { touching = e.touches.length > 0; ready(); }, { passive: true }));
+    row.addEventListener("scroll", ready, { passive: true });
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; if (visible) ready(); }, { threshold: .4 }).observe(row);
+    setInterval(() => {
+      if (on && visible && !document.hidden && Date.now() > quietUntil && !row.matches(":hover, :focus-within") && !row.querySelector(".started")) step(way);
+    }, 5000);
   }
 
   // ---------- catalogue (built-in + studio-published) ----------
@@ -227,38 +317,91 @@
     return u;
   }
 
+  // ---------- the device ----------
+  // One website for every device. <html> carries data-device (phone, tablet, computer) and data-os (ios, android, other), and
+  // css/style.css ("Devices") uses them where the size of the window alone can't tell. An iPad calls itself a Mac, so its touch screen gives it away.
+  const page = document.documentElement;
+  function setDevice() {
+    const ua = navigator.userAgent, touch = matchMedia("(pointer: coarse)").matches;
+    page.dataset.os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(ua) ? "android" : "other";
+    page.dataset.device = !touch ? "computer" : Math.min(screen.width, screen.height) < 600 ? "phone" : "tablet";
+  }
+  setDevice();
+  addEventListener("resize", setDevice); // a folding phone changes size when it opens
+  const onPhone = () => page.dataset.device === "phone";
+
+  // On a phone a career area opens in the same window, because Back can't return from a new one. The student's place on the home page
+  // is kept (how far down, and the answer to the quick question), and the career page offers the way back to it.
+  const SPOT = "pp.homeSpot";
+  const homeSpot = {
+    save(pick) { try { sessionStorage.setItem(SPOT, JSON.stringify({ y: scrollY, pick })); } catch (e) { /* private mode: Back still works */ } },
+    read() { try { return JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) { return null; } },
+    clear() { try { sessionStorage.removeItem(SPOT); } catch (e) { /* nothing kept */ } }
+  };
+
   // ---------- header / footer ----------
+  const TAB_ICON = {
+    index: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', areas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    assessment: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>', wellspring: '<path d="M12 3c4.5 6 6.5 8.6 6.5 12a6.5 6.5 0 0 1-13 0c0-3.4 2-6 6.5-12z"/>',
+    login: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', dashboard: '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/>',
+    catalogue: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8v5l4-2.5zM8 21h8"/>', jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+    resume: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'
+  };
+  // The bar at the foot of the screen on a phone, for the pages used most. The menu at the top still has everything.
+  function renderTabs(u, active) {
+    const old = $("#tabbar"); if (old) old.remove();
+    const tabs = !u ? [["index", "Home", "index.html"], ["areas", "Careers", "index.html#tracks"], ["assessment", "Assessment", "assessment.html"], ["wellspring", "Wellspring", "wellspring.html"], ["login", "Sign in", "login.html"]]
+      : u.role === "learner" && u.chosenPath ? [["dashboard", "Dashboard"], ["catalogue", "Courses"], ["jobs", "Jobs"], ["resume", "Resume"], ["wellspring", "Wellspring"]].map(([k, t]) => [k, t, k + ".html"]) : [];
+    if (!tabs.length) return;
+    const now = document.body.dataset.domain ? "areas" : active;
+    const bar = document.createElement("nav");
+    bar.id = "tabbar"; bar.className = "tabbar"; bar.setAttribute("aria-label", "Main pages");
+    bar.innerHTML = tabs.map(([k, t, href]) => `<a href="${href}"${k === now ? ' aria-current="page"' : ""}><span><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg></span>${t}</a>`).join("");
+    document.body.append(bar);
+  }
   function renderChrome(active) {
     const u = currentUser();
     const head = $("#topbar");
     if (head) {
       let links = [];
-      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"], ["wellspring", "The Wellspring"]];
+      if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["wellspring", "The Wellspring"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
+      else if (u && u.role === "learner") links = [["wellspring", "The Wellspring"]];
       else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
         <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b></span></a>
-        ${links.length ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
-        <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : ""}</nav>
+        ${links.length || u ? `<button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>` : ""}
+        <nav class="nav" id="main-nav">${links.map(([k, t]) => `<a href="${k.includes("#") ? k.replace("#", ".html#") : k + ".html"}" class="${k === active ? "active" : ""}">${t}</a>`).join("")}${!u ? `<a href="login.html" class="nav-mobile-only">Sign in</a>` : `<a href="account.html" class="nav-mobile-only">Your account</a><a href="#" class="nav-mobile-only" id="signout-menu">Sign out</a>`}</nav>
         <div class="userbox">${u ? `
           <span class="pill ${u.role === "creator" ? "orange" : ""}">${u.role === "creator" ? "Creator" : "Learner"}</span>
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
-          : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start free</a>`}</div>
-      </div>`;
-      const so = $("#signout"); if (so) so.onclick = () => PP.signOut();
+          : `<a class="btn small" href="login.html">Sign in</a>${active === "index" ? "" : `<a class="btn small primary" href="assessment.html">Start assessment</a>`}`}</div>
+      </div>${document.body.dataset.domain && onPhone() && homeSpot.read() ? `<a class="back-home" href="index.html?back=1">Back to the home page</a>` : ""}`;
+      $$("#signout, #signout-menu").forEach(b => b.onclick = e => { e.preventDefault(); PP.signOut(); });
       const mt = $("#menu-toggle");
       if (mt) {
         mt.onclick = () => { const open = head.classList.toggle("menu-open"); mt.setAttribute("aria-expanded", open); };
         $$("#main-nav a").forEach(a => a.addEventListener("click", () => { head.classList.remove("menu-open"); mt.setAttribute("aria-expanded", "false"); }));
       }
     }
+    renderTabs(u, active);
     const foot = $("#footer");
     if (foot) {
       foot.className = "site";
-      foot.innerHTML = `<div class="wrap row between"><span class="footer-brand"><img class="pp-logo" src="assets/provenpath-logo.png?v=202612261700" alt="ProvenPath: Your steps. Your future."><img src="assets/avrm-logo.png?v=202612261700" alt="AVRM Career Advisory">A programme by AVRM Career Advisory, Bengaluru</span>
-        <span><a href="about.html">About us</a> · <a href="courses.html">Courses</a> · <a href="wellspring.html">The Wellspring (study service)</a> · <a href="faq.html">Questions</a> · <a href="privacy.html">Privacy and your data</a> · <a href="certificate.html">Verify a certificate</a> · <a href="https://www.linkedin.com/company/provenpath-india/" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:handhold@provenpath.co.in">handhold@provenpath.co.in</a></span></div>`;
+      const groups = [
+        ["Find your career", [["assessment.html", "Career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
+        ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (guided learning)"]]],
+        ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
+        ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]
+      ];
+      const link = ([href, text]) => `<li><a href="${href}"${href.startsWith("https:") ? ' target="_blank" rel="noopener"' : ""}>${text}</a></li>`;
+      foot.innerHTML = `<div class="wrap"><div class="foot-main">
+        <a class="foot-logo" href="index.html"><img src="assets/provenpath-logo.png?v=202612261700" alt="ProvenPath: Your steps. Your future."></a>
+        ${groups.map(([title, links]) => `<div class="foot-group"><h2>${title}</h2><ul>${links.map(link).join("")}</ul></div>`).join("\n        ")}
+      </div>
+      <div class="foot-base"><img src="assets/avrm-logo.png?v=202612261700" alt="">A programme by AVRM Career Advisory, Bengaluru</div></div>`;
     }
   }
 
@@ -281,6 +424,21 @@
     hired: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ""}</svg>`;
+
+  // The career areas as tiles: on the home page (each opens in a new tab, or on a phone in the same one) and at the foot of every career page, where `here` marks the area being read.
+  const SOUNDS = {
+    sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
+    digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
+    hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
+    analytics: "You look for the pattern behind a problem"
+  };
+  const newTabFor = label => onPhone() ? "" : ` target="_blank" rel="noopener" aria-label="${esc(`${label} (opens in a new tab)`)}"`;
+  const areaTiles = ({ here = "", newTab = false } = {}) => D.DOMAINS.map(d => {
+    const inside = line => `<div class="tile-icon">${icon(d.id)}</div><div><b>${esc(d.title)}</b><small>${esc(line)}</small></div>`;
+    if (d.id === here) return `<div class="domain-tile yours here" aria-current="page">${inside("You are here")}</div>`;
+    const line = SOUNDS[d.id] || "Explore roles";
+    return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html"${newTab ? newTabFor(`${d.title}: ${line}`) : ""}>${inside(line)}</a>`;
+  }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The assessment will help you see where you fit</small></div></a>`;
 
   // ---------- assessment scoring ----------
   // Factor order of the 20 statements used until December 2026; "-" marks a reversed one.
@@ -584,8 +742,8 @@
   }
 
   window.PP = {
-    D, $, $$, esc, icon, params, today, fmtDate, fmtDateTime, uid, clamp,
-    read, write, allUsers, confirmClick, printPage, renderTestimonials, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    D, $, $$, esc, icon, areaTiles, newTabFor, onPhone, homeSpot, params, today, fmtDate, fmtDateTime, uid, clamp,
+    read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS

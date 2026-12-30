@@ -46,10 +46,9 @@
   const liveTracks = tracks.filter(t => PP.trackStatus(t.id) === "live");
   const questions = [
     [`What ${dm.title} jobs can I get after an MBA?`, `ProvenPath covers ${roles.length} ${dm.title} roles: ${roles.map(r => r.title).join("; ")}.`],
-    [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The free ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
-    [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials. They are free during beta.`]
+    [`How do I know if ${dm.title} suits me?`, `Compare your strengths, interests and working style with what these roles ask for. The ProvenPath assessment takes about 20 minutes and shows how you fit each ${dm.title} role, and why.`],
+    [`Which ProvenPath courses prepare me for ${dm.title}?`, `${list(liveTracks.map(t => t.title))}, along with Career Essentials.`]
   ];
-  const others = D.DOMAINS.filter(d => d.id !== id);
 
   const short = id === "hr" ? "HR" : dm.title;
   document.title = `Jobs After MBA in ${short}: Roles and Skills · ProvenPath`;
@@ -57,7 +56,7 @@
   const u = PP.currentUser();
   const cta = u && u.role === "learner"
     ? (u.assessment ? `<a class="btn accent lg" href="fit-report.html?area=${id}">See how you fit these roles</a>` : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`)
-    : `<a class="btn accent lg" href="assessment.html">Take the free career-fit assessment</a>`;
+    : `<a class="btn accent lg" href="assessment.html">Take the career-fit assessment</a>`;
 
   const roleTitle = id => (roles.find(r => r.id === id) || {}).title || "";
   const jobCard = (j, showRole) => `<div class="card" id="job-${esc(j.id)}">${showRole ? `<small class="eyebrow" style="display:block;margin-bottom:4px">${esc(roleTitle(j.path))}</small>` : ""}<h3 style="margin-bottom:2px">${esc(j.title)}</h3><small class="muted">${esc(j.company)} · ${esc(j.city)}</small>
@@ -81,7 +80,7 @@
       ${verticals.map(v => { const rs = roles.filter(r => (r.vertical || "") === v);
         return `${v ? `<h3 class="vertical-title">${esc(v)}</h3>` : ""}<div class="grid ${rs.length > 2 ? "three" : "two"}" style="margin-top:${v ? 8 : 16}px">
         ${rs.map(r => { const n = jobs.filter(j => j.path === r.id).length; return `<div class="card role-card"><h3>${esc(r.title)}</h3><p class="muted">${esc(r.blurb)}</p>
-          ${n ? `<button class="btn primary job-btn" type="button" data-role-jobs="${esc(r.id)}">View sample job${n === 1 ? "" : "s"} →</button>` : ""}</div>`; }).join("")}
+          ${n ? `<button class="btn primary job-btn" type="button" data-role-jobs="${esc(r.id)}">View sample job${n === 1 ? "" : "s"} →</button>` : ""} <a class="guide-link" href="wellspring.html#role-${esc(r.id)}">Guided learning for this job</a></div>`; }).join("")}
       </div>`; }).join("")}
     </div>
   </section>
@@ -142,15 +141,15 @@
 
   <section class="section alt">
     <div class="wrap row between">
-      <div><h2>Ready to find where you fit?</h2><p class="muted">A free 20-minute assessment compares you with every role across all seven career areas.</p></div>
+      <div><h2>Ready to find where you fit?</h2><p class="muted">A 20-minute assessment compares you with every role across all seven career areas.</p></div>
       ${cta}
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="eyebrow">Explore other career areas</div>
-      <div class="chips">${others.map(d => `<a class="chip" href="career-${d.id}.html">${esc(d.title)}</a>`).join("")}</div>
+  <section class="section" id="areas">
+    <div class="wrap center">
+      <h2>Explore the career areas</h2>
+      <div class="domain-tiles four">${PP.areaTiles({ here: id })}</div>
     </div>
   </section>
   <div id="role-jobs"></div>`;
@@ -166,9 +165,10 @@
     box.innerHTML = `<div class="modal-back" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="Sample jobs: ${esc(r.title)}">
       <div class="row between" style="align-items:flex-start"><div><small class="muted">${esc(dm.title)}${r.vertical ? " · " + esc(r.vertical) : ""}</small><h2 style="margin:2px 0 0">${esc(r.title)}</h2></div><button class="btn small ghost" type="button" data-close>Back to roles</button></div>
       <p class="muted" style="margin-top:6px">${esc(r.blurb)}</p>
+      ${PP.openingsBox(r.id) && `<div style="margin-top:14px">${PP.openingsBox(r.id)}</div>`}
       <h3 style="margin-top:14px">Sample job${js.length === 1 ? "" : "s"} for this role</h3>
       <div class="grid" style="gap:12px">${js.map(j => jobCard(j, false)).join("")}</div>
-      <p class="muted" style="margin-top:12px"><small>Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
+      <p class="muted" style="margin-top:12px"><small>Sample jobs are not real openings. Company names are illustrative: we're onboarding hiring partners now.</small></p></div></div>`;
     box.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeJobs(); }));
     history.replaceState(null, "", "#jobs-" + id);
     const btn = box.querySelector("button[data-close]"); if (btn) btn.focus();

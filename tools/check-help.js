@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* Checks The Wellspring's library (js/help-data.js) against the site's roles and skills.   node tools/check-help.js
+/* Checks The Wellspring's library (js/help-data.js) and guiding questions (js/socratic-data.js) against the site's roles and skills.   node tools/check-help.js
    With --links it also opens every outside link once and lists the ones that fail (needs open internet access). */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const win = {}; win.window = win; vm.createContext(win);
-for (const f of ["data.js", "domains.js", "help-data.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f), "utf8"), win);
+for (const f of ["data.js", "domains.js", "help-data.js", "socratic-data.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", f), "utf8"), win);
 const D = win.PP_DATA, { TOPICS, ROLES } = win.PP_HELP, bad = [];
 for (const p of D.PATHS) if (!ROLES[p.id]) bad.push(`role ${p.id} has no topics`);
 for (const [id, list] of Object.entries(ROLES)) {
@@ -25,6 +25,17 @@ for (const [id, t] of Object.entries(TOPICS)) {
   urls.set(t.listen.url || `https://podcasts.apple.com/in/podcast/id${t.listen.show}${t.listen.episode ? "?i=" + t.listen.episode : ""}`, id);
 }
 for (const k in D.SKILLS) if (!TOPICS[k]) bad.push(`skill ${k} has no topic`);
+const SOC = win.PP_SOCRATIC;
+for (const id in SOC) if (!TOPICS[id]) bad.push(`questions for unknown topic ${id}`);
+for (const id in TOPICS) {
+  const s = SOC[id];
+  if (!s) { bad.push(`topic ${id} has no guiding questions`); continue; }
+  if (s.steps.length !== 2 || s.look.length !== 3 || s.look.some(x => !x)) bad.push(`topic ${id}: needs 2 questions and 3 points to look for`);
+  s.steps.forEach((q, i) => {
+    if (!q.q || q.options.some(o => !o.text || !o.reply)) bad.push(`topic ${id}, question ${i + 1} is incomplete`);
+    q.options.filter(o => !o.best && !o.reply.includes("?")).forEach(o => bad.push(`topic ${id}, question ${i + 1}: the reply to "${o.text}" must ask something`));
+  });
+}
 (async () => {
   if (process.argv.includes("--links")) {
     const todo = [...urls];

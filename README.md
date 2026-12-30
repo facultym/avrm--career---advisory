@@ -39,6 +39,10 @@ Each subscriber has their own account. The site sends them to the next step they
 
 Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).
 
+## One site, each device
+
+`js/app.js` marks the page with `data-device` (phone, tablet, computer) and `data-os` (ios, android, other); the "Devices" part at the end of `css/style.css` does the rest. A computer keeps the full layout. Touch screens get larger buttons and 16px fields. Tablets, and phones on their side, show text and picture side by side. Phones get a bar at the foot of the screen, in the iPhone or the Android manner, and career areas open in the same window with a way back to the student's place on the home page.
+
 ## What is real and what is a stand-in in this build
 
 This build runs entirely in the browser so the whole flow can be reviewed now. Before launch:
@@ -48,7 +52,7 @@ This build runs entirely in the browser so the whole flow can be reviewed now. B
 - **AI outline** in the studio uses a local outliner unless `aiOutlineEndpoint` in `js/config.js` points to an AI service (for example Amazon Bedrock behind an API).
 - **Lesson doubts** answer by quoting the most relevant parts of the lesson. Connect an AI tutor to answer in full sentences.
 - **Avatar video and live avatar** are shown as presenter + slide with the browser's voice. Connect the avatar video service to render real presenter video and live sessions.
-- **Jobs** are seeded listings with fictional company names. Plug in a live job feed with an API key.
+- **Jobs** are samples with fictional company names, and applying to them is practice. `js/openings.js` holds a feature for real openings, switched off for now (`ON`): it gives search words for each role and opens the Naukri or LinkedIn home page. Their terms bar deep links and copied adverts without permission. Add search words there when you add a role.
 - **Content** (lesson scripts, quizzes, situations) is draft and should be reviewed by AVRM before learners see it. The "How you work" questions and descriptions are original and not yet validated with learners. The 40 pairs count towards the fit score; the 16 ranking sets only shape the written description. Personality is shown in words, never as a score.
 
 ## Adding student testimonials
@@ -62,6 +66,15 @@ const TESTIMONIALS = [
 ```
 
 Use only real quotes, with each student's written permission (and separate permission for a photo). `linkedin` and `photo` are optional.
+
+For a video, add `video`, `poster` (a still), `length` ("0:42") and, if you have the words, `captions` (a `.vtt` file). `quote` is then optional. The About page shows the still, and one sentence (`line`, or the `quote` if there is none) instead of the video. Never attach the `.vtt` to the video with `<track>`: an iPhone refused to play such videos. Prepare each phone video first, so it is small, evenly loud and carries no location data:
+
+```sh
+python3 tools/make-testimonial.py in.mov assets/testimonials/full-name.vtt assets/testimonials/full-name.mp4   # puts the subtitles in the picture
+ffmpeg -ss 5 -i in.mov -frames:v 1 -q:v 3 full-name.jpg
+```
+
+This repository is public: get the student's permission before pushing their video.
 
 ## Hosting at provenpath.co.in
 

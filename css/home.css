@@ -92,10 +92,10 @@ body { background: #faf8f2; }
 .go.edge { color: var(--green); border: 1.5px solid var(--green); }
 .go.edge:hover { background: #f1eddf; }
 
-/* The film, then the five steps */
-.how-head { margin-bottom: 40px; }
-.how-head > div:first-child { display: grid; gap: 14px; justify-items: start; }
-.steps-hint { text-align: center; }
+/* The five steps, then the film */
+.steps-hint { text-align: center; margin-top: 20px; }
+.film { max-width: 860px; margin: 84px auto 0; text-align: center; }
+.home .film h2 { margin-bottom: 20px; }
 .film .tv-frame { aspect-ratio: 16 / 9; max-width: none; border-radius: 16px; margin: 0 0 16px; }
 .film .tv-play { place-items: center; padding: 0; }
 
@@ -222,7 +222,8 @@ body { background: #faf8f2; }
   .topbar .wrap { gap: 10px; flex-wrap: nowrap; }
   .topbar.menu-open .wrap { flex-wrap: wrap; }
   .topbar .btn.primary { font-size: 14px; padding: 0 12px; white-space: nowrap; }
-  .steps-hint { text-align: left; }
+  .steps-hint { text-align: left; margin-top: 0; }
+  .film { margin-top: 28px; }
   .areas { gap: 10px; margin-top: 24px; }
   .areas .domain-tile { min-height: 0; padding: 14px 16px; }
 }

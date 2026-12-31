@@ -303,6 +303,9 @@
       if ((missing || stale) && u.assessment && window.PP_PERSONAL && window.PP_PERSONAL.factors) {
         try { u.fit = computeFit(u.assessment); changed = true; } catch (e) { /* keep the saved fit */ }
       }
+      // Reports saved before 31 December 2026 called this "sales" judgement, whatever the role.
+      const saved = JSON.stringify(u.fit), general = saved.replaceAll("Sales judgement · situations", D.FACTOR_LABELS.judgement).replaceAll("You show good judgement in sales situations", D.STRENGTH_TEXT.judgement);
+      if (general !== saved) { u.fit = JSON.parse(general); changed = true; }
       if (u.fit.paths.some(f => !pathById(f.id))) { u.fit.paths = u.fit.paths.filter(f => pathById(f.id)); changed = true; }
     }
     if (changed) saveUser(u);

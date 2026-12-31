@@ -347,7 +347,7 @@ window.PP_DATA = (function () {
     verbal: "Words · aptitude",
     numerical: "Numbers · aptitude",
     logic: "Logic · aptitude",
-    judgement: "Sales judgement · situations"
+    judgement: "Judgement at work · situations"
   };
   const PATHS = [
     { id: "bd", title: "Sales / BD Executive", blurb: "Find and win new customers face to face and on the phone, across products and services.",
@@ -374,7 +374,7 @@ window.PP_DATA = (function () {
     verbal: "You work well with words",
     numerical: "You are quick with numbers",
     logic: "You reason clearly through problems",
-    judgement: "You show good judgement in sales situations"
+    judgement: "You show good judgement in work situations"
   };
 
   // ---------- Jobs (seeded partner jobs; company names are fictional) ----------

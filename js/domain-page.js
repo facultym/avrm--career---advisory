@@ -89,8 +89,8 @@
     <div class="wrap grid two">
       <div>
         <div class="eyebrow">Is it for you?</div>
-        <h2>These roles suit people who…</h2>
-        <ul class="ticks-list">${traits.map(t => `<li>${esc(t.charAt(0).toLowerCase() + t.slice(1).replace(/^you /i, ""))}</li>`).join("")}</ul>
+        <h2>These roles suit you if…</h2>
+        <ul class="ticks-list">${traits.map(t => `<li>${esc(t.charAt(0).toLowerCase() + t.slice(1))}</li>`).join("")}</ul>
         <p class="muted">This comes from how ProvenPath's career-fit assessment weighs each role. Take the assessment to see your own fit score for every role, with the reasons shown.</p>
       </div>
       <div>

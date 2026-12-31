@@ -7,7 +7,7 @@ PP.renderChrome("index");
 const FIRST = ["Manvitha Kassetti", "Anup Rai", "Shyam Sudharsan R"], place = t => (FIRST.indexOf(t.name) + 1) || 9;
 D.TESTIMONIALS.sort((a, b) => place(a) - place(b));
 PP.renderTestimonials($("#testimonial-list"), { strip: true });
-$("#track-list").innerHTML = PP.areaTiles({ newTab: true });
+$("#track-list").innerHTML = PP.areaTiles();
 
 // The demo film downloads only when played. One video plays at a time on the page.
 const film = $("#demo-film"), filmVideo = film.querySelector("video"), filmPlay = film.querySelector(".tv-play");
@@ -36,20 +36,5 @@ if (PAY.enabled || PAY.homePrices) {
   $("#price-month").textContent = `${cost("monthly")} a month`;
   $("#price-year").textContent = `Or ${cost("annual")} a year.${PAY.gst.mode === "added" ? ` ${PAY.gst.rate}% GST is added to both.` : ""}`;
   $("#prices").hidden = false;
-}
-
-// On a phone: keep the student's place while they read about a career area.
-if (PP.onPhone()) document.addEventListener("click", e => {
-  if (e.target.closest('a[href^="career-"]')) PP.homeSpot.save(picks.findIndex(b => b.getAttribute("aria-pressed") === "true"));
-});
-{
-  const spot = PP.homeSpot.read(), viaLink = PP.params().get("back") === "1";
-  const nav = performance.getEntriesByType("navigation")[0];
-  if (viaLink) history.replaceState(null, "", location.pathname);
-  if (spot && (viaLink || (nav && nav.type === "back_forward"))) {
-    if (picks[spot.pick]) answer(picks[spot.pick]);
-    if (viaLink) { const go = () => scrollTo({ top: spot.y, behavior: "instant" }); go(); addEventListener("load", go, { once: true }); }
-  }
-  PP.homeSpot.clear();
 }
 })();

@@ -64,7 +64,10 @@ body { background: #faf8f2; }
 .led-by small { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; font-weight: 400; color: #d9e6df; }
 .asks > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 12%; border-radius: 20px 20px 0 0; }
 .asks .ask { border-radius: 0 0 20px 20px; }
-.drives { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.tuned { margin: 40px 0 0; padding: 30px 34px; border: 0; border-radius: 20px; background: var(--green); color: #fff; font: 600 clamp(20px, 2.3vw, 27px)/1.4 var(--display); }
+.pride { margin: 14px 0 0; padding: 0; border: 0; max-width: 860px; font: 500 clamp(20px, 2.1vw, 25px)/1.4 var(--display); color: #f0c45c; }
+.pride cite { display: block; margin-top: 8px; font: 400 14px Inter, sans-serif; color: #d9e6df; }
+.drives { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .drives > div { background: #fbf4df; border-radius: 16px; padding: 22px; }
 .drives h3 { font-size: 20px; color: var(--green); }
 .drives p { margin-top: 8px; color: var(--text); }
@@ -78,15 +81,14 @@ body { background: #faf8f2; }
 @media (min-width: 900px) { .mentor .split { align-items: stretch; } .mentor figure img { height: 100%; object-fit: cover; } }
 @media (min-width: 601px) and (max-width: 899px) { .mentor figure img { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 12%; } }
 .about-him { flex: 1.25 1 420px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-.about-him .kicker { color: #6b4a00; }
 .about-him h2 { font-size: clamp(26px, 2.9vw, 36px); line-height: 1.2; text-wrap: balance; }
 .about-him > p { font-size: 17px; line-height: 1.55; color: var(--text); }
-.about-him > .kicker { font-size: 13px; }
 .about-him dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; width: 100%; margin: 0; }
 .about-him dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .about-him dt { font-size: 14px; color: var(--muted); }
 .about-him dd { margin: 0; font: 700 32px/1.25 var(--display); color: var(--green); }
 .about-him blockquote { margin: 0; padding: 0; border: 0; font: 500 20px/1.45 var(--display); color: var(--green); }
+.about-him .belief { font-size: clamp(22px, 2.1vw, 26px); font-weight: 600; line-height: 1.35; }
 .go.edge { color: var(--green); border: 1.5px solid var(--green); }
 .go.edge:hover { background: #f1eddf; }
 
@@ -162,7 +164,7 @@ body { background: #faf8f2; }
   .go { width: 100%; min-height: 52px; }
   .ask { padding: 20px 16px; }
   .mentor .acts { width: 100%; }
-  .drives { margin-top: 28px; }
+  .tuned { margin-top: 28px; padding: 22px 20px; }
   .topbar .wrap { gap: 10px; flex-wrap: nowrap; }
   .topbar.menu-open .wrap { flex-wrap: wrap; }
   .topbar .btn.primary { font-size: 14px; padding: 0 12px; white-space: nowrap; }

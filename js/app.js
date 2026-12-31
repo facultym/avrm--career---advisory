@@ -367,8 +367,8 @@
       if (u && u.role === "learner" && u.chosenPath) links = [["dashboard", "Dashboard"], ["wellspring", "The Wellspring"], ["catalogue", "Catalogue"], ["jobs", "Jobs"], ["resume", "Resume"]];
       else if (u && u.role === "creator") links = [["studio", "Studio"], ["catalogue", "Catalogue"]];
       else if (u && u.role === "learner") links = [["wellspring", "The Wellspring"]];
-      else if (!u && active === "index") links = [["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["courses", "Courses"], ["about", "About us"]];
-      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["about", "About us"]];
+      else if (!u && active === "index") links = [["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["courses", "Courses"], ["dr-mahadev", "Dr. Mahadev"], ["about", "About us"]];
+      else if (!u) links = [["index", "Home"], ["index#how", "How it works"], ["index#tracks", "Career areas"], ["wellspring", "The Wellspring"], ["dr-mahadev", "Dr. Mahadev"], ["about", "About us"]];
       head.className = "topbar";
       head.innerHTML = `<div class="wrap">
         <a class="brand" href="${u ? nextStep(u) : "index.html"}"><img class="brand-logo" src="assets/provenpath-mark.png?v=202612261700" alt=""><span class="brand-name">Proven<b>Path</b><small class="brand-by">by Dr. AVR Mahadev</small></span></a>
@@ -394,7 +394,7 @@
       const groups = [
         ["Find your career", [["assessment.html", "Career assessment"], ["index.html#how", "How it works"], ["index.html#tracks", "Career areas"]]],
         ["Learn and prepare", [["courses.html", "Courses"], ["wellspring.html", "The Wellspring (guided learning)"]]],
-        ["About and support", [["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
+        ["About and support", [["dr-mahadev.html", "Dr. AVR Mahadev"], ["about.html", "About us"], ["faq.html", "Questions"], ["certificate.html", "Verify a certificate"], ["privacy.html", "Privacy and your data"], ["terms.html", "Terms of use"], ["refund.html", "Refunds"]]],
         ["Get in touch", [["mailto:handhold@provenpath.co.in", "handhold@<wbr>provenpath.co.in"], ["https://www.linkedin.com/company/provenpath-india/", "LinkedIn"]]]
       ];
       const link = ([href, text]) => `<li><a href="${href}"${href.startsWith("https:") ? ' target="_blank" rel="noopener"' : ""}>${text}</a></li>`;

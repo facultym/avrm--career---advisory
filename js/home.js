@@ -82,4 +82,15 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); draw();
 }
+
+// A link to a section, such as #testimonials, opened fresh: once everything has loaded, make sure the page is there,
+// because a phone can stop short while the page is still filling in. If the visitor has already moved, leave them be.
+const goal = /^#[\w-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+if (goal && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  let moved = false;
+  ["touchstart", "wheel", "keydown", "pointerdown"].forEach(t => addEventListener(t, () => { moved = true; }, { once: true, passive: true }));
+  const settle = () => { if (!moved && Math.abs(goal.getBoundingClientRect().top - 64) > 8) goal.scrollIntoView({ behavior: "instant", block: "start" }); };
+  const later = () => { setTimeout(settle, 700); setTimeout(settle, 1800); };
+  if (document.readyState === "complete") later(); else addEventListener("load", later);
+}
 })();

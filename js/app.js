@@ -470,9 +470,12 @@
     if (a.pairs) Object.assign(f, window.PP_PERSONAL.factors(a.pairs));
     else if (a.style) avg(OLD_STYLE, a.style); // finished before the new questions, claimed after
     avg(D.INTERESTS, a.interests);
+    // The third and fourth situations were replaced in December 2026. Answers without situationSet belong to the old two.
+    const OLD_IDEAL = { 2: [1, 4, 3, 2], 3: [1, 3, 4, 2] };
     const sit = D.SITUATIONS.map((s, i) => {
       const ranks = a.situations[i] || [1, 2, 3, 4];
-      const dist = ranks.reduce((t, r, j) => t + Math.abs(r - s.ideal[j]), 0);
+      const ideal = a.situationSet !== 2 && OLD_IDEAL[i] || s.ideal;
+      const dist = ranks.reduce((t, r, j) => t + Math.abs(r - ideal[j]), 0);
       return 100 * (1 - dist / 8);
     });
     f.judgement = Math.round(sit.reduce((x, y) => x + y, 0) / sit.length);
@@ -683,7 +686,7 @@
     pairs: [0, 3, 3, 1, 1, 4, 1, 1, 3, 2, 0, 3, 3, 2, 1, 4, 1, 1, 3, 3, 0, 3, 3, 1, 2, 4, 1, 1, 3, 2, 0, 3, 3, 1, 1, 4, 1, 1, 3, 3],
     sets: [[1, 0, 2], [2, 0, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [2, 1, 0], [0, 1, 2], [0, 2, 1], [1, 2, 0], [1, 0, 2], [2, 0, 1], [2, 1, 0], [0, 1, 2]],
     interests: [5, 1, 5, 3, 3, 2, 5, 2, 4, 3, 2, 2, 5, 2, 2, 4, 3, 1],
-    situations: [[1, 4, 3, 2], [1, 4, 2, 3], [1, 4, 3, 2], [1, 3, 4, 2], [1, 4, 2, 3]],
+    situations: [[1, 4, 3, 2], [1, 4, 2, 3], [3, 2, 1, 4], [3, 1, 4, 2], [1, 4, 2, 3]], situationSet: 2,
     baseline: [1, 1, 0, 1, 0, 0]
   };
 

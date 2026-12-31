@@ -2,7 +2,7 @@
 @font-face { font-family: Outfit; font-weight: 500 700; font-display: swap; src: url(../assets/fonts/outfit-latin.woff2) format("woff2"); }
 @font-face { font-family: Outfit; font-weight: 500 700; font-display: swap; src: url(../assets/fonts/outfit-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
 @font-face { font-family: Inter; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/inter-latin.woff2) format("woff2"); }
-:root { --ink: #14241d; --muted: #4d5f56; --text: #33473e; --green: #0f3b2e; --green-2: #1c5a45; --gold: #e0a526; --rule: #e6e1d3; --display: Outfit, Inter, sans-serif; }
+:root { --ink: #14241d; --muted: #4d5f56; --text: #33473e; --green: #0f3b2e; --green-2: #1c5a45; --gold: #e0a526; --rule: #e6e1d3; --display: Outfit, Inter, sans-serif; --lamp: #e8b547; --out: cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { background: #faf8f2; }
 .home { padding: 0; }
@@ -92,16 +92,70 @@ body { background: #faf8f2; }
 .go.edge { color: var(--green); border: 1.5px solid var(--green); }
 .go.edge:hover { background: #f1eddf; }
 
-/* Five steps and the film */
-#how .split { margin-top: 36px; }
-.five { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
-.five li { display: flex; gap: 16px; }
-.five li > span { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; font: 700 16px var(--display); display: grid; place-items: center; }
-.five li:first-child > span { background: var(--gold); color: var(--ink); }
-.five h3 { font-size: 19px; }
-.five p { color: var(--muted); margin-top: 4px; }
+/* The five steps, then the film */
+.steps-hint { text-align: center; margin-top: 20px; }
+.film { max-width: 860px; margin: 84px auto 0; text-align: center; }
+.home .film h2 { margin-bottom: 20px; }
 .film .tv-frame { aspect-ratio: 16 / 9; max-width: none; border-radius: 16px; margin: 0 0 16px; }
 .film .tv-play { place-items: center; padding: 0; }
+
+/* Five steps along a path that draws itself as the page scrolls. --go runs from 0 to 1; without script it is complete.
+   Each step opens a call-out: when the cursor moves over it, or with a click, a tap or the keyboard. */
+.path { --go: 1; position: relative; margin-top: 20px; height: 465px; container-type: inline-size; }
+.path .line { position: absolute; left: 0; top: 0; width: 100%; height: 160px; fill: none; stroke-linecap: round; }
+.path .line path { vector-effect: non-scaling-stroke; stroke: #d9c48f; stroke-width: 2.5; stroke-dasharray: 1 9; }
+.path .line.walked { clip-path: inset(0 calc(100% - var(--go) * 100%) 0 0); }
+.path .line.walked path { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.path .steps { margin-top: 0; gap: 0; position: static; }
+.path .steps::before { display: none; }
+.path .step { position: static; }
+.path .step:nth-child(even) h3 { padding-top: 52px; }
+.path .step h3 { margin: 0; }
+.step-btn { font: 700 1.15rem/1.2 var(--display); color: var(--ink); background: none; border: 0; padding: 0 6px; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.step-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.path .step-icon { transition: background .5s, transform .4s var(--out), box-shadow .3s; }
+.path .step.ahead .step-icon { background: #7d9488; transform: scale(.86); }
+.path .step.ahead .step-icon span { background: #7d9488; }
+.path .step-icon span { transition: background .5s; }
+.path .step.open .step-icon { background: var(--navy); transform: scale(1.08); box-shadow: 0 0 0 6px var(--lamp); }
+.path .step.open .step-icon span { background: var(--accent); }
+.path .step.open .step-icon svg { animation: nod .5s var(--out); }
+
+.callout { --x: calc((10 + 20 * var(--i)) * 1cqw); --l: clamp(0px, var(--x) - 360px, 100cqw - 720px); position: absolute; top: 226px; left: var(--l); width: 720px; min-height: 236px; display: none; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; text-align: left; background: #fff; border-radius: 20px; padding: 24px 26px; box-shadow: 0 14px 40px rgba(17, 55, 43, .16); }
+.callout::before { content: ""; position: absolute; top: -9px; left: calc(var(--x) - var(--l) - 11px); width: 22px; height: 22px; background: #fff; transform: rotate(45deg); border-radius: 4px; }
+.step.open .callout { display: grid; animation: pop .35s var(--out); }
+.home .callout p { margin: 0 0 12px; max-width: none; font-size: 1.05rem; color: var(--ink); }
+.home .callout p:last-child { margin: 0; }
+.callout a { font-weight: 600; }
+.sample { background: var(--navy-soft); border-radius: 14px; padding: 16px; font-size: .95rem; }
+.sample b { display: block; font: 700 1.05rem/1.25 var(--display); color: var(--navy); margin-bottom: 10px; }
+.sample small { display: block; margin-bottom: 4px; }
+.sample i { font-style: normal; display: block; background: #fff; border-radius: 10px; padding: 8px 12px; animation: pop .45s var(--out) backwards; animation-delay: calc(var(--n) * .12s + .1s); }
+.sample i + i { margin-top: 6px; }
+.sample i.right { background: var(--navy); color: #fff; }
+.sample .faces { display: flex; justify-content: space-between; align-items: center; }
+.sample .faces i { width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 50%; border: 2.5px solid #8fa79a; }
+.sample .faces i.right { background: var(--accent); border-color: var(--accent); }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes nod { 30% { transform: rotate(-12deg) scale(1.12); } 65% { transform: rotate(9deg) scale(1.08); } }
+.path .step h3 { font-size: 1.15rem; }
+@media (max-width: 800px) {
+  .path { text-align: left; height: auto; }
+  .path .line { display: none; }
+  .path .steps { display: block; }
+  .path .step, .path .step:last-child { position: relative; padding-bottom: 22px; }
+  .path .step:nth-child(even) h3 { padding: 0; }
+  .path .step:not(:last-child)::before, .path .step:not(:last-child)::after { content: ""; position: absolute; left: 30px; top: 32px; bottom: -32px; border-left: 3px dotted #d9c48f; }
+  .path .step:not(:last-child)::after { border-left: 4px solid var(--accent); transform: scaleY(0); transform-origin: top; transition: transform .7s var(--out); }
+  .path .step:has(+ .step:not(.ahead))::after { transform: none; }
+  .step-btn { display: flex; align-items: center; gap: 18px; padding: 0; text-align: left; font-size: 1.2rem; }
+  .step-btn::after { content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 0 auto; border: solid var(--navy); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .3s; }
+  .step.open .step-btn::after { transform: rotate(225deg); }
+  .path .step-icon { flex: none; width: 64px; height: 64px; margin: 0; z-index: 1; }
+  .path .step-icon svg { width: 28px; height: 28px; }
+  .callout { position: relative; top: 0; left: 0; width: auto; min-height: 0; margin: 14px 0 6px 58px; grid-template-columns: 1fr; gap: 14px; padding: 18px; z-index: 1; }
+  .callout::before { left: 24px; }
+}
 
 /* Career areas */
 .sand { background: #f1eddf; }
@@ -168,6 +222,8 @@ body { background: #faf8f2; }
   .topbar .wrap { gap: 10px; flex-wrap: nowrap; }
   .topbar.menu-open .wrap { flex-wrap: wrap; }
   .topbar .btn.primary { font-size: 14px; padding: 0 12px; white-space: nowrap; }
+  .steps-hint { text-align: left; margin-top: 0; }
+  .film { margin-top: 28px; }
   .areas { gap: 10px; margin-top: 24px; }
   .areas .domain-tile { min-height: 0; padding: 14px 16px; }
 }

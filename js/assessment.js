@@ -163,10 +163,11 @@ const ASK = {
       hints: [i < 8 ? "Tap the one most like you." : "Tap what you'd like most.", "Now the one that comes next."], tag: p => words[p] });
   },
   situations(i) {
-    const s = D.SITUATIONS[i], names = ["Best", "Second", "Third", "Last"];
-    let o = ranked(A.situations[i]) ? [0, 1, 2, 3].sort((a, b) => A.situations[i][a] - A.situations[i][b]) : [];
-    return order({ tall: true, small: "What would you do first?", ask: s.s, items: s.r, get: () => o,
-      set: v => { o = v; A.situations[i] = [0, 1, 2, 3].map(k => v.length === 4 ? v.indexOf(k) + 1 : null); },
+    const s = D.SITUATIONS[i], names = ["Best", "Second", "Third", "Last"], show = s.show || [0, 1, 2, 3];
+    // o holds places on the screen; the saved ranks stay in the order of s.r.
+    let o = ranked(A.situations[i]) ? [0, 1, 2, 3].sort((a, b) => A.situations[i][show[a]] - A.situations[i][show[b]]) : [];
+    return order({ tall: true, small: "What would you do first?", ask: s.s, items: show.map(k => s.r[k]), get: () => o,
+      set: v => { o = v; A.situations[i] = [0, 1, 2, 3].map(k => v.length === 4 ? v.indexOf(show.indexOf(k)) + 1 : null); },
       hints: ["Tap the best response.", "Now the next best.", "And the next best."], tag: p => names[p] });
   },
   baseline(i) {

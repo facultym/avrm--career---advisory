@@ -637,7 +637,7 @@
     { t: "Debate how a company should grow", f: "strategy" },
     { t: "Assemble furniture from instructions", f: "things" }
   ];
-  D.SITUATIONS[1] = { s: "Your manager needs a sales report by tomorrow morning, but you notice the data has gaps for two regions.", r: ["Tell your manager now, share what you have, and agree how to handle the gaps", "Fill the gaps with your best guesses and say nothing", "Miss the deadline until the data is perfect", "Send the report and mention the gaps only if asked"], ideal: [1, 4, 3, 2] };
+  D.SITUATIONS[1] = { s: "Your manager needs a sales report by tomorrow morning, but you notice the data has gaps for two regions.", r: ["Tell your manager now, share what you have, and agree how to handle the gaps", "Fill the gaps with your best guesses and say nothing", "Miss the deadline until the data is perfect", "Send the report and mention the gaps only if asked"], ideal: [1, 4, 3, 2], show: [3, 1, 2, 0] };
   D.BASELINE = [
     { skill: "fundamentals", q: "In a sales conversation, what should come first?", o: ["The price", "Understanding the customer's need", "The product demo", "The company history"], a: 1 },
     { skill: "mkt_stp", q: "'Positioning' in marketing means:", o: ["Where the product sits on the shelf", "The idea a brand wants to own in customers' minds", "The advertising budget", "The product's weight"], a: 1 },

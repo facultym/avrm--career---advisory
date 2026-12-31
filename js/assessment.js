@@ -42,7 +42,7 @@ const N = Q.length;
 const minutes = from => Math.max(1, Math.round(Q.slice(from).reduce((t, q) => t + SECS[q.type], 0) / 60));
 
 // ---------- answers and the draft kept in this browser ----------
-const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null), sets: SETS.map(() => []), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {} };
+const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null), sets: SETS.map(() => []), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {}, situationSet: 2 };
 const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
 let pos = 0, timer = null, locked = false, turn = 0;
 const isDemo = u.email === "priya.demo@provenpath.example";
@@ -52,7 +52,10 @@ const ranked = r => r.every(v => v != null) && new Set(r).size === 4;
 const answered = q => q.type === "sets" ? A.sets[q.i].length === 3 : q.type === "situations" ? ranked(A.situations[q.i]) : q.type === "goals" ? false : A[q.type][q.i] != null;
 const usable = !!(draft && ["pairs", "sets", "interests", "situations", "baseline", "aptitude"].every(k => draft.A[k] && draft.A[k].length === A[k].length));
 if (usable) {
-  Object.assign(A, draft.A); if (draft.late) late.splice(0, late.length, ...draft.late);
+  Object.assign(A, draft.A);
+  // Two situations changed in December 2026: ask those again if this draft holds answers to the old ones.
+  if (draft.A.situationSet !== 2) { A.situationSet = 2; for (const i of [2, 3]) A.situations[i] = [null, null, null, null]; }
+  if (draft.late) late.splice(0, late.length, ...draft.late);
   // Pick up at the first open question. Drafts from the first layout asked the sections in another order and have no pos.
   const open = Q.findIndex(q => !answered(q)), first = open < 0 ? N : open;
   pos = draft.pos == null ? first : Math.min(draft.pos, first);
@@ -160,10 +163,11 @@ const ASK = {
       hints: [i < 8 ? "Tap the one most like you." : "Tap what you'd like most.", "Now the one that comes next."], tag: p => words[p] });
   },
   situations(i) {
-    const s = D.SITUATIONS[i], names = ["Best", "Second", "Third", "Last"];
-    let o = ranked(A.situations[i]) ? [0, 1, 2, 3].sort((a, b) => A.situations[i][a] - A.situations[i][b]) : [];
-    return order({ tall: true, small: "What would you do first?", ask: s.s, items: s.r, get: () => o,
-      set: v => { o = v; A.situations[i] = [0, 1, 2, 3].map(k => v.length === 4 ? v.indexOf(k) + 1 : null); },
+    const s = D.SITUATIONS[i], names = ["Best", "Second", "Third", "Last"], show = s.show || [0, 1, 2, 3];
+    // o holds places on the screen; the saved ranks stay in the order of s.r.
+    let o = ranked(A.situations[i]) ? [0, 1, 2, 3].sort((a, b) => A.situations[i][show[a]] - A.situations[i][show[b]]) : [];
+    return order({ tall: true, small: "What would you do first?", ask: s.s, items: show.map(k => s.r[k]), get: () => o,
+      set: v => { o = v; A.situations[i] = [0, 1, 2, 3].map(k => v.length === 4 ? v.indexOf(show.indexOf(k)) + 1 : null); },
       hints: ["Tap the best response.", "Now the next best.", "And the next best."], tag: p => names[p] });
   },
   baseline(i) {

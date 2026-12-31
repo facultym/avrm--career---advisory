@@ -42,7 +42,7 @@ Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/ap
 
 ## One site, each device
 
-`js/app.js` marks the page with `data-device` (phone, tablet, computer) and `data-os` (ios, android, other); the "Devices" part at the end of `css/style.css` does the rest. A computer keeps the full layout. Touch screens get larger buttons and 16px fields. Tablets, and phones on their side, show text and picture side by side. Phones get a bar at the foot of the screen, in the iPhone or the Android manner, and career areas open in the same window with a way back to the student's place on the home page.
+`js/app.js` marks the page with `data-device` (phone, tablet, computer) and `data-os` (ios, android, other); the "Devices" part at the end of `css/style.css` does the rest. A computer keeps the full layout. Touch screens get larger buttons and 16px fields. Tablets, and phones on their side, show text and picture side by side. Phones get a bar at the foot of the screen, in the iPhone or the Android manner. On every device, links inside a page that lead to another page open in a new tab, and the menu, footer and bottom bar stay in the same one, as do the steps of one task such as signing in, paying or a lesson (`opensNewTab` in `js/app.js`).
 
 ## What is real and what is a stand-in in this build
 

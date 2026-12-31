@@ -15,6 +15,7 @@
     }
     const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
   })();
+  const storeIsShared = (() => { try { return store === window.localStorage; } catch (e) { return false; } })(); // seen by other tabs too
   const read = (k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => store.setItem(k, JSON.stringify(v));
   const allUsers = () => read(USERS_KEY, {});
@@ -328,16 +329,24 @@
   }
   setDevice();
   addEventListener("resize", setDevice); // a folding phone changes size when it opens
-  const onPhone = () => page.dataset.device === "phone";
 
-  // On a phone a career area opens in the same window, because Back can't return from a new one. The student's place on the home page
-  // is kept (how far down, and the answer to the quick question), and the career page offers the way back to it.
-  const SPOT = "pp.homeSpot";
-  const homeSpot = {
-    save(pick) { try { sessionStorage.setItem(SPOT, JSON.stringify({ y: scrollY, pick })); } catch (e) { /* private mode: Back still works */ } },
-    read() { try { return JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) { return null; } },
-    clear() { try { sessionStorage.removeItem(SPOT); } catch (e) { /* nothing kept */ } }
+  // ---------- links open in a new tab ----------
+  // A link inside a page that leads to another page opens in a new tab, on every device, and leaves the page being read as it is.
+  // The menu, the footer and the phone's bottom bar stay in the same tab. So do jumps within a page, and the steps of one task
+  // (signing in, paying, the fit report, a lesson and the way back from it).
+  const STEPS = ["login", "reset", "pricing", "tour", "fit-report", "lesson"], RETURNS = ["dashboard", "catalogue", "account", "assessment"];
+  const pageName = path => path.split("/").pop().replace(/\.html$/, "") || "index";
+  const leadsAway = a => a.origin === location.origin && !a.hasAttribute("download") && pageName(a.pathname) !== pageName(location.pathname);
+  const opensNewTab = a => {
+    if (!leadsAway(a) || !storeIsShared || a.closest("#topbar, #hud, #footer, #tabbar")) return false; // without localStorage a new tab would lose the sign-in
+    const to = pageName(a.pathname), from = pageName(location.pathname);
+    return !STEPS.includes(to) && !([...STEPS, "invoice"].includes(from) && RETURNS.includes(to));
   };
+  // Pages write many of their links as they go, so each link is prepared when it is reached: by mouse, keyboard or tap.
+  ["pointerover", "focusin", "click"].forEach(type => document.addEventListener(type, e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (a && !a.target && opensNewTab(a)) { a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-description", "Opens in a new tab"); }
+  }, true));
 
   // ---------- header / footer ----------
   const TAB_ICON = {
@@ -379,7 +388,7 @@
           <a href="account.html" class="avatar-chip" title="Your account">${esc(u.name.charAt(0).toUpperCase())}</a>
           <button class="btn small ghost" id="signout">Sign out</button>`
           : `<a class="btn small" href="login.html">Sign in</a><a class="btn small primary" href="assessment.html">Start assessment</a>`}</div>
-      </div>${document.body.dataset.domain && onPhone() && homeSpot.read() ? `<a class="back-home" href="index.html?back=1">Back to the home page</a>` : ""}`;
+      </div>`;
       $$("#signout, #signout-menu").forEach(b => b.onclick = e => { e.preventDefault(); PP.signOut(); });
       const mt = $("#menu-toggle");
       if (mt) {
@@ -426,19 +435,18 @@
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ""}</svg>`;
 
-  // The career areas as tiles: on the home page (each opens in a new tab, or on a phone in the same one) and at the foot of every career page, where `here` marks the area being read.
+  // The career areas as tiles: on the home page and at the foot of every career page, where `here` marks the area being read.
   const SOUNDS = {
     sales: "You like meeting people and winning them over", marketing: "You wonder why people buy what they buy",
     digital: "You notice what makes people stop and click", finance: "You want to know what the numbers really say",
     hr: "People come to you to talk things through", operations: "You like things to run smoothly and on time",
     analytics: "You look for the pattern behind a problem"
   };
-  const newTabFor = label => onPhone() ? "" : ` target="_blank" rel="noopener" aria-label="${esc(`${label} (opens in a new tab)`)}"`;
-  const areaTiles = ({ here = "", newTab = false } = {}) => D.DOMAINS.map(d => {
+  const areaTiles = ({ here = "" } = {}) => D.DOMAINS.map(d => {
     const inside = line => `<div class="tile-icon">${icon(d.id)}</div><div><b>${esc(d.title)}</b><small>${esc(line)}</small></div>`;
     if (d.id === here) return `<div class="domain-tile yours here" aria-current="page">${inside("You are here")}</div>`;
     const line = SOUNDS[d.id] || "Explore roles";
-    return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html"${newTab ? newTabFor(`${d.title}: ${line}`) : ""}>${inside(line)}</a>`;
+    return `<a class="domain-tile" data-area="${d.id}" href="career-${d.id}.html">${inside(line)}</a>`;
   }).join("") + `<a class="domain-tile unsure" href="assessment.html"><div><b>Not sure yet?</b><small>The assessment will help you see where you fit</small></div></a>`;
 
   // ---------- assessment scoring ----------
@@ -742,7 +750,7 @@
   }
 
   window.PP = {
-    D, $, $$, esc, icon, areaTiles, newTabFor, onPhone, homeSpot, params, today, fmtDate, fmtDateTime, uid, clamp,
+    D, $, $$, esc, icon, areaTiles, params, today, fmtDate, fmtDateTime, uid, clamp,
     read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,

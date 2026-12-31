@@ -15,10 +15,10 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 const CAREERS = ["sales", "marketing", "digital", "finance", "hr", "operations", "analytics"].map(d => `career-${d}.html`);
 // Public pages, and the elements their scripts fill in.
-const PAGES = { "index.html": ["track-list", "testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
+const PAGES = { "index.html": ["track-list", "testimonial-list"], "dr-mahadev.html": ["testimonial-list"], "about.html": ["testimonial-list", "faq-list"], "assessment.html": [], "courses.html": ["app"], "faq.html": ["faq"], "wellspring.html": ["app"], "about-wellspring.html": ["app"],
   ...Object.fromEntries(CAREERS.map(c => [c, ["app"]])), "privacy.html": [], "terms.html": [], "refund.html": [] };
 
-const ORG = SITE + "#organization", PERSON = SITE + "about.html#dr-avr-mahadev";
+const ORG = SITE + "#organization", PERSON = SITE + "dr-mahadev.html#dr-avr-mahadev";
 const organization = {
   "@type": "EducationalOrganization", "@id": ORG, name: "ProvenPath", alternateName: "ProvenPath by AVRM Career Advisory", url: SITE,
   logo: SITE + "assets/provenpath-logo.png", image: SITE + "assets/og-provenpath-career-courses.jpg",
@@ -30,7 +30,7 @@ const organization = {
 };
 const person = {
   "@type": "Person", "@id": PERSON, name: "Dr. AVR Mahadev", honorificPrefix: "Dr.", sameAs: ["https://www.linkedin.com/in/dr-mahadev"], jobTitle: "Founder Director", worksFor: { "@type": "Organization", name: "AVRM Career Advisory" },
-  image: SITE + "assets/dr-avr-mahadev.jpg", url: SITE + "about.html", knowsLanguage: ["en", "hi", "kn", "ta", "te"],
+  image: SITE + "assets/dr-avr-mahadev.jpg", url: SITE + "dr-mahadev.html", knowsLanguage: ["en", "hi", "kn", "ta", "te"],
   knowsAbout: ["Sales", "Marketing", "Career development", "MBA placements", "Psychometric career profiling"]
 };
 const url = p => SITE + (p === "index.html" ? "" : p);
@@ -41,6 +41,7 @@ function structuredData(file, info) {
   const graph = [page];
   if (file === "index.html") graph.push({ "@type": "WebSite", "@id": SITE + "#website", url: SITE, name: "ProvenPath", inLanguage: "en-IN", publisher: { "@id": ORG } }, organization, person);
   if (file === "about.html") { page["@type"] = "AboutPage"; graph.push(organization, person); }
+  if (file === "dr-mahadev.html") { page["@type"] = "ProfilePage"; page.mainEntity = { "@id": PERSON }; graph.push(organization, person); }
   if (file === "faq.html") page["@type"] = "FAQPage", page.mainEntity = info.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }));
   if (file === "courses.html") graph.push({ "@type": "ItemList", itemListElement: info.courses.map((c, i) => ({ "@type": "ListItem", position: i + 1,
     item: { "@type": "Course", url: `${url(file)}#${c.id}`, name: c.title, description: c.blurb, provider: { "@type": "Organization", name: "ProvenPath", url: SITE } } })) });
@@ -150,7 +151,7 @@ ProvenPath (provenpath.co.in) is for MBA students and early-career professionals
 
 ## Main pages
 
-${["about.html", "faq.html", "assessment.html", "courses.html", "wellspring.html", "about-wellspring.html"].map(f => `- [${results[f].title.split(" · ")[0]}](${url(f)}): ${results[f].description}`).join("\n")}
+${["dr-mahadev.html", "about.html", "faq.html", "assessment.html", "courses.html", "wellspring.html", "about-wellspring.html"].map(f => `- [${results[f].title.split(" · ")[0]}](${url(f)}): ${results[f].description}`).join("\n")}
 
 ## Career areas and roles
 

@@ -516,8 +516,12 @@ a.chip:hover { text-decoration: underline; }
 .philosophy li::before { content: "✓"; color: var(--gold-light); font-weight: 700; margin-right: 10px; }
 .philosophy blockquote { margin: 0; font-size: 1.05rem; color: var(--on-dark-muted); }
 .philosophy cite { display: block; font-style: normal; font-size: .9rem; margin-top: 4px; }
+.philosophy .pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+.philosophy .pair blockquote { background: rgba(255, 255, 255, .08); border: 0; border-radius: 16px; padding: 24px 26px; color: #fff; font-size: 1.2rem; line-height: 1.5; }
+.philosophy .pair cite { margin-top: 10px; color: var(--gold-light); }
 @media (max-width: 860px) {
-  .philosophy .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .philosophy .wrap, .philosophy .pair { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .philosophy .pair { gap: 14px; }
   .philosophy h2 { font-size: 1.9rem; }
 }
 
@@ -633,3 +637,5 @@ a.chip:hover { text-decoration: underline; }
 /* A statement in Dr. Mahadev's own words (About) */
 .own-words { max-width: 780px; margin: 22px 0; padding: 18px 22px; border: 0; border-radius: 14px; background: #fbf4df; color: #11372b; font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
 .own-words cite { display: block; margin-top: 8px; font-size: .9rem; font-weight: 500; font-style: normal; color: #4d5f56; }
+/* The menu has six links: keep them on one line on a small laptop or a tablet held sideways. */
+@media (min-width: 761px) and (max-width: 1199px) { .topbar .wrap { column-gap: 12px; } .topbar .nav { gap: 0; } .topbar .nav a { padding-inline: 7px; font-size: 14px; white-space: nowrap; } }

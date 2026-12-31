@@ -22,6 +22,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | Step | Page | What happens |
 |---|---|---|
 | 0 | `index.html` | Public home page: the offer with a quick question, Dr. Mahadev (experience, figures and the honest promise), the five steps, the career areas, The Wellspring, the students' videos, questions |
+| | `dr-mahadev.html` | Public page about Dr. Mahadev: beliefs beside students' words, career story, how the mentoring becomes ProvenPath, the students' videos (`css/mahadev.css`) |
 | 1 | `login.html` | Create an account as a learner or a course creator, or sign in |
 | 2 | `tour.html` | Six-slide welcome tour on the first visit |
 | 3 | `assessment.html` | Consent, then interests (18), aptitude (6 timed), how you work (40 paired situations) and other people (16 ranking sets, both in `js/personal.js`), work situations (5 ranked), what you know (6), goals |

@@ -40,6 +40,11 @@ jobs:
           case "$KEY_ID" in rzp_live_*) set -- "$@" "RAZORPAY_KEY_ID=$KEY_ID" ;; *) set -- "$@" "RAZORPAY_KEY_ID=$DEFAULT_KEY_ID" ;; esac
           [ -n "$PLAN_MONTHLY" ] && set -- "$@" "RAZORPAY_PLAN_MONTHLY=$PLAN_MONTHLY"
           [ -n "$PLAN_ANNUAL" ] && set -- "$@" "RAZORPAY_PLAN_ANNUAL=$PLAN_ANNUAL"
+          # Lets the nightly workflow (students-email.yml) prove itself to the students-email function. Worked out
+          # from the access token there and here, so there is no extra secret to keep.
+          MAIL_KEY=$(printf 'students-email' | openssl dgst -sha256 -hmac "$SUPABASE_ACCESS_TOKEN" -r | cut -d' ' -f1)
+          echo "::add-mask::$MAIL_KEY"
+          set -- "$@" "STUDENTS_EMAIL_KEY=$MAIL_KEY"
           supabase secrets set --remote="$PROJECT_REF" --yes "$@" > /dev/null
       - name: Deploy every function
         run: supabase functions deploy --remote="$PROJECT_REF" --use-api --no-verify-jwt --yes

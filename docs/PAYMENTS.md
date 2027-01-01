@@ -124,3 +124,13 @@ Not covered yet: credit notes for refunds, students outside India, and e-invoici
 Learners can read their own subscription rows but cannot change them. Only these functions can write them.
 
 The home page has a "What it costs" section that stays hidden until `payments.enabled` is true. Set `payments.homePrices` to true in `js/config.js` to show it earlier. It reads its prices from the plans there.
+
+## The nightly students email
+
+`.github/workflows/students-email.yml` runs every night at about 11 pm India time (GitHub can be up to an hour or so late). It calls the `students-email` function, which emails the full students list as an Excel file to handhold@provenpath.co.in. The address is fixed in the function, so a caller can't change it.
+
+- It needs the Supabase secret `RESEND_API_KEY`. `INVOICE_FROM` is used as the sender if it is set.
+- To send one now: GitHub → Actions → Email the students list → Run workflow.
+- If `SUPABASE_ACCESS_TOKEN` is replaced, run the workflow "Deploy Supabase functions" once, so that both sides use the new key.
+- GitHub switches a schedule off after 60 days without any change to the repository. Switch it on again on the same Actions page.
+- This repository is public, so the workflow's log never shows names or how many students there are.

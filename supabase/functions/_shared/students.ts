@@ -45,7 +45,7 @@ export async function readStudents(db: SupabaseClient): Promise<any[]> {
   return users.map((u) => {
     const p = profileOf.get(u.id) || {}, d = p.profile || {}, m = u.user_metadata || {}, plan = planOf.get(u.id);
     return {
-      name: text(p.name) || text(m.name), email: u.email || "", phone: text(d.phone, 20) || text(m.phone, 20),
+      id: u.id, name: text(p.name) || text(m.name), email: u.email || "", phone: text(d.phone, 20) || text(m.phone, 20),
       registeredAt: u.created_at, lastSignIn: u.last_sign_in_at || null,
       role: team.has(u.id) ? "admin" : (text(p.role) || text(m.role)) === "creator" ? "creator" : "learner",
       degree: text(d.degree), institute: text(d.institute), gradYear: text(d.gradYear, 20), city: text(d.city), experience: text(d.experience, 2000),

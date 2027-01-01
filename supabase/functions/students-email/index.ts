@@ -3,12 +3,37 @@
 // The address is fixed here, so no caller can send students' details anywhere else.
 import { admin, env, json, safeEqual } from "../_shared/common.ts";
 import { readStudents } from "../_shared/students.ts";
+import { type Count, type Growth, grow, readNote, saveNote, weekStart } from "../_shared/growth.ts";
 import { type Cell, xlsx } from "../_shared/xlsx.ts";
 
 const TO = "handhold@provenpath.co.in";
 const TYPE: Record<string, string> = { learner: "Student", creator: "Course creator", admin: "ProvenPath team" };
 const india = (d: Date | string) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // 2026-12-31
 const day = (d: string | null): Cell => (d ? { day: india(d) } : "");
+
+// The email itself: the dashboard first, then a line about the file. Numbers only, so no student's text is ever in it.
+function message(shown: string, g: Growth, watched: boolean, date: string) {
+  const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : "0");
+  const parts = (c: Count) => `${c.joined} joined, ${c.left} left`;
+  const boxes: [string, string, string][] = [
+    ["Day", signed(g.day.net), parts(g.day)], ["Week so far", signed(g.week.net), parts(g.week)],
+    ["Month so far", signed(g.month.net), parts(g.month)], ["Total", String(g.total), "students registered"],
+  ];
+  const since = new Date(g.since).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+  const note = !watched ? "Deleted accounts could not be counted this time, so these figures show new students only."
+    : g.since > date.slice(0, 8) + "01" || g.since > weekStart(date) ? `Deleted accounts are counted from ${since}. Any deleted before that are not in these figures.` : "";
+  const about = "Everyone registered on ProvenPath is in the attached Excel file. It holds personal details, so please keep it private.", link = "https://provenpath.co.in/students.html";
+  const box = ([name, big, small]: string[], last: boolean) => `<td width="25%" valign="top" style="padding:14px 6px;text-align:center;border:1px solid #dfe5e1;background:${last ? "#11372b" : "#ffffff"};color:${last ? "#ffffff" : "#11372b"}">
+<div style="font-size:12px">${name}</div><div style="font-size:26px;font-weight:bold;line-height:1.4">${big}</div><div style="font-size:11px;color:${last ? "#dfe5e1" : "#5b6b64"}">${small}</div></td>`;
+  return {
+    text: `${shown}\n\n${boxes.map(([a, b, c]) => `${a}: ${b} (${c})`).join("\n")}\n\nThe week starts on Monday.${note ? " " + note : ""}\n\n${about}\nYou can also see the list at ${link}`,
+    html: `<div style="font-family:Arial,sans-serif;color:#1c2b25;max-width:600px">
+<p style="font-size:18px;font-weight:bold;color:#11372b;margin:0 0 10px">ProvenPath students, ${shown}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed"><tr>${boxes.map((b, i) => box(b, i === 3)).join("")}</tr></table>
+<p style="font-size:12px;color:#5b6b64">The week starts on Monday.${note ? " " + note : ""}</p>
+<p style="font-size:14px">${about}</p><p style="font-size:14px"><a href="${link}" style="color:#11372b">See the list on the website</a></p></div>`,
+  };
+}
 
 Deno.serve(async (req) => {
   try {
@@ -18,7 +43,23 @@ Deno.serve(async (req) => {
     const from = Deno.env.get("INVOICE_FROM") || "ProvenPath <no-reply@provenpath.co.in>";
     const { paths = {}, plans = {} } = await req.json().catch(() => ({}));
 
-    const students = await readStudents(admin());
+    // The run starts just after midnight and reports on the day that has ended, so the day is the one it was six hours ago.
+    const date = india(new Date(Date.now() - 6 * 36e5));
+    const shown = new Date(date).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+    const db = admin(), everyone = await readStudents(db);
+    const students = everyone.filter((s) => india(s.registeredAt) <= date);
+
+    const ids = Object.fromEntries(everyone.filter((s) => s.role === "learner").map((s) => [s.id, india(s.registeredAt)]));
+    const all = new Set<string>(everyone.map((s) => s.id));
+    let growth: Growth, watched = true;
+    try {
+      const r = grow(await readNote(db), ids, all, date);
+      await saveNote(db, r.note);
+      growth = r.growth;
+    } catch (e) { // the list still goes out
+      console.error("deleted accounts could not be counted", e);
+      watched = false; growth = grow(null, ids, all, date).growth;
+    }
     // Same columns as the download on students.html.
     const rows: Cell[][] = [
       ["Name", "Mobile", "Email", "Registered on", "Last signed in", "Type", "Degree", "Institute", "Graduation year", "City", "Experience", "Assessment done on", "Target job", "Lessons done", "Certificates", "Paid plan", "Plan valid until"],
@@ -28,17 +69,12 @@ Deno.serve(async (req) => {
     let binary = "";
     for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
 
-    // The run can start after midnight, so the date is the one it was six hours ago.
-    const date = india(new Date(Date.now() - 6 * 36e5));
-    const shown = new Date(date).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
-    const learners = students.filter((s) => s.role === "learner");
-    const fresh = learners.filter((s) => Date.parse(s.registeredAt) > Date.now() - 864e5).length;
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from, to: [TO], subject: `ProvenPath students, ${shown}`,
-        text: `The list of everyone registered on ProvenPath is attached as an Excel file.\n\nStudents registered: ${learners.length}\nNew in the last 24 hours: ${fresh}\n\nThe file holds personal details, so please keep it private.\nYou can also see the list at https://provenpath.co.in/students.html`,
+        ...message(shown, growth, watched, date),
         attachments: [{ filename: `provenpath-students-${date}.xlsx`, content: btoa(binary) }],
       }),
     });

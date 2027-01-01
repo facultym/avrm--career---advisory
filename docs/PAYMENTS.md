@@ -127,10 +127,16 @@ The home page has a "What it costs" section that stays hidden until `payments.en
 
 ## The nightly students email
 
-`.github/workflows/students-email.yml` runs every night at about 11 pm India time (GitHub can be up to an hour or so late). It calls the `students-email` function, which emails the full students list as an Excel file to handhold@provenpath.co.in. The address is fixed in the function, so a caller can't change it.
+`.github/workflows/students-email.yml` runs every night just after midnight India time (GitHub can be up to an hour or so late) and reports on the day that has just ended. It calls the `students-email` function, which emails the full students list as an Excel file to handhold@provenpath.co.in. The address is fixed in the function, so a caller can't change it.
+
+The top of the email shows net additions (students who joined, minus accounts deleted) for the day, the week from Monday and the month, and the total. Supabase keeps no record of a deleted account, so each run compares the accounts with a note from the run before, kept in the private storage bucket `private-reports` (ids and dates only). Accounts deleted before the first run can't be counted.
 
 - It needs the Supabase secret `RESEND_API_KEY`. `INVOICE_FROM` is used as the sender if it is set.
 - To send one now: GitHub → Actions → Email the students list → Run workflow.
 - If `SUPABASE_ACCESS_TOKEN` is replaced, run the workflow "Deploy Supabase functions" once, so that both sides use the new key.
 - GitHub switches a schedule off after 60 days without any change to the repository. Switch it on again on the same Actions page.
 - This repository is public, so the workflow's log never shows names or how many students there are.
+
+## The thank-you email
+
+When a student registers, the next page they open asks the `welcome-email` function to thank them. It writes only to the signed-in student's own address, once (it notes `welcomed_at` on the account), and only for accounts made in the last seven days. It is sent from handhold@provenpath.co.in through the same `RESEND_API_KEY`. The wording is in `supabase/functions/welcome-email/index.ts`.

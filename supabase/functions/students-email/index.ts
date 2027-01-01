@@ -1,7 +1,7 @@
 // POST { paths: { id: title }, plans: { id: name } } → { sent: true }
 // Called every night by .github/workflows/students-email.yml: emails the students list as an Excel file.
 // The address is fixed here, so no caller can send students' details anywhere else.
-import { admin, env, json, safeEqual } from "../_shared/common.ts";
+import { admin, env, json, safeEqual, resendKey } from "../_shared/common.ts";
 import { readStudents } from "../_shared/students.ts";
 import { type Count, type Growth, grow, readNote, saveNote, weekStart } from "../_shared/growth.ts";
 import { type Cell, xlsx } from "../_shared/xlsx.ts";
@@ -38,7 +38,7 @@ function message(shown: string, g: Growth, watched: boolean, date: string) {
 Deno.serve(async (req) => {
   try {
     if (req.method !== "POST" || !safeEqual(req.headers.get("x-students-email-key") || "", env("STUDENTS_EMAIL_KEY"))) return json(req, { error: "Not allowed." }, 401);
-    const key = Deno.env.get("RESEND_API_KEY");
+    const key = resendKey();
     if (!key) { // says whether the key was saved under another name; never shows a name that could itself be a key, nor any value
       const all = Object.entries(Deno.env.toObject());
       const near = all.filter(([n]) => /resend/i.test(n) && /^[\w .-]{1,30}$/.test(n) && !/^re_/.test(n)).map(([n]) => n);

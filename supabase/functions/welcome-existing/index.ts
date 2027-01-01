@@ -1,7 +1,7 @@
 // POST {} → { done: true, more: boolean }
 // Thanks the students who registered before the thank-you email existed, each of them once.
 // Started by hand from .github/workflows/thank-existing-students.yml.
-import { admin, env, json, safeEqual } from "../_shared/common.ts";
+import { admin, env, json, safeEqual, resendKey } from "../_shared/common.ts";
 import { thank } from "../_shared/welcome.ts";
 
 const LIMIT = 80; // a run; Resend's smallest plan allows 100 emails a day
@@ -9,7 +9,7 @@ const LIMIT = 80; // a run; Resend's smallest plan allows 100 emails a day
 Deno.serve(async (req) => {
   try {
     if (req.method !== "POST" || !safeEqual(req.headers.get("x-students-email-key") || "", env("STUDENTS_EMAIL_KEY"))) return json(req, { error: "Not allowed." }, 401);
-    const key = Deno.env.get("RESEND_API_KEY");
+    const key = resendKey();
     if (!key) return json(req, { error: "RESEND_API_KEY is not set in Supabase." }, 503);
     const db = admin();
     const { data: admins, error: adminError } = await db.from("admins").select("user_id");

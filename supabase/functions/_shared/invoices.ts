@@ -1,6 +1,6 @@
 // Records payments and turns each one into a numbered GST invoice, emailed to the student.
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { toIso } from "./common.ts";
+import { toIso, resendKey } from "./common.ts";
 
 type Entity = Record<string, any>;
 
@@ -42,7 +42,7 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.ch
 
 // Sends through Resend when RESEND_API_KEY and INVOICE_FROM are set. Without them students still find invoices on their account page.
 async function emailInvoice(db: SupabaseClient, inv: Entity, resend: boolean): Promise<boolean> {
-  const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("INVOICE_FROM");
+  const key = resendKey(), from = Deno.env.get("INVOICE_FROM");
   if (!key || !from || !inv.buyer.email) return false;
   // Checkout and the webhook can arrive together: whoever claims the invoice sends the email.
   let claim = db.from("invoices").update({ emailed_at: new Date().toISOString() }).eq("id", inv.id);

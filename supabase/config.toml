@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.students-list]
 verify_jwt = false
+
+[functions.students-email]
+verify_jwt = false

@@ -1,0 +1,37 @@
+# Every night, emails the students list (Excel) to handhold@provenpath.co.in. See docs/PAYMENTS.md, "The nightly students email".
+# This log is public: never print the list, names or numbers here.
+name: Email the students list
+
+on:
+  schedule:
+    - cron: "37 17 * * *" # 11:07 pm in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send
+        run: |
+          KEY=$(printf 'students-email' | openssl dgst -sha256 -hmac "$SUPABASE_ACCESS_TOKEN" -r | cut -d' ' -f1)
+          echo "::add-mask::$KEY"
+          # The job titles and plan names live in the site's own files.
+          node -e '
+            global.window = global;
+            const fs = require("fs");
+            for (const f of ["data", "domains", "config"]) (0, eval)(fs.readFileSync(`js/${f}.js`, "utf8"));
+            const map = (list, name) => Object.fromEntries(list.map(x => [x.id, x[name]]));
+            fs.writeFileSync("names.json", JSON.stringify({ paths: map(PP_DATA.PATHS, "title"), plans: map(PP_CONFIG.payments.plans, "name") }));'
+          CODE=$(curl -sS -m 120 -o answer.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/students-email" \
+            -H "x-students-email-key: $KEY" -H "Content-Type: application/json" --data-binary @names.json)
+          echo "Answer: $CODE"; cat answer.json
+          [ "$CODE" = 200 ]

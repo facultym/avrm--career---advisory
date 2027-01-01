@@ -52,6 +52,10 @@
     PP.saveUser = u => { localSave(u); PP.write(UNSENT, { email: u.email, id: Math.random() }); clearTimeout(pushTimer); pushTimer = setTimeout(() => pushNow(u).catch(console.error), 400); };
     const waiting = PP.currentUser();
     if (waiting && isUnsent(waiting.email)) pushNow(waiting).catch(console.error);
+    // The thank-you email goes out from the page after sign-up, because moving to that page would cut the request short.
+    // The server sends it once only, and the note is cleared when it answers.
+    const WELCOME = "pp.welcome";
+    if (waiting && PP.read(WELCOME, null) === waiting.email) callFn("welcome-email").then(() => PP.write(WELCOME, null)).catch(console.error);
     PP.signUp = async data => {
       const client = await sb();
       const email = data.email.trim().toLowerCase();
@@ -62,6 +66,7 @@
       let u = await localSignUp(data);
       if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash, profile: { ...old.profile, phone: data.phone || (old.profile || {}).phone || "" } }; localSave(u); }
       if (!res.session) { PP.setSession(null); throw new Error("Almost there: we've emailed you a link to confirm your address. Click it, then sign in."); }
+      if (u.role === "learner") PP.write(WELCOME, email);
       await pushNow(u); return u;
     };
     PP.signIn = async (email, password) => {

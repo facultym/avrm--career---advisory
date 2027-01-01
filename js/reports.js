@@ -148,19 +148,20 @@
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, count, true); e.setUint16(10, count, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
     return new Blob([...parts, ...dir, e], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   }
-  // sheets: { name: rows }. The first row is the heading. Numbers are rupees.
+  // sheets: { name: rows }. The first row is the heading. Numbers are rupees; { count } is a whole number and { day: "2026-12-31" } a date.
   function xlsx(sheets) {
     const x = s => PP.esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")), names = Object.keys(sheets), ns = "http://schemas.openxmlformats.org/", head = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`;
     const colName = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
-    const cell = (v, r, c) => v == null || v === "" ? "" : typeof v === "number" ? `<c r="${colName(c)}${r + 1}" s="${r ? 1 : 2}"><v>${v}</v></c>` : `<c r="${colName(c)}${r + 1}" t="inlineStr"${r ? "" : ` s="2"`}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    const shown = v => v && typeof v === "object" ? v.day || v.count : v ?? "";
+    const cell = (v, r, c) => v == null || v === "" ? "" : typeof v === "object" ? `<c r="${colName(c)}${r + 1}" s="${v.day ? 4 : 3}"><v>${v.day ? Date.parse(v.day) / 864e5 + 25569 : v.count}</v></c>` : typeof v === "number" ? `<c r="${colName(c)}${r + 1}" s="${r ? 1 : 2}"><v>${v}</v></c>` : `<c r="${colName(c)}${r + 1}" t="inlineStr"${r ? "" : ` s="2"`}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
     const files = {
       "[Content_Types].xml": `${head}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((n, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`,
       "_rels/.rels": `${head}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
       "xl/workbook.xml": `${head}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${x(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
       "xl/_rels/workbook.xml.rels": `${head}<Relationships xmlns="${ns}package/2006/relationships">${names.map((n, i) => `<Relationship Id="rId${i + 1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rIdS" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-      "xl/styles.xml": `${head}<styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+      "xl/styles.xml": `${head}<styleSheet xmlns="${ns}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\-mmm\-yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="1" applyNumberFormat="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
     };
-    names.forEach((n, i) => { const rows = sheets[n]; files[`xl/worksheets/sheet${i + 1}.xml`] = `${head}<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols>${rows[0].map((_, c) => `<col min="${c + 1}" max="${c + 1}" width="${Math.min(45, Math.max(11, ...rows.map(r => String(r[c] ?? "").length)) + 3)}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, k) => `<row r="${k + 1}">${r.map((v, c) => cell(v, k, c)).join("")}</row>`).join("")}</sheetData></worksheet>`; });
+    names.forEach((n, i) => { const rows = sheets[n]; files[`xl/worksheets/sheet${i + 1}.xml`] = `${head}<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols>${rows[0].map((_, c) => `<col min="${c + 1}" max="${c + 1}" width="${Math.min(45, Math.max(11, ...rows.map(r => String(shown(r[c])).length)) + 3)}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, k) => `<row r="${k + 1}">${r.map((v, c) => cell(v, k, c)).join("")}</row>`).join("")}</sheetData></worksheet>`; });
     return zip(files);
   }
   // R: from compute. key: "2026-12" for one month, or null for the whole year.
@@ -194,5 +195,5 @@
       bank: [bank("2026-10-08", "Customer payment", "SAMPLE-1", 4720000, 0), bank("2026-09-16", "Bill payment", "BILL-1", 0, 590000), bank("2026-10-18", "GST payment", "GST 2026-09", 0, 630000), bank("2026-10-21", "Bill payment", "BILL-2", 0, 200000)] };
   }
 
-  PP.reports = { LINES, compute, readWorkbook, accountantFile, sample, yearOf, monthsOf };
+  PP.reports = { xlsx, LINES, compute, readWorkbook, accountantFile, sample, yearOf, monthsOf };
 })();

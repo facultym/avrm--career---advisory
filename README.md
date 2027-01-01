@@ -36,6 +36,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | — | `wellspring.html` | The Wellspring (study service): ask about a term, topic or job, or open a study guide for any role, with outside material to read, watch and hear. See [docs/WELLSPRING.md](docs/WELLSPRING.md) |
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
 | — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
+| — | `students.html` | Only for people in the `admins` table: everyone with an account, with contact details, progress and plan, and an Excel download. Read through the `students-list` function; assessment answers are not sent |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
 
 Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).

@@ -90,7 +90,7 @@ main { padding: 28px 0 60px; }
 
 /* Forms */
 label { display: block; font-weight: 600; font-size: .9rem; margin: 12px 0 4px; }
-input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], input[type=date], select, textarea {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff;
 }
 textarea { min-height: 90px; resize: vertical; }
@@ -574,7 +574,7 @@ a.chip:hover { text-decoration: underline; }
   .avatar-chip { width: 40px; height: 40px; }
   .controls button { min-height: 40px; min-width: 40px; }
   .filter-chips .chip, .area-chip { min-height: 40px; }
-  input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], input:not([type]), select, textarea { font-size: 16px !important; }
+  input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], input[type=date], input[type=search], input:not([type]), select, textarea { font-size: 16px !important; }
 }
 /* A finger leaves the hover style behind after a tap. */
 @media (hover: none) { .course-box:hover { transform: none; box-shadow: none; border-color: var(--line); } }

@@ -55,12 +55,12 @@
     PP.signUp = async data => {
       const client = await sb();
       const email = data.email.trim().toLowerCase();
-      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
+      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role, phone: data.phone }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
       if (error) throw new Error(error.message);
       // An account from before online accounts, kept only in this browser: carry its progress into the online one.
       const all = PP.allUsers(), old = all[email]; delete all[email]; PP.write("pp.users", all);
       let u = await localSignUp(data);
-      if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash }; localSave(u); }
+      if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash, profile: { ...old.profile, phone: data.phone || (old.profile || {}).phone || "" } }; localSave(u); }
       if (!res.session) { PP.setSession(null); throw new Error("Almost there: we've emailed you a link to confirm your address. Click it, then sign in."); }
       await pushNow(u); return u;
     };
@@ -77,7 +77,7 @@
       const all = PP.allUsers();
       let u = prof && prof.state && prof.state.email && !(isUnsent(email) && all[email]) ? prof.state : all[email];
       if (!u) { // first sign-in after confirming the email on another device
-        await localSignUp({ email, password, name: (res.user.user_metadata || {}).name || email.split("@")[0], role: (res.user.user_metadata || {}).role || "learner" });
+        await localSignUp({ email, password, name: (res.user.user_metadata || {}).name || email.split("@")[0], role: (res.user.user_metadata || {}).role || "learner", phone: (res.user.user_metadata || {}).phone });
         u = PP.allUsers()[email];
       }
       u.passHash = (all[email] || {}).passHash || u.passHash || "";

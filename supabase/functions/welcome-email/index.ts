@@ -1,6 +1,6 @@
 // POST {} → { sent: true | false }
 // Thanks a student for registering: one email, to the signed-in student's own address. Called by js/cloud.js after sign-up.
-import { admin, caller, cors, json } from "../_shared/common.ts";
+import { admin, caller, cors, json, resendKey } from "../_shared/common.ts";
 import { thank } from "../_shared/welcome.ts";
 
 Deno.serve(async (req) => {
@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
   try {
     const user = await caller(req);
     if (!user) return json(req, { error: "Please sign in first." }, 401);
-    const key = Deno.env.get("RESEND_API_KEY");
+    const key = resendKey();
     if (!key) return json(req, { error: "Emails are not set up yet." }, 503);
     const old = Date.parse(user.created_at) < Date.now() - 7 * 864e5;
     if (!user.email || old || user.app_metadata?.welcomed_at) return json(req, { sent: false });

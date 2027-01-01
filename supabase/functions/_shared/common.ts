@@ -7,6 +7,10 @@ export const env = (k: string): string => {
   return v;
 };
 
+// The Resend key. Supabase's secret names are case-sensitive, and it was saved there as "Resend_api_key", so the case is ignored here.
+export const resendKey = (): string =>
+  (Object.entries(Deno.env.toObject()).find(([n, v]) => n.toUpperCase() === "RESEND_API_KEY" && v.trim())?.[1] || "").trim().replace(/^["']|["']$/g, "");
+
 // Only the site itself may call these functions from a browser.
 const allowedOrigins = () => (Deno.env.get("SITE_ORIGINS") || "https://provenpath.co.in,https://www.provenpath.co.in").split(",").map(s => s.trim());
 export function cors(req: Request): Record<string, string> {

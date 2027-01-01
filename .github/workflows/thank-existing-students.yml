@@ -1,0 +1,26 @@
+# Started by hand: thanks the students who registered before the thank-you email existed, each of them once.
+# See docs/PAYMENTS.md, "The thank-you email". This log is public: never print names or numbers here.
+name: Thank students already registered
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency: thank-existing-students
+
+jobs:
+  send:
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Send
+        run: |
+          KEY=$(printf 'students-email' | openssl dgst -sha256 -hmac "$SUPABASE_ACCESS_TOKEN" -r | cut -d' ' -f1)
+          echo "::add-mask::$KEY"
+          CODE=$(curl -sS -m 200 -o answer.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/welcome-existing" -H "x-students-email-key: $KEY" -d '{}')
+          echo "Answer: $CODE"; cat answer.json
+          [ "$CODE" = 200 ]

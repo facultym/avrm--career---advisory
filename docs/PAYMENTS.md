@@ -139,4 +139,6 @@ The top of the email shows net additions (students who joined, minus accounts de
 
 ## The thank-you email
 
-When a student registers, the next page they open asks the `welcome-email` function to thank them. It writes only to the signed-in student's own address, once (it notes `welcomed_at` on the account), and only for accounts made in the last seven days. It is sent from handhold@provenpath.co.in through the same `RESEND_API_KEY`. The wording is in `supabase/functions/welcome-email/index.ts`.
+When a student registers, the next page they open asks the `welcome-email` function to thank them. It writes only to the signed-in student's own address, once (it notes `welcomed_at` on the account), and only for accounts made in the last seven days. It is sent from handhold@provenpath.co.in through the same `RESEND_API_KEY`. The wording is in `supabase/functions/_shared/welcome.ts`.
+
+To thank students who registered before this existed, run GitHub → Actions → Thank students already registered. It skips anyone already thanked, the team and course creators, and sends at most 80 at a time, because Resend's smallest plan allows 100 emails a day. If its answer says `"more": true`, run it again the next day.

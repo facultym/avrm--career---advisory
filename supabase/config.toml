@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.invoice-admin]
 verify_jwt = false
+
+[functions.students-list]
+verify_jwt = false

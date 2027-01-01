@@ -226,14 +226,20 @@
   const CORE = trackLessons("selling");
 
   // ---------- account ----------
-  function newUser({ name, email, role, passHash, degree, institute, gradYear, city, experience }) {
+  function newUser({ name, email, role, passHash, phone, degree, institute, gradYear, city, experience }) {
     return {
       email, name, role, passHash, createdAt: new Date().toISOString(),
-      profile: { degree: degree || "", institute: institute || "", gradYear: gradYear || "", city: city || "", experience: experience || "" },
+      profile: { phone: phone || "", degree: degree || "", institute: institute || "", gradYear: gradYear || "", city: city || "", experience: experience || "" },
       tourSeen: false, consent: null, assessment: null, fit: null, chosenPath: null, matchedJob: null,
       skills: {}, plan: [], perWeek: 4, done: {}, changes: [], doubts: [], certificates: [],
       resumeEdits: {}, applications: {}, tailored: {}
     };
+  }
+  // A mobile number as it is stored: "+" and digits only. Ten digits are taken as Indian. Null if it can't be a mobile number.
+  function cleanPhone(s) {
+    const t = String(s).replace(/[\s().-]/g, "");
+    const india = t.match(/^(?:\+?91|0)?([6-9]\d{9})$/);
+    return india ? "+91" + india[1] : /^\+(?!91|0)\d{8,15}$/.test(t) ? t : null;
   }
   async function signUp(data) {
     const email = data.email.trim().toLowerCase();
@@ -760,6 +766,6 @@
     read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
-    createDemo, DEMO_ANSWERS
+    createDemo, DEMO_ANSWERS, cleanPhone
   };
 })();

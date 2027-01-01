@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612310900">
+  <link rel="stylesheet" href="css/style.css?v=202701010930">
 </head>
 <body>
   <header id="topbar"></header>
@@ -16,8 +16,8 @@
   <script src="js/data.js?v=202612311130"></script>
   <script src="js/domains.js?v=202612311130"></script>
   <script src="js/config.js?v=202612292230"></script>
-  <script src="js/app.js?v=202612311130"></script>
-  <script src="js/cloud.js?v=202612300600"></script>
+  <script src="js/app.js?v=202701010930"></script>
+  <script src="js/cloud.js?v=202701010930"></script>
   <script src="js/invoice.js?v=202612261700"></script>
   <script>
   const u = PP.guard();
@@ -29,11 +29,12 @@
       <form class="card" id="profile"><h3>Profile</h3>
         <label>Name</label><input type="text" id="p-name" value="${esc(u.name)}">
         <label>Email</label><input type="email" value="${esc(u.email)}" disabled>
+        <label for="p-phone">Mobile number</label><input type="tel" id="p-phone" autocomplete="tel" value="${esc(u.profile.phone || "")}">
         ${u.role === "learner" ? `<div class="grid two"><div><label>Degree</label><input type="text" id="p-degree" value="${esc(u.profile.degree)}"></div><div><label>Graduation year</label><input type="text" id="p-year" value="${esc(u.profile.gradYear)}"></div></div>
         <label>Institute</label><input type="text" id="p-inst" value="${esc(u.profile.institute)}">
         <label>City you want to work in</label><input type="text" id="p-city" value="${esc(u.profile.city)}">
         <label>Experience</label><textarea id="p-exp">${esc(u.profile.experience)}</textarea>` : ""}
-        <button class="btn primary" style="margin-top:14px">Save</button> <span id="saved" class="muted"></span></form>
+        <button class="btn primary" style="margin-top:14px">Save</button> <span id="saved" class="muted" role="status"></span></form>
       ${u.role === "learner" ? `<div class="card"><h3>Your journey</h3>
         <p>Assessment: ${u.assessment ? "done " + PP.fmtDate(u.assessment.at) : "not yet"} · Path: ${u.chosenPath ? esc(PP.D.PATHS.find(p => p.id === u.chosenPath).title) : "not chosen"}</p>
         <div class="row"><a class="btn" href="fit-report.html">View fit report</a><button class="btn" id="retake">Retake the assessment</button><button class="btn ghost" id="tour">Replay the welcome tour</button></div></div>` : ""}
@@ -42,7 +43,9 @@
         <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div>
         <textarea id="exportOut" class="hidden" readonly style="margin-top:10px;min-height:160px;font-family:monospace;font-size:.8rem"></textarea></div>`;
     PP.$("#profile").onsubmit = e => {
-      e.preventDefault(); const x = PP.currentUser(); x.name = PP.$("#p-name").value.trim() || x.name;
+      e.preventDefault(); const typed = PP.$("#p-phone").value.trim(), phone = typed ? PP.cleanPhone(typed) : "";
+      if (phone === null) { PP.$("#saved").textContent = "Not saved. Please check your mobile number. Outside India, start with + and your country code."; PP.$("#p-phone").focus(); return; }
+      const x = PP.currentUser(); x.profile.phone = phone; x.name = PP.$("#p-name").value.trim() || x.name;
       if (x.role === "learner") Object.assign(x.profile, { degree: PP.$("#p-degree").value.trim(), gradYear: PP.$("#p-year").value.trim(), institute: PP.$("#p-inst").value.trim(), city: PP.$("#p-city").value.trim(), experience: PP.$("#p-exp").value.trim() });
       PP.saveUser(x); PP.$("#saved").textContent = "Saved.";
     };
@@ -102,7 +105,7 @@
     };
     loadInvoices();
     if (B.cloudOn) B.sb().then(c => c.from("admins").select("user_id")).then(r => {
-      if (r.data && r.data.length) PP.$("#app").insertAdjacentHTML("beforeend", `<div class="card"><h3>Admin</h3><div class="row"><a class="btn primary" href="reports.html">Reports</a><a class="btn" href="invoices.html">All student invoices</a></div></div>`);
+      if (r.data && r.data.length) PP.$("#app").insertAdjacentHTML("beforeend", `<div class="card"><h3>Admin</h3><div class="row"><a class="btn primary" href="students.html">Students</a><a class="btn" href="reports.html">Reports</a><a class="btn" href="invoices.html">All student invoices</a></div></div>`);
     }).catch(() => {});
     if (B.cloudOn) B.refresh(PP.currentUser()).then(() => { billing(); loadInvoices(); }).catch(() => {});
     if (location.hash === "#billing") setTimeout(() => PP.$("#billing") && PP.$("#billing").scrollIntoView({ block: "start" }), 300);

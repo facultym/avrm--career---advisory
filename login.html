@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
-  <link rel="stylesheet" href="css/style.css?v=202612310900">
+  <link rel="stylesheet" href="css/style.css?v=202701010930">
   <link rel="stylesheet" href="css/trail.css?v=202612301120">
 </head>
 <body>
@@ -29,6 +29,8 @@
           </div>
           <label for="su-name">Full name</label><input id="su-name" type="text" required autocomplete="name">
           <label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email">
+          <label for="su-phone">Mobile number</label><input id="su-phone" type="tel" required autocomplete="tel" placeholder="For example, 98765 43210" aria-describedby="su-phone-note">
+          <p class="muted" id="su-phone-note" style="font-size:.85rem;margin-top:6px">We use it only to contact you about ProvenPath. <a href="privacy.html">How your data is used</a></p>
           <label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="6" autocomplete="new-password">
           <p class="muted" style="font-size:.85rem;margin-top:10px">You can add your degree, institute and experience later in your account.</p>
           <div class="error" id="su-err"></div>
@@ -70,8 +72,8 @@
   <script src="js/domains.js?v=202612311130"></script>
   <script src="js/personal.js?v=202612301200"></script>
   <script src="js/config.js?v=202612292230"></script>
-  <script src="js/app.js?v=202612311130"></script>
-  <script src="js/cloud.js?v=202612300600"></script>
+  <script src="js/app.js?v=202701010930"></script>
+  <script src="js/cloud.js?v=202701010930"></script>
   <script src="js/scene.js?v=202612261700"></script>
   <script>
     PP.renderChrome("");
@@ -104,7 +106,7 @@
     };
     PP.$$(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
     setMode(p.get("mode") === "signup" ? "signup" : "signin");
-    if (moving) { PP.$("#su-name").value = existing.name || ""; PP.$("#su-email").value = existing.email; PP.$("#su-pass").focus(); }
+    if (moving) { PP.$("#su-name").value = existing.name || ""; PP.$("#su-email").value = existing.email; PP.$("#su-phone").value = existing.profile.phone || ""; PP.$("#su-pass").focus(); }
     if (p.get("role") === "creator") { PP.$("#role-pick").classList.remove("hidden"); PP.$('input[value=creator]').checked = true; }
     if (p.get("reset") === "1") PP.$("#si-err").innerHTML = '<span style="color:var(--green, #1d7a4f)">Password changed. Sign in with your new password.</span>';
     if (p.get("demo") === "1") PP.$("#demo-box").classList.remove("hidden");
@@ -127,10 +129,12 @@
 
     PP.$("#signup").onsubmit = async e => {
       e.preventDefault();
+      const phone = PP.cleanPhone(PP.$("#su-phone").value);
+      if (!phone) { PP.$("#su-err").textContent = "Please check your mobile number. Outside India, start with + and your country code."; PP.$("#su-phone").focus(); return; }
       try {
         const u = await PP.signUp({
           role: PP.$('input[name=role]:checked').value, name: PP.$("#su-name").value.trim(), email: PP.$("#su-email").value,
-          password: PP.$("#su-pass").value,
+          password: PP.$("#su-pass").value, phone,
           // The confirmation email brings them back to sign in here, and on to where they were going.
           redirectTo: new URL("login.html?mode=signin" + (next ? "&next=" + encodeURIComponent(next) : ""), location.href).href
         });

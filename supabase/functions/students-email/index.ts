@@ -39,7 +39,12 @@ Deno.serve(async (req) => {
   try {
     if (req.method !== "POST" || !safeEqual(req.headers.get("x-students-email-key") || "", env("STUDENTS_EMAIL_KEY"))) return json(req, { error: "Not allowed." }, 401);
     const key = Deno.env.get("RESEND_API_KEY");
-    if (!key) return json(req, { error: "RESEND_API_KEY is not set in Supabase." }, 503);
+    if (!key) { // says whether the key was saved under another name; never shows a name that could itself be a key, nor any value
+      const all = Object.entries(Deno.env.toObject());
+      const near = all.filter(([n]) => /resend/i.test(n) && /^[\w .-]{1,30}$/.test(n) && !/^re_/.test(n)).map(([n]) => n);
+      const elsewhere = all.some(([n, v]) => /^\s*["']?re_\w{8,}/.test(v) || /^re_\w{8,}/.test(n));
+      return json(req, { error: "RESEND_API_KEY is not set in Supabase.", similarNames: near, keyUnderAnotherName: elsewhere }, 503);
+    }
     const from = Deno.env.get("INVOICE_FROM") || "ProvenPath <no-reply@provenpath.co.in>";
     const { paths = {}, plans = {} } = await req.json().catch(() => ({}));
 

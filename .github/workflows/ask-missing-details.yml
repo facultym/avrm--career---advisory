@@ -1,0 +1,26 @@
+# Started by hand: asks students with details missing from their account to add them, each of them once.
+# See docs/PAYMENTS.md, "The missing details email". This log is public: never print names or numbers here.
+name: Ask students for missing details
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency: ask-missing-details
+
+jobs:
+  send:
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Send
+        run: |
+          KEY=$(printf 'students-email' | openssl dgst -sha256 -hmac "$SUPABASE_ACCESS_TOKEN" -r | cut -d' ' -f1)
+          echo "::add-mask::$KEY"
+          CODE=$(curl -sS -m 200 -o answer.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/ask-details" -H "x-students-email-key: $KEY" -d '{}')
+          echo "Answer: $CODE"; cat answer.json
+          [ "$CODE" = 200 ]

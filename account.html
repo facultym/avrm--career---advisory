@@ -16,8 +16,8 @@
   <script src="js/data.js?v=202612311130"></script>
   <script src="js/domains.js?v=202612311130"></script>
   <script src="js/config.js?v=202612292230"></script>
-  <script src="js/app.js?v=202701010930"></script>
-  <script src="js/cloud.js?v=202701011430"></script>
+  <script src="js/app.js?v=202701021230"></script>
+  <script src="js/cloud.js?v=202701021230"></script>
   <script src="js/invoice.js?v=202612261700"></script>
   <script>
   const u = PP.guard();
@@ -43,10 +43,11 @@
         <div class="row"><button class="btn" id="export">Download my data</button><button class="btn danger" id="delete">Delete my profile</button></div>
         <textarea id="exportOut" class="hidden" readonly style="margin-top:10px;min-height:160px;font-family:monospace;font-size:.8rem"></textarea></div>`;
     PP.$("#profile").onsubmit = e => {
-      e.preventDefault(); const typed = PP.$("#p-phone").value.trim(), phone = typed ? PP.cleanPhone(typed) : "";
-      if (phone === null) { PP.$("#saved").textContent = "Not saved. Please check your mobile number. Outside India, start with + and your country code."; PP.$("#p-phone").focus(); return; }
-      const x = PP.currentUser(); x.profile.phone = phone; x.name = PP.$("#p-name").value.trim() || x.name;
-      if (x.role === "learner") Object.assign(x.profile, { degree: PP.$("#p-degree").value.trim(), gradYear: PP.$("#p-year").value.trim(), institute: PP.$("#p-inst").value.trim(), city: PP.$("#p-city").value.trim(), experience: PP.$("#p-exp").value.trim() });
+      e.preventDefault(); const x = PP.currentUser(), v = id => PP.$("#p-" + id).value.trim();
+      const details = { name: v("name"), phone: v("phone"), ...(x.role === "learner" ? { degree: v("degree"), gradYear: v("year"), institute: v("inst"), city: v("city"), experience: v("exp") } : {}) };
+      const wrong = PP.checkDetails(details);
+      if (wrong) { PP.$("#saved").textContent = "Not saved. " + wrong.message; PP.$("#p-" + ({ gradYear: "year", institute: "inst", experience: "exp" }[wrong.field] || wrong.field)).focus(); return; }
+      const { name, ...rest } = details; x.name = name; Object.assign(x.profile, rest, { phone: PP.cleanPhone(rest.phone) });
       PP.saveUser(x); PP.$("#saved").textContent = "Saved.";
     };
     PP.confirmClick(PP.$("#retake"), "Your plan and progress are kept; the fit report is replaced.", () => { const x = PP.currentUser(); x.assessment = null; PP.saveUser(x); location.href = "assessment.html"; });

@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.welcome-existing]
 verify_jwt = false
+
+[functions.ask-details]
+verify_jwt = false

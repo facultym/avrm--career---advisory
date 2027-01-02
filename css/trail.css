@@ -16,12 +16,11 @@
 .home img { height: 26px; background: var(--cream); border-radius: 5px; padding: 3px; }
 #stage:not([data-mode=open]) .home { display: none; }
 
-#hud { position: absolute; inset: 0 0 auto; padding: calc(10px + env(safe-area-inset-top)) 12px 0; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; z-index: 2; transition: opacity .4s; }
+#hud { position: absolute; inset: 0 0 auto; padding: calc(10px + env(safe-area-inset-top)) 12px 0; display: grid; grid-template-columns: 1fr auto; align-items: center; z-index: 2; transition: opacity .4s; }
 #hud p { margin: 0; }
 #stage:not([data-mode=ask]) #hud { opacity: 0; pointer-events: none; }
 #hud button { height: 44px; border: 0; background: none; color: var(--cream); padding: 0 8px; }
-#back svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
-#where { display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+#where { padding-left: 8px; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
 #where b { font: 700 1.08rem var(--display); }
 #where span { font-size: .88rem; opacity: .85; font-variant-numeric: tabular-nums; }
 #exit { font-size: .9rem; }
@@ -38,11 +37,8 @@
 #stage:not([data-mode=ask]) #sheet { transform: translateY(105%); visibility: hidden; }
 #ask-body { max-width: 640px; margin: 0 auto; min-height: 100%; padding: 24px 20px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 #ask-body.out { opacity: 0; transform: translateX(-28px); transition: opacity .14s, transform .14s ease-in; }
-#ask-body.out.back { transform: translateX(28px); }
 #ask-body.in { animation: arrive .38s var(--out); }
-#ask-body.in.back { animation-name: arrive-back; }
 @keyframes arrive { from { opacity: 0; transform: translateX(44px); } }
-@keyframes arrive-back { from { opacity: 0; transform: translateX(-44px); } }
 #ask-body .small { margin: 0 0 6px; color: var(--muted); font-size: .95rem; display: flex; justify-content: space-between; }
 #ask-body h1 { font-size: clamp(1.45rem, 6.2vw, 2.1rem); line-height: 1.14; margin: 0 0 20px; color: var(--navy); }
 .tall #ask-body h1 { font-size: clamp(1.18rem, 4.8vw, 1.6rem); margin-bottom: 10px; line-height: 1.22; }
@@ -130,6 +126,10 @@
 #view p { margin: 0 0 10px; line-height: 1.45; font-size: 1.06rem; }
 #view .kicker { color: #ffdc8e; font: 600 1.1rem var(--display); }
 #view .soft { color: #d5e2d6; font-size: .98rem; }
+#view .rules ol { list-style: none; counter-reset: rule; margin: 0; padding: 0; display: grid; gap: 16px; max-width: 34em; }
+#view .rules li { counter-increment: rule; padding-left: 46px; min-height: 32px; font-size: 1.05rem; line-height: 1.4; color: #e6ecdf; }
+#view .rules li b { color: #fff; }
+#view .rules li::before { content: counter(rule); width: 32px; height: 32px; top: 0; display: grid; place-items: center; background: #f6cf7a; color: #10281e; font: 700 1.05rem var(--display); box-shadow: none; }
 #view ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
 #view li { padding-left: 22px; position: relative; line-height: 1.35; font-size: .98rem; }
 #view li::before { content: ""; position: absolute; left: 0; top: .32em; width: 11px; height: 11px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 12px 3px rgba(232, 181, 71, .55); }

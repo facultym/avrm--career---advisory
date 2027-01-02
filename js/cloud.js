@@ -115,6 +115,27 @@
       }
       take(online.draft);
     };
+    // Until 2 January 2027 an unfinished assessment was kept only in the browser it was begun in. Any page opened there,
+    // signed in, copies it to the account, so the learner can carry on from the same question on any device.
+    async function rescueDraft() {
+      const u = PP.currentUser(); if (!u || u.role !== "learner" || u.assessment) return;
+      const d = PP.readDraft(u.email), behind = o => !o || d.pos > o.pos;
+      if (!d || !d.A || !(d.pos > 0 || d.trial) || !behind(u.draft)) return;
+      const client = await sb(), { data } = await client.auth.getSession();
+      if (!data.session || data.session.user.email !== u.email) return;
+      const { data: prof, error } = await client.from("profiles").select("state").eq("id", data.session.user.id).maybeSingle();
+      if (error) throw new Error(error.message);
+      const online = prof && prof.state;
+      // Finished or further along on another device: leave the account alone.
+      if (!online || online.email !== u.email || online.assessment || !behind(online.draft)) return;
+      // Answering has gone on meanwhile, or another save is on its way: that one brings the draft along, or the next page does.
+      const now = PP.currentUser(), here = PP.readDraft(u.email);
+      if (!now || now.email !== u.email || now.assessment || isUnsent(u.email) || !here || here.pos !== d.pos || !behind(now.draft)) return;
+      const { error: failed } = await client.from("profiles").upsert({ id: data.session.user.id, email: u.email, state: { ...online, draft: d }, updated_at: new Date().toISOString() });
+      if (failed) throw new Error(failed.message);
+      const x = PP.currentUser(); if (x && x.email === u.email && !x.assessment && behind(x.draft)) localSave({ ...x, draft: d });
+    }
+    rescueDraft().catch(console.error);
     // Forgot password: Supabase emails a link to reset.html, which sets the new password.
     // The same message is shown whether or not the email has an account.
     PP.resetPassword = async email => {

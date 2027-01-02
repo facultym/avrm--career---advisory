@@ -48,7 +48,8 @@ export async function readStudents(db: SupabaseClient): Promise<any[]> {
       id: u.id, name: text(p.name) || text(m.name), email: u.email || "", phone: text(d.phone, 20) || text(m.phone, 20),
       registeredAt: u.created_at, lastSignIn: u.last_sign_in_at || null,
       role: team.has(u.id) ? "admin" : (text(p.role) || text(m.role)) === "creator" ? "creator" : "learner",
-      degree: text(d.degree), institute: text(d.institute), gradYear: text(d.gradYear, 20), city: text(d.city), experience: text(d.experience, 2000),
+      degree: text(d.degree) || text(m.degree), institute: text(d.institute) || text(m.institute), gradYear: text(d.gradYear, 20) || text(m.gradYear, 20),
+      city: text(d.city) || text(m.city), experience: text(d.experience, 2000) || text(m.experience, 2000),
       assessedAt: date(p.assessedAt), path: text(p.path, 40), lessons: size(p.done), certificates: size(p.certificates),
       plan: plan ? plan.plan : "", planUntil: plan ? plan.current_end : null,
     };

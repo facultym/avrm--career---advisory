@@ -241,6 +241,24 @@
     const india = t.match(/^(?:\+?91|0)?([6-9]\d{9})$/);
     return india ? "+91" + india[1] : /^\+(?!91|0)\d{8,15}$/.test(t) ? t : null;
   }
+  // Every detail asked for at sign-up, and again in the account, must be filled in. Gives the first one that isn't right, or null.
+  const DETAILS = { name: "your name", phone: "your mobile number", degree: "your degree", gradYear: "your graduation year", institute: "your institute", city: "the city you want to work in", experience: "your experience. If you have none yet, write Fresher" };
+  function checkDetails(d) {
+    const field = Object.keys(DETAILS).find(k => k in d && !d[k].trim());
+    if (field) return { field, message: `Please enter ${DETAILS[field]}.` };
+    if ("phone" in d && !cleanPhone(d.phone)) return { field: "phone", message: "Please check your mobile number. Outside India, start with + and your country code." };
+    if ("gradYear" in d && !(/^\d{4}$/.test(d.gradYear) && +d.gradYear >= 1950 && +d.gradYear <= new Date().getFullYear() + 8)) return { field: "gradYear", message: "Please enter your graduation year as four digits, for example 2027." };
+    return null;
+  }
+  // Students who registered before every detail was asked for are asked for the missing ones on details.html,
+  // once in each visit until they are given. They can put it off, so nobody is kept from their lessons.
+  const ASK_KEY = "pp.detailsLater", ASK_ON = ["tour.html", "dashboard.html", "jobs.html", "resume.html"];
+  const missingDetails = u => u && u.role === "learner" && !/@provenpath\.example$/.test(u.email) ? Object.keys(DETAILS).filter(k => k !== "name" && !String((u.profile || {})[k] || "").trim()) : [];
+  const skipDetails = () => { try { sessionStorage.setItem(ASK_KEY, "1"); } catch (e) { /* asked again on the next page */ } };
+  function detailsUrl(u, next) {
+    let later = true; try { later = !!sessionStorage.getItem(ASK_KEY); } catch (e) { /* can't remember "later", so don't ask on every page */ }
+    return !later && missingDetails(u).length ? "details.html?next=" + encodeURIComponent(next) : null;
+  }
   async function signUp(data) {
     const email = data.email.trim().toLowerCase();
     if (allUsers()[email]) throw new Error("An account with this email already exists. Sign in instead.");
@@ -324,6 +342,8 @@
     if (need === "creator" && u.role !== "creator") { location.replace(nextStep(u)); return null; }
     if (need === "assessed" && u.role === "learner" && !u.assessment) { location.replace(nextStep(u)); return null; }
     if (need === "planned" && u.role === "learner" && (!u.assessment || !u.chosenPath)) { location.replace(nextStep(u)); return null; }
+    const here = location.pathname.split("/").pop(), ask = ASK_ON.includes(here) && detailsUrl(u, here + location.search);
+    if (ask) { location.replace(ask); return null; }
     return u;
   }
 
@@ -763,7 +783,7 @@
 
   window.PP = {
     D, $, $$, esc, icon, areaTiles, params, today, fmtDate, fmtDateTime, uid, clamp,
-    read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
+    read, write, allUsers, confirmClick, printPage, renderTestimonials, retryVideo, saveUser, currentUser, setSession, checkDetails, missingDetails, skipDetails, detailsUrl, signUp, signIn, signOut, deleteAccount, nextStep, guard, renderChrome,
     computeFit, startingSkills, buildPlan, planShape, nextLesson, insertNext, appendToWeek, logChange, completeLesson, findCertificate,
     track, hasPending, claimPending, readDraft, saveDraft, readTrial, saveTrial, glimpse, getLesson, trackStatus, trackById, trackLessons, trackSkills, trackRoles, trackJobs, courseForSkill, planLessons, pathById, domainById, studioCatalogue, saveStudioCatalogue, CORE, readiness, rankJobs, jobById, resumeData, STRONG,
     createDemo, DEMO_ANSWERS, cleanPhone

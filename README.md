@@ -37,6 +37,7 @@ Each subscriber has their own account. The site sends them to the next step they
 | — | `studio.html` | Creators: Course → Syllabus (PDF read in the browser) → AI outline → Presenter → Generate → Publish. Publishing adds the lesson to the catalogue and to matching learners' plans |
 | — | `about.html` | AVRM Career Advisory: founder story, philosophy, objectives, the three pillars, experience timeline, expertise, FAQ, contact |
 | — | `students.html` | Only for people in the `admins` table: everyone with an account, with contact details, progress and plan, and an Excel download. Read through the `students-list` function; assessment answers are not sent |
+| — | `details.html` | Asks a student who registered earlier for the details missing from their account (every one is compulsory at sign-up) |
 | — | `account.html`, `privacy.html` | Profile, retake assessment, download my data, delete my profile (DPDP Act) |
 
 Code: `css/style.css`, `js/data.js` (course, assessment and job content), `js/app.js` (accounts, scoring, plan, readiness, certificates), `js/lesson.js`, `js/studio.js`, `js/config.js` (service connections).

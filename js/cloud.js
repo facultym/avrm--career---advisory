@@ -56,15 +56,18 @@
     // The server sends it once only, and the note is cleared when it answers.
     const WELCOME = "pp.welcome";
     if (waiting && PP.read(WELCOME, null) === waiting.email) callFn("welcome-email").then(() => PP.write(WELCOME, null)).catch(console.error);
+    // The details given at sign-up travel with the account, for someone who confirms their email on another device.
+    const DETAILS = ["phone", "degree", "gradYear", "institute", "city", "experience"];
+    const details = from => Object.fromEntries(DETAILS.filter(k => from && from[k]).map(k => [k, from[k]]));
     PP.signUp = async data => {
       const client = await sb();
       const email = data.email.trim().toLowerCase();
-      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role, phone: data.phone }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
+      const { data: res, error } = await client.auth.signUp({ email, password: data.password, options: { data: { name: data.name, role: data.role, ...details(data) }, ...(data.redirectTo ? { emailRedirectTo: data.redirectTo } : {}) } });
       if (error) throw new Error(error.message);
       // An account from before online accounts, kept only in this browser: carry its progress into the online one.
       const all = PP.allUsers(), old = all[email]; delete all[email]; PP.write("pp.users", all);
       let u = await localSignUp(data);
-      if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash, profile: { ...old.profile, phone: data.phone || (old.profile || {}).phone || "" } }; localSave(u); }
+      if (old) { u = { ...old, name: data.name || old.name, passHash: u.passHash, profile: { ...u.profile, ...old.profile, ...details(data) } }; localSave(u); }
       if (!res.session) { PP.setSession(null); throw new Error("Almost there: we've emailed you a link to confirm your address. Click it, then sign in."); }
       if (u.role === "learner") PP.write(WELCOME, email);
       await pushNow(u); return u;
@@ -82,7 +85,7 @@
       const all = PP.allUsers();
       let u = prof && prof.state && prof.state.email && !(isUnsent(email) && all[email]) ? prof.state : all[email];
       if (!u) { // first sign-in after confirming the email on another device
-        await localSignUp({ email, password, name: (res.user.user_metadata || {}).name || email.split("@")[0], role: (res.user.user_metadata || {}).role || "learner", phone: (res.user.user_metadata || {}).phone });
+        await localSignUp({ email, password, name: (res.user.user_metadata || {}).name || email.split("@")[0], role: (res.user.user_metadata || {}).role || "learner", ...details(res.user.user_metadata) });
         u = PP.allUsers()[email];
       }
       u.passHash = (all[email] || {}).passHash || u.passHash || "";

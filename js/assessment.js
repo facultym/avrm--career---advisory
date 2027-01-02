@@ -2,7 +2,9 @@
    Visitors take a short trial that ends in a first glimpse; the full assessment needs an account.
    One question at a time. Finishing a stretch lights a lantern; three of them open a "discovery" about the learner.
    The questions and the scoring live in data.js, personal.js and app.js; this file only presents them. */
-(function () {
+(async function () {
+// A registered student can pause on one device and carry on from another, so look for newer progress online first.
+if (PP.fetchDraft) await PP.fetchDraft();
 const signedIn = PP.currentUser();
 if (signedIn && signedIn.role === "creator") { location.replace("studio.html"); return; }
 const u = signedIn || { guest: true, email: "", role: "learner", profile: { city: "" } };
@@ -17,7 +19,10 @@ const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
 const FIRST_SET = Object.entries({ interests: [0, 4, 3, 8, 11, 7, 9, 1], pairs: [20, 6, 12, 13] }).flatMap(([type, list]) => list.map(i => ({ type, i })));
 // Begun as a visitor before an account was needed: kept, and carried on after signing in.
 const held = u.guest && !!PP.readDraft("guest"), trial = u.guest && !held;
-const who = u.email || "guest", draft = trial ? PP.readTrial() : PP.readDraft(who);
+// Only registered students can pause and carry on. A visitor's trial counts once it is finished; leave it earlier and a
+// new one starts next time.
+const kept = trial && PP.readTrial();
+const who = u.email || "guest", draft = trial ? (kept && kept.done ? kept : null) : PP.readDraft(who);
 const afterTrial = !trial && !!(draft && draft.trial);
 const picks = trial ? (draft ? draft.picks || FIRST_SET : HOW.draw()) : afterTrial ? (draft.trial === true ? FIRST_SET : draft.trial) : [];
 const TRIAL_N = picks.length, picked = q => picks.some(p => p.type === q.type && p.i === q.i);
@@ -44,21 +49,28 @@ const minutes = from => Math.max(1, Math.round(Q.slice(from).reduce((t, q) => t 
 // ---------- answers and the draft kept in this browser ----------
 const A = { aptitude: Array(6).fill(null), pairs: Array(PAIRS.length).fill(null), sets: SETS.map(() => []), interests: Array(D.INTERESTS.length).fill(null), situations: D.SITUATIONS.map(() => [null, null, null, null]), baseline: Array(D.BASELINE.length).fill(null), goals: {}, situationSet: 2 };
 const late = Array(6).fill(false); // answered after the 60 seconds ran out: required, but not scored
-let pos = 0, timer = null, locked = false, turn = 0;
+const clock = Array(6).fill(60); // seconds left on each timed puzzle, so a pause doesn't restart its minute
+let pos = 0, timer = null, locked = false, turn = 0, told = false; // told: has read the three rules
 const isDemo = u.email === "priya.demo@provenpath.example";
-const saveDraft = () => trial ? PP.saveTrial({ v: 1, picks, A, pos, done: pos >= N }) : PP.saveDraft(who, { v: 2, A, late, pos, trial: afterTrial && picks });
+const saveDraft = () => trial ? PP.saveTrial({ v: 1, picks, A, pos, told, done: pos >= N }) : PP.saveDraft(who, { v: 2, A, late, clock, pos, told, trial: afterTrial && picks });
+// Sent to the account at each new question, not at each tick of a puzzle's clock.
+const shareDraft = () => { if (!u.guest && PP.shareDraft) PP.shareDraft(PP.readDraft(who)); };
 const clearDraft = () => trial ? PP.saveTrial(null) : PP.saveDraft(who, null);
 const ranked = r => r.every(v => v != null) && new Set(r).size === 4;
 const answered = q => q.type === "sets" ? A.sets[q.i].length === 3 : q.type === "situations" ? ranked(A.situations[q.i]) : q.type === "goals" ? false : A[q.type][q.i] != null;
+const WITH_NEXT = ["sets", "aptitude", "situations"];
 const usable = !!(draft && ["pairs", "sets", "interests", "situations", "baseline", "aptitude"].every(k => draft.A[k] && draft.A[k].length === A[k].length));
 if (usable) {
   Object.assign(A, draft.A);
   // Two situations changed in December 2026: ask those again if this draft holds answers to the old ones.
   if (draft.A.situationSet !== 2) { A.situationSet = 2; for (const i of [2, 3]) A.situations[i] = [null, null, null, null]; }
   if (draft.late) late.splice(0, late.length, ...draft.late);
-  // Pick up at the first open question. Drafts from the first layout asked the sections in another order and have no pos.
+  if (draft.clock) clock.splice(0, clock.length, ...draft.clock);
+  told = !!draft.told;
+  // Pick up at the first open question, because an answer already given is final. An answer still waiting for "Next"
+  // can be looked at again, and the goals at the end count as open until the report is made.
   const open = Q.findIndex(q => !answered(q)), first = open < 0 ? N : open;
-  pos = draft.pos == null ? first : Math.min(draft.pos, first);
+  pos = draft.pos === first - 1 && WITH_NEXT.includes(Q[first - 1].type) ? first - 1 : first < N && Q[first].type === "goals" ? Math.min(Math.max(draft.pos || 0, first), N) : first;
   if (u.guest) u.consent = A.consentAt;
 }
 const resumed = usable && pos > 0;
@@ -137,15 +149,16 @@ const ASK = {
   },
   aptitude(i) {
     const q = D.APTITUDE[i];
-    return { tall: true, small: { numerical: "Numbers", verbal: "Words", logic: "Logic" }[q.area] + ` <span class="clock" id="clock" role="timer">60</span>`, ask: q.q,
+    return { tall: true, small: { numerical: "Numbers", verbal: "Words", logic: "Logic" }[q.area] + ` <span class="clock" id="clock" role="timer">${Math.ceil(clock[i])}</span>`, ask: q.q,
       body: `<div class="fuse" aria-hidden="true"><i id="fuse"></i></div>${buttons(q.o.map(esc), A.aptitude[i])}<p class="hint" id="apt-note">You have 60 seconds. An answer given after that still moves you on, but isn't counted as correct.</p>${next("Next", A.aptitude[i] != null)}`,
       bind() {
         let up = late[i];
         onPick(k => { if (up && k !== A.aptitude[i]) late[i] = true; A.aptitude[i] = k; press(k); saveDraft(); $("#next").disabled = false; });
-        const over = () => { up = true; clearInterval(timer); $("#clock").textContent = "Time's up"; $("#fuse").style.width = 0; if (A.aptitude[i] == null) { late[i] = true; $("#apt-note").innerHTML = "<b>Time's up.</b> Please still choose an answer to continue. It won't be counted as correct."; } saveDraft(); };
+        const over = () => { up = true; clock[i] = 0; clearInterval(timer); $("#clock").textContent = "Time's up"; $("#fuse").style.width = 0; if (A.aptitude[i] == null) { late[i] = true; $("#apt-note").innerHTML = "<b>Time's up.</b> Please still choose an answer to continue. It won't be counted as correct."; } saveDraft(); };
         if (up) return over();
-        const end = Date.now() + 60000;
-        timer = setInterval(() => { const ms = end - Date.now(); if (ms <= 0) return over(); $("#clock").textContent = Math.ceil(ms / 1000); $("#fuse").style.width = ms / 600 + "%"; $("#fuse").classList.toggle("hot", ms < 10000); }, 200);
+        if (!clock[i]) return over();
+        const end = Date.now() + clock[i] * 1000;
+        timer = setInterval(() => { const ms = end - Date.now(); if (ms <= 0) return over(); const whole = Math.ceil(ms / 1000); if (whole < Math.ceil(clock[i])) { clock[i] = ms / 1000; saveDraft(); } clock[i] = ms / 1000; $("#clock").textContent = whole; $("#fuse").style.width = ms / 600 + "%"; $("#fuse").classList.toggle("hot", ms < 10000); }, 200);
       } };
   },
   pairs(i) {
@@ -197,7 +210,7 @@ function order({ small, ask, items, get, set, hints, tag, tall }) {
 }
 const inFourWeeks = () => new Date(Date.now() + 28 * 864e5).toISOString().slice(0, 10);
 const GOALS = [
-  () => ({ small: "Optional", ask: "Is there a job you already have in mind?",
+  () => ({ small: "Your starting point", ask: "Is there a job you already have in mind?",
     body: `<label class="field" for="g-target">Job</label><select id="g-target"><option value="">Not sure yet</option>${D.DOMAINS.map(dm => `<optgroup label="${esc(dm.title)}">${D.PATHS.filter(p => p.domain === dm.id).map(p => `<option value="${p.id}" ${A.goals.target === p.id ? "selected" : ""}>${esc(p.title)}</option>`).join("")}</optgroup>`).join("")}</select>
       <p class="hint">"Not sure yet" is a perfectly good answer. You choose your target job after you see your results.</p>${next()}`,
     bind: () => $("#g-target").onchange = e => { A.goals.target = e.target.value; saveDraft(); } }),
@@ -217,24 +230,25 @@ const GOALS = [
       $("#less").onclick = () => step(-1); $("#more").onclick = () => step(1); h.oninput = d.oninput = pace; pace();
     } }),
   () => ({ small: "Last one", ask: "Where would you like to work?",
-    body: `<label class="field" for="g-city">City</label><input id="g-city" type="text" autocomplete="address-level2" value="${esc(A.goals.city ?? u.profile.city ?? "")}" placeholder="For example, Bengaluru">
+    body: `<label class="field" for="g-city">City</label><input id="g-city" type="text" autocomplete="address-level2" value="${esc(A.goals.city ?? u.profile.city ?? "")}" placeholder="For example, Bengaluru, or Anywhere">
       <span class="field" id="lang-label">Language you'd like to learn in</span><div class="opts three" role="group" aria-labelledby="lang-label">${["English", "Hindi", "Hinglish"].map((l, k) => `<button class="opt" data-k="${k}" aria-pressed="${(A.goals.lang || "English") === l}">${l}</button>`).join("")}</div>${next("Climb to the top")}`,
     bind() {
+      const ready = () => { $("#next").disabled = !A.goals.city; };
       A.goals.lang = A.goals.lang || "English"; A.goals.city = $("#g-city").value.trim();
-      $("#g-city").oninput = e => { A.goals.city = e.target.value.trim(); saveDraft(); };
+      $("#g-city").oninput = e => { A.goals.city = e.target.value.trim(); saveDraft(); ready(); }; ready();
       onPick(k => { A.goals.lang = ["English", "Hindi", "Hinglish"][k]; press(k); saveDraft(); });
     } })
 ];
 
-async function show(dir = 1) {
+async function show() {
   const my = ++turn; clearInterval(timer); locked = true;
   const q = Q[pos], s = ASK[q.type](q.i), box = $("#ask-body"), first = stage.dataset.mode !== "ask";
-  saveDraft(); drawHud();
-  if (!first) { box.className = dir > 0 ? "out" : "out back"; await wait(150); if (my !== turn) return; }
+  saveDraft(); shareDraft(); drawHud();
+  if (!first) { box.className = "out"; await wait(150); if (my !== turn) return; }
   box.innerHTML = `<p class="small">${s.small}</p><h1 id="ask" tabindex="-1">${esc(s.ask)}</h1>${s.body}${isDemo ? `<button class="demo" id="demo">Fill demo answers for this part</button>` : ""}`;
-  sheet.scrollTop = 0; box.className = dir > 0 ? "in" : "in back";
+  sheet.scrollTop = 0; box.className = "in";
   if (first || stage.classList.contains("tall") !== !!s.tall) mode("ask", s.tall);
-  scene.to({ p: at() }, 650); if (dir > 0) cheer();
+  scene.to({ p: at() }, 650); cheer();
   s.bind(); if ($("#next")) $("#next").onclick = () => { if (!locked) advance(); };
   if ($("#demo")) $("#demo").onclick = fillDemo;
   $("#ask").focus({ preventScroll: true });
@@ -242,11 +256,11 @@ async function show(dir = 1) {
 }
 function advance() {
   clearInterval(timer); const was = Q[pos].c; pos++;
+  while (pos < N && answered(Q[pos])) pos++; // answered in an earlier sitting
   if (pos === N) return trial ? glimpse() : finale();
   if (Q[pos].c !== was) return lantern(was);
-  show(1);
+  show();
 }
-function back() { if (pos === 0) return opening(); pos--; show(-1); }
 function fillDemo() {
   const d = PP.DEMO_ANSWERS, k = Q[pos].type; if (d[k]) A[k] = JSON.parse(JSON.stringify(d[k]));
   pos = ends[Q[pos].c] - 1; advance();
@@ -289,11 +303,11 @@ async function overlook(html, m = "look") {
   view.innerHTML = html; $("h1", view).focus({ preventScroll: true }); return true;
 }
 async function lantern(c) {
-  const s = STRETCHES[c], w = LANTERN[s.id], f = s.find && FIND[s.id](); saveDraft();
+  const s = STRETCHES[c], w = LANTERN[s.id], f = s.find && FIND[s.id](); saveDraft(); shareDraft();
   if (s.find) PP.track("assessment_discovery", { step: s.find });
   if (!await overlook(`<div class="say">${lines(f ? `<p class="kicker">Your ${s.find} discovery</p>` : "", `<h1 tabindex="-1">${esc(f ? f[0] : w.head)}</h1>`, `<p>${esc(f ? f[1] : w.text)}</p>`, f && w.more ? `<p class="soft">${w.more}</p>` : "")}</div>
     <div class="onward">${lines(`<p><b>Next: ${STRETCHES[c + 1].name.replace(/^You\b/, "you")}</b>${w.next}</p>`, `<button class="go" id="on">${w.go}</button>`)}</div>`)) return;
-  $("#on").onclick = () => show(1);
+  $("#on").onclick = () => show();
 }
 // The end of the trial: half the story, and an honest one.
 // The second line comes from the first ranking question they had: what they do in a group (sets 1-8) or like from others (9-16).
@@ -308,7 +322,7 @@ async function glimpse() {
       `<a class="go" href="login.html?mode=signup&unlock=trial">Create an account to go on</a>`, `<a class="plain" href="login.html?mode=signin&unlock=trial">I already have an account</a>`)}</div>`, "top")) return;
 }
 async function finale() {
-  saveDraft(); A.aptitudeLate = [...late];
+  saveDraft(); shareDraft(); A.aptitudeLate = [...late];
   const found = ["interests", "pairs", "sets"].map(k => FIND[k]()[0]);
   if (!await overlook(`<div class="say">${lines(`<h1 tabindex="-1">You made it. What a view.</h1>`)}</div>
     <div class="onward">${lines(`<ul aria-label="What you uncovered on the way">${found.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`, `<p><b>Still to open: your three strengths, and how you fit every job</b>It's all in your report.</p>`, `<button class="go" id="on">Open my report</button>`)}</div>`, "top")) return;
@@ -319,7 +333,7 @@ function finish() {
   A.goals = { target: A.goals.target || "", hours: Number(A.goals.hours) || 4, date: A.goals.date || inFourWeeks(), lang: A.goals.lang || "English", city: (A.goals.city || "").trim() };
   clearDraft();
   PP.track("assessment_complete");
-  const x = PP.currentUser();
+  const x = PP.currentUser(); delete x.draft;
   x.assessment = { ...A, at: new Date().toISOString() }; x.fit = PP.computeFit(A); x.skills = PP.startingSkills(A);
   if (A.goals.city) x.profile.city = A.goals.city;
   PP.logChange(x, "Career-fit assessment completed.", "Your fit report is ready.");
@@ -327,6 +341,18 @@ function finish() {
 }
 
 // ---------- start ----------
+// What to know before the first question. Shown once, also to anyone who began before these rules were set.
+function rules() {
+  turn++; mode("look");
+  view.innerHTML = `<div class="say rules"><h1 tabindex="-1">Before you begin</h1><ol>
+      <li><b>You get one chance at each question.</b> You can't go back and change an answer.</li>
+      <li><b>You can't skip a question.</b></li>
+      ${trial ? `<li><b>Finish it in one go.</b> It takes about ${plural(minutes(0), "minute")}. If you leave, you start again with new questions.</li>`
+    : `<li><b>You can pause, and carry on from where you left off.</b> But we don't recommend it.</li>`}</ol></div>
+    <div class="onward start"><button class="go" id="on">I understand. Begin</button></div>`;
+  $("h1", view).focus({ preventScroll: true });
+  $("#on").onclick = () => { told = true; show(); };
+}
 function opening() {
   turn++; clearInterval(timer); mode("open"); scene.to({ p: at() }, 500);
   const q = Q[Math.min(pos, N - 1)], s = STRETCHES[q.c], again = pos > 0, saved = `Your answers are saved. You stopped at <b>${s.name}</b>, ${q.k + 1} of ${s.n}.`;
@@ -338,7 +364,7 @@ function opening() {
       : `${N} quick questions, about ${minutes(0)} minutes. You'll uncover three things about yourself on the way. At the top: how you fit every job.`, "Take the first step"];
   view.innerHTML = `<div class="say">${lines(`<h1 tabindex="-1">${title}</h1>`, `<p>${text}</p>`)}</div>
     <div class="onward start">${held || pos >= N ? "" : `<p class="honest">${trial ? `${HONEST} There are no right or wrong answers here.` : `When a question is about you, ${HONEST.replace("C", "c")} Those questions have no right or wrong answers.`}</p>`}${u.consent ? "" : `<label class="agree"><input type="checkbox" id="consent"><span>I understand what the assessment is for and agree to my answers being used to build my fit report and plan.</span></label><p class="oops" id="oops" role="alert"></p>`}
-      <button class="go" id="on">${go}</button>${again ? `<button class="plain" id="restart">Start again</button>` : ""}
+      <button class="go" id="on">${go}</button>${trial && pos >= N ? `<button class="plain" id="restart">Someone else? Start a new trial</button>` : ""}
       <details><summary>How your answers and data are used</summary><p>Your interests, aptitude, how you work and your choices in work situations are combined into a fit score for every role across ${D.DOMAINS.length} career areas. The knowledge questions set your starting skill levels. Your report describes your strengths, personality and behaviour in plain language, without scoring your personality. ${trial ? "The first glimpse uses only a few answers. They stay in this browser until you create an account. " : ""}It guides you and never blocks you: any path can still be chosen.</p><p>Your full profile is never shared with anyone without your consent, and you can delete it at any time from your account page (Digital Personal Data Protection Act, 2023).</p></details></div>`;
   $("#on").onclick = () => {
     if (held) { location.href = "login.html?mode=signup&unlock=draft"; return; }
@@ -348,12 +374,12 @@ function opening() {
       if (u.guest) A.consentAt = now; else { const x = PP.currentUser(); x.consent = now; PP.saveUser(x); }
     }
     if (!pos) PP.track(trial ? "trial_start" : "assessment_start");
-    if (pos >= N) trial ? glimpse() : finale(); else show(1);
+    if (pos >= N) trial ? glimpse() : finale(); else told ? show() : rules();
   };
   if ($("#restart")) $("#restart").onclick = () => { clearDraft(); location.reload(); };
 }
-$("#back").onclick = back;
-$("#exit").onclick = () => { saveDraft(); pos ? opening() : location.href = "index.html"; };
+if (trial) $("#exit").textContent = "Leave";
+$("#exit").onclick = () => { saveDraft(); shareDraft(); pos && !trial ? opening() : location.href = "index.html"; };
 addEventListener("keydown", e => {
   if (stage.dataset.mode !== "ask" || e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
   const b = /^[1-5]$/.test(e.key) && $$("#ask-body .opt")[e.key - 1]; if (b) b.click();

@@ -93,6 +93,28 @@
       await PP.billing.refresh(u);
       return PP.currentUser();
     };
+    // An unfinished assessment is kept in the account as well as in this browser.
+    PP.shareDraft = d => { const x = PP.currentUser(); if (x && d) { x.draft = d; PP.saveUser(x); } };
+    // Before the assessment opens: take the online copy if it is further along, for example after starting on a phone.
+    // Without a quick answer from the account, the copy in this browser is used.
+    PP.fetchDraft = async () => {
+      const u = PP.currentUser(); if (!u || u.role !== "learner" || u.assessment) return;
+      const take = d => { const here = PP.readDraft(u.email); if (d && (!here || d.pos > here.pos)) PP.saveDraft(u.email, d); };
+      take(u.draft); // signing in brought this one along
+      if (isUnsent(u.email)) return; // this browser has the newest
+      const look = async () => {
+        const client = await sb(), { data } = await client.auth.getSession();
+        if (!data.session || data.session.user.email !== u.email) return null;
+        const { data: prof } = await client.from("profiles").select("state").eq("id", data.session.user.id).maybeSingle();
+        return prof && prof.state;
+      };
+      const online = await Promise.race([look().catch(() => null), new Promise(ok => setTimeout(ok, 4000, null))]);
+      if (!online || online.email !== u.email) return;
+      if (online.assessment) { // finished on another device
+        localSave({ ...online, passHash: u.passHash }); PP.saveDraft(u.email, null); location.replace("fit-report.html"); return new Promise(() => {});
+      }
+      take(online.draft);
+    };
     // Forgot password: Supabase emails a link to reset.html, which sets the new password.
     // The same message is shown whether or not the email has an account.
     PP.resetPassword = async email => {

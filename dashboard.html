@@ -17,9 +17,9 @@
   <script src="js/domains.js?v=202612311130"></script>
   <script src="js/config.js?v=202612292230"></script>
   <script src="js/help-data.js?v=202612292230"></script>
-  <script src="js/app.js?v=202701010930"></script>
+  <script src="js/app.js?v=202701021230"></script>
   <script src="js/wellspring-link.js?v=202612292230"></script>
-  <script src="js/cloud.js?v=202701021230"></script>
+  <script src="js/cloud.js?v=202701021410"></script>
   <script>
   const u = PP.guard("planned");
   if (u) {
@@ -42,8 +42,7 @@
       <div class="row between"><div><h1 style="margin:0">${Object.keys(u.done).length ? "Welcome back" : "Welcome"}, ${esc(u.name.split(" ")[0])}</h1>
         <p class="muted">Target job: <b>${esc(path.title)}</b> (<a href="fit-report.html?choose=1">change</a>) · ${coreDone} of ${planIds.length} lessons done · finish by ${PP.fmtDate(goalDate)}</p></div>
         <a href="fit-report.html">View fit report</a></div>
-      ${!u.profile.phone ? `<div class="note" style="margin-top:12px">Add your mobile number in <a href="account.html">your account</a> so we can reach you about your learning.</div>` : ""}
-      ${!u.profile.degree || !u.profile.institute ? `<div class="note" style="margin-top:12px">Add your degree, institute and experience in <a href="account.html">your account</a> so your resume and job applications are complete.</div>` : ""}
+      ${PP.missingDetails(u).length ? `<div class="note" style="margin-top:12px">Some details are missing from your account. <a href="details.html?next=dashboard.html">Add them</a> so we can find your right fit and offer what you need.</div>` : ""}
 
       ${R ? `<div class="card">
         <div class="row" style="align-items:flex-start;gap:18px">

@@ -1,10 +1,10 @@
 // The email that thanks a student for registering. Used by welcome-email (new students) and welcome-existing (everyone before it).
 import type { SupabaseClient, User } from "https://esm.sh/@supabase/supabase-js@2";
 
-const FROM = "ProvenPath <handhold@provenpath.co.in>";
+export const FROM = "ProvenPath <handhold@provenpath.co.in>";
 
 // The name was typed by whoever signed up, perhaps with someone else's address, so only a plain name is used.
-function firstName(v: unknown): string {
+export function firstName(v: unknown): string {
   const n = (typeof v === "string" ? v : "").trim().split(/\s+/).slice(0, 2);
   const word = /^(dr|mr|mrs|ms)\.?$/i.test(n[0] || "") ? n[1] : n[0];
   return word && /^[\p{L}\p{M}'’-]{2,30}$/u.test(word) ? word : "";

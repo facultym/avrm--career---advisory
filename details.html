@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Complete your details · ProvenPath</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=202612261700">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=202612261700">
+  <link rel="stylesheet" href="css/style.css?v=202701010930">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main>
+    <div class="wrap"><div class="card auth" id="app"></div></div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/data.js?v=202612311130"></script>
+  <script src="js/domains.js?v=202612311130"></script>
+  <script src="js/config.js?v=202612292230"></script>
+  <script src="js/app.js?v=202701021230"></script>
+  <script src="js/cloud.js?v=202701021410"></script>
+  <script>
+  // For students who registered before every detail was asked for: only what is missing from their account.
+  const u = PP.guard();
+  if (u) {
+    PP.renderChrome("");
+    // Only pages of this site may be named in ?next=.
+    const asked = PP.params().get("next") || "", next = !/^details\./i.test(asked) && /^[a-z0-9-]+\.html([?#][^:]*)?$/i.test(asked) ? asked : PP.nextStep(u);
+    const FIELDS = {
+      phone: ["Mobile number", `type="tel" autocomplete="tel" placeholder="For example, 98765 43210"`],
+      degree: ["Degree", `type="text" maxlength="120" placeholder="For example, MBA"`],
+      gradYear: ["Graduation year", `type="text" inputmode="numeric" maxlength="4" placeholder="For example, 2027"`],
+      institute: ["Institute", `type="text" maxlength="200"`],
+      city: ["City you want to work in", `type="text" maxlength="100" placeholder="For example, Bengaluru"`],
+      experience: ["Experience", ""]
+    };
+    const missing = PP.missingDetails(u);
+    if (!missing.length) location.replace(next);
+    else {
+      PP.$("#app").innerHTML = `<form id="details">
+        <h2>Help us find your right fit</h2>
+        <p class="muted">A few details are missing from your account. The better we know you, the better we can offer what you need.</p>
+        ${missing.map(k => `<label for="d-${k}">${FIELDS[k][0]}</label>${k === "experience"
+          ? `<textarea id="d-experience" required maxlength="2000" rows="2" aria-describedby="d-exp-note"></textarea><p class="muted" id="d-exp-note" style="font-size:.85rem;margin-top:6px">Jobs, internships or projects. If you have none yet, write "Fresher".</p>`
+          : `<input id="d-${k}" required ${FIELDS[k][1]}>`}`).join("")}
+        <p class="muted" style="font-size:.85rem;margin-top:10px"><a href="privacy.html">How your data is used</a></p>
+        <div class="error" id="d-err" role="alert"></div>
+        <button class="btn primary lg" style="width:100%;margin-top:16px">Save and continue</button>
+        <p style="margin-top:12px;text-align:center"><button type="button" class="btn small ghost" id="later">Remind me next time</button></p></form>`;
+      PP.$("#details").onsubmit = e => {
+        e.preventDefault();
+        const d = Object.fromEntries(missing.map(k => [k, PP.$("#d-" + k).value.trim()])), wrong = PP.checkDetails(d);
+        if (wrong) { PP.$("#d-err").textContent = wrong.message; PP.$("#d-" + wrong.field).focus(); return; }
+        if (d.phone) d.phone = PP.cleanPhone(d.phone);
+        const x = PP.currentUser(); Object.assign(x.profile, d); PP.saveUser(x); location.href = next;
+      };
+      PP.$("#later").onclick = () => { PP.skipDetails(); location.href = next; };
+    }
+  }
+  </script>
+</body>
+</html>

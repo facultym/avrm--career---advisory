@@ -9,7 +9,7 @@
 
   // A photo of Dr. Mahadev for a career area. Add one here and it appears beside that page's heading; areas without one show no photo.
   const PHOTOS = {
-    sales: { src: "assets/dr-avr-mahadev-joy-of-selling.jpg?v=202612261700", alt: "Dr. AVR Mahadev giving a thumbs up in front of a 'Joy of Selling' banner", width: 720, height: 960 }
+    sales: { src: "assets/dr-avr-mahadev-speaking.jpg?v=202701021643", alt: "Dr. AVR Mahadev in a dark suit, making a point with a raised hand while speaking to a class", width: 695, height: 853 }
   };
   const photo = PHOTOS[id];
   // A stock photo for each area (assets/students/<area>.jpg, sources in docs/PHOTOS.md). It stands beside the heading, or by the roles where
